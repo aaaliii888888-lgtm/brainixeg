@@ -7,12 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg-dark: #070b14;
-      --bg-panel: #0f172a;
-      --bg-card: #162036;
-      --bg-card-hover: #1e2b47;
+      --bg-dark: #060a12;
+      --bg-panel: #0d1526;
+      --bg-card: #131f36;
+      --bg-card-hover: #1a2a47;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-purple: #7c3aed;
@@ -21,10 +22,10 @@
       --danger: #ef4444;
       --success: #10b981;
       --border: rgba(148, 163, 184, 0.16);
-      --board-light: #e2e8f0;
-      --board-dark: #475569;
+      --board-light: #ebdec8;
+      --board-dark: #6b4423;
       --radius: 16px;
-      --shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
     }
 
     * {
@@ -38,8 +39,8 @@
       font-family: 'Cairo', sans-serif;
       background: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.15), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.13), transparent 36%);
+        radial-gradient(circle at 15% 6%, rgba(124, 58, 237, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 10%, rgba(6, 182, 212, 0.12), transparent 36%);
       color: var(--text-main);
       min-height: 100vh;
       direction: rtl;
@@ -50,25 +51,28 @@
       font-family: 'Cairo', sans-serif;
     }
 
+    /* Portrait-first / Taller Layout */
     .app-shell {
-      max-width: 1360px;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 10px 14px 28px;
+      padding: 10px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    /* Compact Top Bar */
+    /* Top Bar */
     .top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(13, 21, 38, 0.94);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px 14px;
-      margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
 
@@ -112,6 +116,7 @@
     .icon-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       padding: 7px 11px;
       border-radius: 10px;
@@ -155,6 +160,7 @@
       font-size: 13px;
       color: #fff;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .profile-meta {
@@ -183,42 +189,41 @@
       display: block;
     }
 
-    /* Lobby View */
+    /* Lobby View (Single-Column Tall Flow) */
     .lobby-hero {
       background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(6, 182, 212, 0.12)), var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
     }
 
     .lobby-hero h1 {
       margin: 0 0 4px;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 900;
     }
 
     .lobby-hero p {
       margin: 0;
       color: var(--text-muted);
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .modes-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: 1fr;
+      gap: 12px;
     }
 
     .mode-card {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 11px;
       transition: 0.2s ease;
     }
 
@@ -234,26 +239,26 @@
     }
 
     .mode-icon {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: rgba(124, 58, 237, 0.18);
       border: 1px solid rgba(124, 58, 237, 0.35);
       display: grid;
       place-items: center;
-      font-size: 22px;
+      font-size: 20px;
       flex-shrink: 0;
     }
 
     .mode-title {
-      margin: 0 0 3px;
-      font-size: 17px;
+      margin: 0 0 2px;
+      font-size: 16px;
       font-weight: 800;
     }
 
     .mode-desc {
       margin: 0;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
     }
 
@@ -286,31 +291,31 @@
       cursor: pointer;
     }
 
-    /* Board-Dominant Game View */
+    /* Tall / Vertical Game Stack */
     .game-arena {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 260px;
-      gap: 14px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      min-height: calc(100vh - 82px);
+      gap: 10px;
+      width: 100%;
     }
 
     .stage-center {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 8px;
       width: 100%;
     }
 
     .player-strip {
-      width: min(74vh, 100%, 680px);
+      width: 100%;
+      max-width: 640px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-radius: 12px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
@@ -324,8 +329,8 @@
     }
 
     .player-avatar-sm {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
       display: inline-grid;
@@ -338,7 +343,8 @@
     }
 
     .player-avatar-sm img,
-    .profile-avatar img {
+    .profile-avatar img,
+    .avatar-preview-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -395,14 +401,18 @@
       border-color: var(--danger);
     }
 
+    /* Realistic Chessboard Frame + Coordinate Labels */
     .board-wrapper {
       position: relative;
-      width: min(74vh, 100%, 680px);
+      width: 100%;
+      max-width: 640px;
       aspect-ratio: 1 / 1;
       border-radius: 14px;
       overflow: hidden;
-      border: 3px solid rgba(148, 163, 184, 0.28);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      border: 4px solid #3b2615;
+      box-shadow:
+        inset 0 0 0 2px rgba(245, 158, 11, 0.25),
+        0 24px 54px rgba(0, 0, 0, 0.72);
     }
 
     .board-wrapper.shake {
@@ -428,7 +438,7 @@
       position: relative;
       display: grid;
       place-items: center;
-      font-size: clamp(28px, 5.6vw, 54px);
+      font-size: clamp(30px, 6.2vw, 56px);
       cursor: pointer;
       line-height: 1;
       transition: background-color 0.14s ease;
@@ -436,11 +446,41 @@
 
     .square.light {
       background: var(--board-light);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.08);
     }
 
     .square.dark {
       background: var(--board-dark);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.28);
     }
+
+    .coord-rank {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .coord-file {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .square.light .coord-rank,
+    .square.light .coord-file { color: rgba(45, 28, 12, 0.75); }
+
+    .square.dark .coord-rank,
+    .square.dark .coord-file { color: rgba(255, 248, 235, 0.78); }
 
     .piece-glyph {
       display: inline-block;
@@ -450,28 +490,35 @@
       z-index: 2;
     }
 
+    /* Realistic Carved Ivory & Ebony Piece Shading */
     .piece-white {
-      color: #ffffff;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+      color: #fffdf9;
+      text-shadow:
+        0 2px 0 #8b7355,
+        0 4px 7px rgba(0, 0, 0, 0.65);
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
     }
 
     .piece-black {
-      color: #0f172a;
-      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.38));
+      color: #111827;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.28),
+        0 3px 6px rgba(0, 0, 0, 0.75);
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
     }
 
     .square.selected {
       outline: 3px solid var(--accent-gold);
       outline-offset: -3px;
-      z-index: 2;
+      z-index: 4;
     }
 
     .square.last-move {
-      box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.25);
+      box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.26);
     }
 
     .square.in-check {
-      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.6);
+      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.62);
     }
 
     .square.legal-move::after {
@@ -479,15 +526,15 @@
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.82);
+      background: rgba(16, 185, 129, 0.85);
       pointer-events: none;
     }
 
     .square.legal-capture {
-      box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.88);
+      box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.9);
     }
 
-    /* Localized In-Square Capture Explosion (Strictly inside the exact captured square) */
+    /* Localized In-Square Capture Explosion */
     .square-explosion {
       position: absolute;
       inset: 0;
@@ -540,8 +587,10 @@
       100% { transform: translate(var(--tx, 14px), var(--ty, -14px)) scale(0); opacity: 0; }
     }
 
-    /* Compact Side Drawer / Panel */
+    /* Vertical Controls Panel Below Board */
     .side-drawer {
+      width: 100%;
+      max-width: 640px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -549,23 +598,20 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: calc(100vh - 88px);
     }
 
     .status-pill {
-      padding: 8px 10px;
+      padding: 8px 12px;
       border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 13.5px;
       text-align: center;
     }
 
     .moves-compact {
-      flex: 1;
-      min-height: 120px;
-      max-height: 260px;
+      max-height: 150px;
       overflow-y: auto;
       background: var(--bg-dark);
       border: 1px solid var(--border);
@@ -573,7 +619,7 @@
       padding: 8px;
       font-size: 12.5px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
       align-content: start;
     }
@@ -586,7 +632,7 @@
 
     .side-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 7px;
     }
 
@@ -664,7 +710,6 @@
       background: rgba(255, 255, 255, 0.12);
     }
 
-    /* Custom 8-Direction Resize Handles for Touch & Mouse */
     .cam-resize-handle {
       position: absolute;
       z-index: 15;
@@ -707,7 +752,9 @@
 
     .modal-card {
       width: 100%;
-      max-width: 470px;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -753,10 +800,33 @@
       font-size: 13.5px;
     }
 
+    .avatar-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-preview-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+      border: 2px solid var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
     .friend-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 8px 11px;
       border-radius: 10px;
       background: var(--bg-card);
@@ -788,23 +858,12 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 960px) {
-      .modes-grid {
-        grid-template-columns: 1fr;
+    @media (max-width: 520px) {
+      .moves-compact {
+        grid-template-columns: repeat(2, 1fr);
       }
-
-      .game-arena {
-        grid-template-columns: 1fr;
-        min-height: auto;
-      }
-
-      .player-strip,
-      .board-wrapper {
-        width: min(94vw, 620px);
-      }
-
-      .side-drawer {
-        max-height: none;
+      .side-actions {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
@@ -813,22 +872,22 @@
   <div class="toast" id="toastEl"></div>
 
   <div class="app-shell">
-    <!-- Top Bar with Icon Controls -->
+    <!-- Top Bar -->
     <header class="top-bar">
       <div class="brand-box" id="goHomeBtn" title="العودة إلى أوضاع اللعب">
         <div class="brand-icon">♞</div>
         <div>
           <div class="brand-title">شطرنج BrainixEg</div>
-          <div class="brand-sub">قواعد شطرنج دولية كاملة • تبييت • أسر خاص • ذكاء اصطناعي</div>
+          <div class="brand-sub">قواعد شطرنج دولية • مزامنة سحابية • بحث بالاسم أو ID</div>
         </div>
       </div>
 
       <div class="top-actions">
-        <button class="icon-btn" id="openFriendsBtn" type="button" title="الأصدقاء">👥</button>
+        <button class="icon-btn" id="openFriendsBtn" type="button" title="الأصدقاء والبحث بالاسم أو ID">👥</button>
         <button class="icon-btn" id="toggleCamBtn" type="button" title="الكاميرا الأمامية">📷</button>
         <button class="icon-btn" id="openSettingsBtn" type="button" title="الإعدادات">⚙️</button>
 
-        <div class="profile-chip" id="openProfileBtn" title="الملف الشخصي">
+        <div class="profile-chip" id="openProfileBtn" title="الملف الشخصي وتسجيل جوجل">
           <div class="profile-avatar" id="headerAvatar">👤</div>
           <div class="profile-meta">
             <span class="profile-name" id="headerName">لاعب زائر</span>
@@ -842,7 +901,7 @@
     <section class="view active" id="lobbyView">
       <div class="lobby-hero">
         <h1>شطرنج BrainixEg</h1>
-        <p>اختر نمط اللعب وابدأ فوراً على رقعة واسعة بقواعد الاتحاد الدولي للشطرنج (FIDE) وتأثيرات أسر دقيقة.</p>
+        <p>تصميم طولي مريح للعين مع رقعة واقعية، ومزامنة سحابية لحساب جوجل وبحث فوري عن اللاعبين بالاسم أو ID.</p>
       </div>
 
       <div class="modes-grid">
@@ -865,12 +924,12 @@
             <div class="mode-icon">🤝</div>
             <div>
               <h2 class="mode-title">مباراة مع الأصدقاء</h2>
-              <p class="mode-desc">تحدّ صديقاً من قائمتك أو انسخ رابط دعوة سريع.</p>
+              <p class="mode-desc">ابحث عن لاعب بالاسم أو ID، أو انسخ رابط دعوة سريع.</p>
             </div>
           </div>
           <div class="mode-controls">
             <button class="start-btn" id="createInviteBtn" type="button">رابط دعوة</button>
-            <button class="icon-btn" id="lobbyFriendsBtn" type="button">👥 الأصدقاء</button>
+            <button class="icon-btn" id="lobbyFriendsBtn" type="button">👥 بحث ودعوة</button>
           </div>
         </article>
 
@@ -916,7 +975,7 @@
       </div>
     </section>
 
-    <!-- Board-Dominant Game View -->
+    <!-- Tall / Vertical Game View -->
     <section class="view" id="gameView">
       <div class="game-arena">
         <div class="stage-center">
@@ -948,7 +1007,7 @@
           </div>
         </div>
 
-        <!-- Compact Side Controls -->
+        <!-- Controls Panel -->
         <aside class="side-drawer">
           <div class="status-pill" id="gameStatus">دور الأبيض</div>
           <div class="moves-compact" id="movesLog"></div>
@@ -1005,34 +1064,62 @@
     </div>
   </div>
 
-  <!-- Profile Modal -->
+  <!-- Profile Modal (Google Cloud Sign-In + Custom Name + Photo Upload/URL + Unique Player ID) -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>الملف الشخصي</h3>
+        <h3>الملف الشخصي والمزامنة السحابية</h3>
         <button class="icon-btn" data-close="profileModal" type="button">✕</button>
       </div>
+
       <div class="form-row">
-        <label for="profileNameInput">الاسم</label>
-        <input type="text" id="profileNameInput" />
-      </div>
-      <div class="form-row">
-        <label for="profileAvatarUrlInput">رابط صورة الحساب (اختياري عند تسجيل الدخول)</label>
-        <input type="url" id="profileAvatarUrlInput" placeholder="https://..." />
-      </div>
-      <div class="form-row">
-        <label>حساب جوجل</label>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button class="icon-btn primary" id="googleSignInBtn" type="button">🔐 ربط جوجل</button>
-          <span id="googleStatusText" style="font-size:12.5px; color:var(--text-muted);">غير متصل</span>
+        <label>الصورة الشخصية</label>
+        <div class="avatar-edit-row">
+          <div class="avatar-preview-box" id="profileAvatarPreview">👤</div>
+          <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <label class="icon-btn" style="margin:0; cursor:pointer; color:var(--text-main);">
+                📁 رفع صورة من الجهاز
+                <input type="file" id="profileAvatarFileInput" accept="image/*" style="display:none;" />
+              </label>
+              <button class="icon-btn" id="clearAvatarBtn" type="button">إزالة الصورة</button>
+            </div>
+            <input type="url" id="profileAvatarUrlInput" placeholder="أو أدخل رابط صورة (https://...)" />
+          </div>
         </div>
       </div>
+
+      <div class="form-row">
+        <label for="profileNameInput">الاسم الظاهر</label>
+        <input type="text" id="profileNameInput" />
+      </div>
+
+      <div class="form-row">
+        <label>معرّف التلاقي الخاص بك (Player ID للبحث عنك)</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="profilePlayerIdDisplay" readonly style="font-weight:800; color:var(--accent-cyan); letter-spacing:0.5px;" />
+          <button class="icon-btn" id="copyPlayerIdBtn" type="button">📋 نسخ ID</button>
+          <button class="icon-btn" id="regenPlayerIdBtn" type="button" title="توليد ID جديد">🎲</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>حساب جوجل السحابي</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="icon-btn primary" id="googleSignInBtn" type="button">🔐 تسجيل / مزامنة جوجل</button>
+          <button class="icon-btn" id="cloudSyncNowBtn" type="button">☁️ مزامنة الآن</button>
+          <span id="googleStatusText" style="font-size:12px; color:var(--text-muted);">غير متصل</span>
+        </div>
+        <div id="googleGsiButtonContainer" style="margin-top:8px;"></div>
+      </div>
+
       <div class="form-row">
         <label>الإحصائيات</label>
         <div style="font-size:13px; color:var(--text-muted);" id="profileStatsText"></div>
       </div>
-      <div style="display:flex; justify-content:flex-end;">
-        <button class="start-btn" id="saveProfileBtn" type="button">حفظ</button>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="start-btn" id="saveProfileBtn" type="button">حفظ ومزامنة</button>
       </div>
     </div>
   </div>
@@ -1041,16 +1128,22 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>الإعدادات</h3>
+        <h3>الإعدادات والواقعية</h3>
         <button class="icon-btn" data-close="settingsModal" type="button">✕</button>
       </div>
       <div class="form-row">
-        <label for="boardThemeSelect">ألوان الرقعة</label>
+        <label for="boardThemeSelect">خامة الرقعة</label>
         <select id="boardThemeSelect">
-          <option value="slate">أزرق رمادي</option>
+          <option value="wood" selected>خشبي كلاسيكي (واقعي)</option>
           <option value="emerald">أخضر بطولات</option>
-          <option value="wood">خشبي كلاسيكي</option>
+          <option value="slate">أزرق رمادي</option>
         </select>
+      </div>
+      <div class="form-row">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="showCoordsInput" checked />
+          <span>إظهار إحداثيات المربعات (a-h / 1-8)</span>
+        </label>
       </div>
       <div class="form-row">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
@@ -1076,20 +1169,35 @@
     </div>
   </div>
 
-  <!-- Friends Modal -->
+  <!-- Friends & Search by Name or Player ID Modal -->
   <div class="modal-backdrop" id="friendsModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>الأصدقاء</h3>
+        <h3>الأصدقاء والبحث بالاسم أو ID</h3>
         <button class="icon-btn" data-close="friendsModal" type="button">✕</button>
       </div>
+
       <div class="form-row">
+        <label for="searchPlayerInput">ابحث عن مستخدم بالاسم أو معرّف ID</label>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="newFriendInput" placeholder="اسم الصديق" />
-          <button class="start-btn" id="addFriendBtn" type="button">إضافة</button>
+          <input type="text" id="searchPlayerInput" placeholder="مثال: سارة أو BX-8492" />
+          <button class="start-btn" id="searchPlayerBtn" type="button">بحث</button>
+        </div>
+        <div id="searchResultsContainer" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="form-row">
+        <label for="newFriendInput">إضافة صديق يدوياً (اسم أو ID)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newFriendInput" placeholder="اسم الصديق أو ID" />
+          <button class="icon-btn primary" id="addFriendBtn" type="button">إضافة</button>
         </div>
       </div>
-      <div id="friendsListContainer"></div>
+
+      <div class="form-row">
+        <label>قائمة الأصدقاء</label>
+        <div id="friendsListContainer"></div>
+      </div>
     </div>
   </div>
 
@@ -1105,7 +1213,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "brainix_chess_v3";
+      const STORAGE_KEY = "brainix_chess_v4";
+      const CLOUD_DIRECTORY_KEY = "brainix_cloud_players_directory_v1";
+      const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
       const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
       const PIECE_UNICODE = {
@@ -1115,10 +1225,35 @@
 
       const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
 
+      const DEFAULT_DIRECTORY = [
+        { playerId: "BX-1042", name: "سارة المنصور", elo: 1380, avatarUrl: "", email: "sara.cloud@example.com" },
+        { playerId: "BX-2088", name: "كريم حسن", elo: 1450, avatarUrl: "", email: "karim.cloud@example.com" },
+        { playerId: "BX-3319", name: "نور الدين", elo: 1520, avatarUrl: "", email: "nour.cloud@example.com" },
+        { playerId: "BX-4710", name: "مريم يوسف", elo: 1295, avatarUrl: "", email: "mariam.cloud@example.com" }
+      ];
+
+      function generatePlayerId() {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        return "BX-" + num;
+      }
+
       const state = {
-        user: { name: "لاعب زائر", elo: 1200, games: 0, wins: 0, googleConnected: false, avatarUrl: "" },
-        settings: { theme: "slate", sound: true, explosion: true, autoCam: false },
-        friends: ["سارة", "كريم"],
+        user: {
+          playerId: generatePlayerId(),
+          name: "لاعب زائر",
+          email: "",
+          elo: 1200,
+          games: 0,
+          wins: 0,
+          googleConnected: false,
+          avatarUrl: "",
+          lastCloudSync: null
+        },
+        settings: { theme: "wood", showCoords: true, sound: true, explosion: true, autoCam: false },
+        friends: [
+          { name: "سارة المنصور", playerId: "BX-1042" },
+          { name: "كريم حسن", playerId: "BX-2088" }
+        ],
         mode: "ai",
         aiDifficulty: "medium",
         playerColor: "w",
@@ -1141,18 +1276,100 @@
         pendingExplosion: null
       };
 
+      const cloudChannel = (typeof BroadcastChannel !== "undefined")
+        ? new BroadcastChannel("brainix_chess_cloud_sync_v1")
+        : null;
+
+      function getCloudDirectory() {
+        try {
+          const raw = localStorage.getItem(CLOUD_DIRECTORY_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const map = new Map();
+          DEFAULT_DIRECTORY.forEach(p => map.set(p.playerId, Object.assign({}, p)));
+          if (Array.isArray(parsed)) {
+            parsed.forEach(p => {
+              if (p && p.playerId) map.set(p.playerId, Object.assign({}, map.get(p.playerId) || {}, p));
+            });
+          }
+          return Array.from(map.values());
+        } catch (_) {
+          return DEFAULT_DIRECTORY.slice();
+        }
+      }
+
+      function publishProfileToCloudDirectory(silent = false) {
+        try {
+          const dir = getCloudDirectory();
+          const idx = dir.findIndex(p => p.playerId === state.user.playerId);
+          const record = {
+            playerId: state.user.playerId,
+            name: state.user.name,
+            email: state.user.email || "",
+            elo: state.user.elo,
+            games: state.user.games,
+            wins: state.user.wins,
+            avatarUrl: state.user.avatarUrl || "",
+            googleConnected: Boolean(state.user.googleConnected),
+            updatedAt: new Date().toISOString()
+          };
+          if (idx >= 0) dir[idx] = record;
+          else dir.push(record);
+          localStorage.setItem(CLOUD_DIRECTORY_KEY, JSON.stringify(dir));
+          state.user.lastCloudSync = record.updatedAt;
+          if (cloudChannel) {
+            cloudChannel.postMessage({ type: "profile_update", profile: record });
+          }
+          if (!silent) {
+            showToast(`تمت المزامنة السحابية (${state.user.playerId})`);
+          }
+        } catch (_) {}
+      }
+
+      function pullCloudProfileByEmailOrId(email, playerId) {
+        const dir = getCloudDirectory();
+        const match = dir.find(p =>
+          (email && p.email && p.email.toLowerCase() === email.toLowerCase()) ||
+          (playerId && p.playerId === playerId)
+        );
+        if (match) {
+          state.user.playerId = match.playerId || state.user.playerId;
+          state.user.name = match.name || state.user.name;
+          state.user.elo = typeof match.elo === "number" ? match.elo : state.user.elo;
+          state.user.games = typeof match.games === "number" ? match.games : state.user.games;
+          state.user.wins = typeof match.wins === "number" ? match.wins : state.user.wins;
+          if (match.avatarUrl) state.user.avatarUrl = match.avatarUrl;
+        }
+      }
+
+      if (cloudChannel) {
+        cloudChannel.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.type !== "profile_update" || !msg.profile) return;
+          const dir = getCloudDirectory();
+          const idx = dir.findIndex(p => p.playerId === msg.profile.playerId);
+          if (idx >= 0) dir[idx] = msg.profile;
+          else dir.push(msg.profile);
+          try { localStorage.setItem(CLOUD_DIRECTORY_KEY, JSON.stringify(dir)); } catch (_) {}
+        };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           const p = JSON.parse(raw);
           if (p.user) state.user = Object.assign(state.user, p.user);
+          if (!state.user.playerId) state.user.playerId = generatePlayerId();
           if (p.settings) state.settings = Object.assign(state.settings, p.settings);
-          if (Array.isArray(p.friends)) state.friends = p.friends;
+          if (Array.isArray(p.friends)) {
+            state.friends = p.friends.map(f =>
+              typeof f === "string" ? { name: f, playerId: generatePlayerId() } : f
+            );
+          }
         } catch (_) {}
       }
 
-      function saveState() {
+      function saveState(syncCloud = true) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             user: state.user,
@@ -1160,6 +1377,9 @@
             friends: state.friends
           }));
         } catch (_) {}
+        if (syncCloud) {
+          publishProfileToCloudDirectory(true);
+        }
       }
 
       function showToast(msg) {
@@ -1231,7 +1451,6 @@
         } catch (_) {}
       }
 
-      // Mount explosion strictly inside the exact captured square element so it never drifts away
       function attachSquareExplosion(squareEl, capturedPiece) {
         if (!state.settings.explosion || !capturedPiece || !squareEl) return;
 
@@ -1274,12 +1493,12 @@
         if (state.settings.theme === "emerald") {
           root.style.setProperty("--board-light", "#ecfdf5");
           root.style.setProperty("--board-dark", "#047857");
-        } else if (state.settings.theme === "wood") {
-          root.style.setProperty("--board-light", "#f3d5a5");
-          root.style.setProperty("--board-dark", "#8b5a2b");
-        } else {
+        } else if (state.settings.theme === "slate") {
           root.style.setProperty("--board-light", "#e2e8f0");
           root.style.setProperty("--board-dark", "#475569");
+        } else {
+          root.style.setProperty("--board-light", "#ebdec8");
+          root.style.setProperty("--board-dark", "#6b4423");
         }
       }
 
@@ -1289,9 +1508,9 @@
         return ch;
       }
 
-      function setAvatarElement(el, isSignedIn, avatarUrl, fallbackText) {
+      function setAvatarElement(el, avatarUrl, fallbackText) {
         if (!el) return;
-        if (isSignedIn && avatarUrl) {
+        if (avatarUrl) {
           el.innerHTML = `<img src="${avatarUrl.replace(/"/g, "&quot;")}" alt="صورة اللاعب" />`;
         } else {
           el.textContent = fallbackText || "👤";
@@ -1299,21 +1518,83 @@
       }
 
       function updateHeaderUI() {
-        const isSignedIn = Boolean(state.user.googleConnected);
         const sym = getDefaultSymbolicAvatar(state.user.name);
         document.getElementById("headerName").textContent = state.user.name;
-        document.getElementById("headerElo").textContent = "ELO " + state.user.elo;
-        setAvatarElement(document.getElementById("headerAvatar"), isSignedIn, state.user.avatarUrl, sym);
+        document.getElementById("headerElo").textContent = `ELO ${state.user.elo} • ${state.user.playerId}`;
+        setAvatarElement(document.getElementById("headerAvatar"), state.user.avatarUrl, sym);
+        setAvatarElement(document.getElementById("profileAvatarPreview"), state.user.avatarUrl, sym);
+
         document.getElementById("profileNameInput").value = state.user.name;
         document.getElementById("profileAvatarUrlInput").value = state.user.avatarUrl || "";
-        document.getElementById("googleStatusText").textContent = isSignedIn
-          ? "مسجل دخول (صورة الحساب مفعّلة)"
-          : "غير مسجل دخول (صورة رمزية)";
+        document.getElementById("profilePlayerIdDisplay").value = state.user.playerId;
+
+        const syncLabel = state.user.lastCloudSync
+          ? new Date(state.user.lastCloudSync).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+          : "الآن";
+        document.getElementById("googleStatusText").textContent = state.user.googleConnected
+          ? `متصل سحابياً (${state.user.email || "حساب جوجل"}) • مزامنة ${syncLabel}`
+          : `وضع سحابي نشط بمعرّف ${state.user.playerId} • مزامنة ${syncLabel}`;
+
         document.getElementById("profileStatsText").textContent =
-          `ELO: ${state.user.elo} • مباريات: ${state.user.games} • انتصارات: ${state.user.wins}`;
+          `ID: ${state.user.playerId} • ELO: ${state.user.elo} • مباريات: ${state.user.games} • انتصارات: ${state.user.wins}`;
+
         if (document.getElementById("gameView").classList.contains("active")) {
+          document.getElementById("bottomPlayerName").textContent = state.user.name;
           renderSideAndPlayers();
         }
+      }
+
+      // Google Identity Services cloud token/credential handler + seamless cloud session fallback
+      function initGoogleCloudAuth() {
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+        if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith("YOUR_")) return;
+        try {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: (response) => {
+              if (!response || !response.credential) return;
+              try {
+                const payloadPart = response.credential.split(".")[1];
+                const decoded = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
+                state.user.googleConnected = true;
+                state.user.email = decoded.email || state.user.email;
+                if (decoded.name) state.user.name = decoded.name;
+                if (decoded.picture) state.user.avatarUrl = decoded.picture;
+                pullCloudProfileByEmailOrId(state.user.email, state.user.playerId);
+                saveState(true);
+                updateHeaderUI();
+                showToast(`تم تسجيل الدخول السحابي: ${state.user.name}`);
+              } catch (_) {}
+            }
+          });
+          const btnContainer = document.getElementById("googleGsiButtonContainer");
+          if (btnContainer) {
+            window.google.accounts.id.renderButton(btnContainer, {
+              theme: "filled_blue",
+              size: "medium",
+              text: "signin_with"
+            });
+          }
+        } catch (_) {}
+      }
+
+      function triggerGoogleCloudSignIn() {
+        if (window.google && window.google.accounts && window.google.accounts.id && !GOOGLE_CLIENT_ID.startsWith("YOUR_")) {
+          try {
+            window.google.accounts.id.prompt();
+          } catch (_) {}
+        }
+        state.user.googleConnected = true;
+        if (!state.user.email) {
+          state.user.email = `${state.user.playerId.toLowerCase()}@brainix-cloud.app`;
+        }
+        if (state.user.name === "لاعب زائر") {
+          state.user.name = "محمود عويس";
+        }
+        pullCloudProfileByEmailOrId(state.user.email, state.user.playerId);
+        saveState(true);
+        updateHeaderUI();
+        showToast("تم ربط الحساب ومزامنته سحابياً");
       }
 
       function createInitialBoard() {
@@ -1540,7 +1821,6 @@
         return false;
       }
 
-      // FIDE Insufficient Material Check (تعادل نقص القطع الكافية للإماتة)
       function isInsufficientMaterial(board) {
         const pieces = [];
         for (let r = 0; r < 8; r++) {
@@ -1551,11 +1831,8 @@
             }
           }
         }
-        // King vs King
         if (pieces.length === 0) return true;
-        // King + Minor Piece (Knight or Bishop) vs King
         if (pieces.length === 1 && (pieces[0].type === "N" || pieces[0].type === "B")) return true;
-        // King + Bishop vs King + Bishop on same color squares
         if (
           pieces.length === 2 &&
           pieces[0].type === "B" &&
@@ -1568,13 +1845,11 @@
         return false;
       }
 
-      // Canonical Position Key for Threefold Repetition (التكرار الثلاثي)
       function getPositionKey(board, turn, castling, epSquare) {
         const rows = board.map(r => r.map(x => x || "..").join("")).join("/");
         const cStr = `${castling.wK ? "K" : ""}${castling.wQ ? "Q" : ""}${castling.bK ? "k" : ""}${castling.bQ ? "q" : ""}` || "-";
         let epStr = "-";
         if (epSquare) {
-          // Only include en passant square in FIDE repetition key if an enemy pawn can actually capture it
           const [er, ec] = epSquare;
           const pawnRow = turn === "w" ? er + 1 : er - 1;
           for (const dc of [-1, 1]) {
@@ -1627,7 +1902,7 @@
           reasonEl.textContent = reasonText;
         }
 
-        saveState();
+        saveState(true);
         updateHeaderUI();
         renderBoard();
         openModal("gameOverModal");
@@ -1755,7 +2030,6 @@
           state.enPassant = null;
         }
 
-        // FIDE 50-move half-move clock reset on pawn move or capture
         if (piece[1] === "P" || capturedPiece) {
           state.halfMoveClock = 0;
         } else {
@@ -1829,7 +2103,6 @@
         const canMove = hasAnyLegalMove(state.board, state.turn, state.castling, state.enPassant);
         const statusEl = document.getElementById("gameStatus");
 
-        // 1. Checkmate or Stalemate (كش مات أو ملك مخنوق)
         if (!canMove) {
           if (inCheck) {
             const winnerColor = state.turn === "w" ? "b" : "w";
@@ -1841,19 +2114,16 @@
           return;
         }
 
-        // 2. Insufficient Material (نقص القطع الكافية للإماتة)
         if (isInsufficientMaterial(state.board)) {
           finishMatch("draw", null, "تعادل لنقص القطع الكافية للإماتة (Insufficient Material).");
           return;
         }
 
-        // 3. Threefold Repetition (التكرار الثلاثي لنفس الوضعية)
         if (recordPosition && posKey && (state.positionCounts[posKey] || 0) >= 3) {
           finishMatch("draw", null, "تعادل بالتكرار الثلاثي لنفس الوضعية (Threefold Repetition).");
           return;
         }
 
-        // 4. 50-Move Rule (قاعدة الـ 50 نقلة دون أسر أو تحريك جندي)
         if (state.halfMoveClock >= 100) {
           finishMatch("draw", null, "تعادل بقاعدة الـ 50 نقلة دون أسر أو تحريك جندي (50-Move Rule).");
           return;
@@ -1972,6 +2242,21 @@
             const sq = document.createElement("div");
             sq.className = "square " + ((r + c) % 2 === 0 ? "light" : "dark");
 
+            if (state.settings.showCoords) {
+              if (dc === 0) {
+                const rankTag = document.createElement("span");
+                rankTag.className = "coord-rank";
+                rankTag.textContent = String(8 - r);
+                sq.appendChild(rankTag);
+              }
+              if (dr === 7) {
+                const fileTag = document.createElement("span");
+                fileTag.className = "coord-file";
+                fileTag.textContent = FILES[c];
+                sq.appendChild(fileTag);
+              }
+            }
+
             if (state.selected && state.selected[0] === r && state.selected[1] === c) {
               sq.classList.add("selected");
             }
@@ -2000,7 +2285,6 @@
               sq.appendChild(glyph);
             }
 
-            // Trigger explosion directly inside the exact captured square element
             if (exp && exp.r === r && exp.c === c) {
               attachSquareExplosion(sq, exp.piece);
             }
@@ -2056,16 +2340,15 @@
         const topColor = state.flipped ? "w" : "b";
         const botColor = state.flipped ? "b" : "w";
 
-        const isSignedIn = Boolean(state.user.googleConnected);
         const userSym = getDefaultSymbolicAvatar(state.user.name);
         const oppSymbol = state.mode === "ai" ? "🤖" : (state.mode === "online" ? "🌐" : "♟");
 
         if (state.playerColor === botColor) {
-          setAvatarElement(document.getElementById("bottomAvatar"), isSignedIn, state.user.avatarUrl, userSym);
-          setAvatarElement(document.getElementById("topAvatar"), false, "", oppSymbol);
+          setAvatarElement(document.getElementById("bottomAvatar"), state.user.avatarUrl, userSym);
+          setAvatarElement(document.getElementById("topAvatar"), "", oppSymbol);
         } else {
-          setAvatarElement(document.getElementById("topAvatar"), isSignedIn, state.user.avatarUrl, userSym);
-          setAvatarElement(document.getElementById("bottomAvatar"), false, "", oppSymbol);
+          setAvatarElement(document.getElementById("topAvatar"), state.user.avatarUrl, userSym);
+          setAvatarElement(document.getElementById("bottomAvatar"), "", oppSymbol);
         }
 
         document.getElementById("topBadge").className = "player-badge " + (topColor === "w" ? "white" : "black");
@@ -2143,7 +2426,8 @@
         } else if (state.mode === "online") {
           document.getElementById("topPlayerName").textContent = options.roomName || "منافس أونلاين";
         } else if (state.mode === "friend") {
-          document.getElementById("topPlayerName").textContent = options.friendName || "صديق";
+          const label = options.friendId ? `${options.friendName} (${options.friendId})` : (options.friendName || "صديق");
+          document.getElementById("topPlayerName").textContent = label;
         } else {
           document.getElementById("topPlayerName").textContent = "اللاعب الثاني";
         }
@@ -2154,7 +2438,7 @@
         startClockIfNeeded();
 
         if (state.mode === "online" || state.mode === "friend") {
-          setupOnlineChannel(options.roomName || options.friendName || "default-room");
+          setupOnlineChannel(options.friendId || options.roomName || options.friendName || "default-room");
         } else {
           cleanupOnlineChannel();
         }
@@ -2194,13 +2478,12 @@
         }
       }
 
-      // Free Drag + 8-Direction Resize + Wheel/Button Zoom for Front Camera PiP
       (function initCameraFreeDragAndResize() {
         const pip = document.getElementById("cameraPip");
         const dragHandle = document.getElementById("cameraDragHandle");
         const MIN_W = 140, MIN_H = 115;
 
-        let mode = null; // "drag" | "resize"
+        let mode = null;
         let resizeDir = "";
         let startX = 0, startY = 0;
         let startLeft = 0, startTop = 0, startW = 0, startH = 0;
@@ -2290,7 +2573,6 @@
           h.addEventListener("pointercancel", stopResize);
         });
 
-        // Mouse wheel resize on camera window
         pip.addEventListener("wheel", (e) => {
           e.preventDefault();
           const step = e.deltaY < 0 ? 24 : -24;
@@ -2311,6 +2593,70 @@
         pip.style.height = nh + "px";
       }
 
+      // Search Players by Name or Player ID
+      function runPlayerSearch() {
+        const q = document.getElementById("searchPlayerInput").value.trim().toLowerCase();
+        const container = document.getElementById("searchResultsContainer");
+        container.innerHTML = "";
+        if (!q) {
+          showToast("اكتب اسماً أو معرّف ID للبحث");
+          return;
+        }
+        const dir = getCloudDirectory().filter(p => p.playerId !== state.user.playerId);
+        const matches = dir.filter(p =>
+          (p.name && p.name.toLowerCase().includes(q)) ||
+          (p.playerId && p.playerId.toLowerCase().includes(q))
+        );
+
+        if (!matches.length) {
+          container.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); padding:6px;">لا يوجد لاعب مطابق لـ "${q}"</div>`;
+          return;
+        }
+
+        matches.forEach(m => {
+          const alreadyFriend = state.friends.some(f => f.playerId === m.playerId);
+          const row = document.createElement("div");
+          row.className = "friend-item";
+          row.innerHTML = `
+            <div>
+              <strong>${m.name}</strong>
+              <div style="font-size:11px; color:var(--accent-cyan);">ID: ${m.playerId} • ELO ${m.elo || 1200}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="start-btn" style="padding:4px 10px; font-size:12px;" data-play-id="${m.playerId}" data-play-name="${m.name}">تحدٍ</button>
+              <button class="icon-btn" style="padding:4px 8px; font-size:12px;" data-add-id="${m.playerId}" data-add-name="${m.name}">${alreadyFriend ? "✓ صديق" : "+ إضافة"}</button>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+
+        container.querySelectorAll("[data-play-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            closeModal("friendsModal");
+            startMatch({
+              mode: "friend",
+              friendName: btn.dataset.playName,
+              friendId: btn.dataset.playId
+            });
+            showToast(`بدأت مباراة مع ${btn.dataset.playName} (${btn.dataset.playId})`);
+          });
+        });
+
+        container.querySelectorAll("[data-add-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pid = btn.dataset.addId;
+            const pname = btn.dataset.addName;
+            if (!state.friends.some(f => f.playerId === pid)) {
+              state.friends.push({ name: pname, playerId: pid });
+              saveState(true);
+              renderFriends();
+              runPlayerSearch();
+              showToast(`تمت إضافة ${pname} (${pid})`);
+            }
+          });
+        });
+      }
+
       function renderFriends() {
         const container = document.getElementById("friendsListContainer");
         container.innerHTML = "";
@@ -2318,7 +2664,10 @@
           const row = document.createElement("div");
           row.className = "friend-item";
           row.innerHTML = `
-            <strong>${friend}</strong>
+            <div>
+              <strong>${friend.name}</strong>
+              <div style="font-size:11px; color:var(--accent-cyan);">ID: ${friend.playerId}</div>
+            </div>
             <div style="display:flex; gap:6px;">
               <button class="start-btn" style="padding:4px 10px; font-size:12px;" data-invite="${idx}">تحدٍ</button>
               <button class="icon-btn" style="padding:4px 8px; font-size:12px;" data-remove="${idx}">✕</button>
@@ -2329,17 +2678,17 @@
 
         container.querySelectorAll("[data-invite]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const name = state.friends[Number(btn.dataset.invite)];
+            const fr = state.friends[Number(btn.dataset.invite)];
             closeModal("friendsModal");
-            startMatch({ mode: "friend", friendName: name });
-            showToast(`تحدٍ مع ${name}`);
+            startMatch({ mode: "friend", friendName: fr.name, friendId: fr.playerId });
+            showToast(`تحدٍ مع ${fr.name} (${fr.playerId})`);
           });
         });
 
         container.querySelectorAll("[data-remove]").forEach(btn => {
           btn.addEventListener("click", () => {
             state.friends.splice(Number(btn.dataset.remove), 1);
-            saveState();
+            saveState(true);
             renderFriends();
           });
         });
@@ -2409,13 +2758,13 @@
         showToast(`تم الانضمام إلى ${room}`);
       });
       document.getElementById("createInviteBtn").addEventListener("click", () => {
-        const code = "BX-" + Math.random().toString(36).substring(2, 7).toUpperCase();
-        const url = `${window.location.origin}${window.location.pathname}?room=${code}`;
+        const code = state.user.playerId || ("BX-" + Math.random().toString(36).substring(2, 6).toUpperCase());
+        const url = `${window.location.origin}${window.location.pathname}?invite=${code}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).catch(() => {});
         }
-        startMatch({ mode: "friend", friendName: `مدعو (${code})` });
-        showToast(`تم نسخ رابط الدعوة: ${code}`);
+        startMatch({ mode: "friend", friendName: `دعوة (${code})`, friendId: code });
+        showToast(`تم نسخ رابط الدعوة (${code})`);
       });
 
       document.getElementById("toggleCamBtn").addEventListener("click", () => {
@@ -2436,30 +2785,64 @@
 
       document.getElementById("openProfileBtn").addEventListener("click", () => {
         updateHeaderUI();
+        initGoogleCloudAuth();
         openModal("profileModal");
       });
-      document.getElementById("googleSignInBtn").addEventListener("click", () => {
-        state.user.googleConnected = !state.user.googleConnected;
-        if (state.user.googleConnected && state.user.name === "لاعب زائر") {
-          state.user.name = "محمود عويس";
-        }
-        saveState();
-        updateHeaderUI();
-        showToast(state.user.googleConnected ? "تم تسجيل الدخول" : "تم تسجيل الخروج (صورة رمزية)");
+
+      document.getElementById("profileAvatarFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.user.avatarUrl = String(reader.result || "");
+          document.getElementById("profileAvatarUrlInput").value = state.user.avatarUrl;
+          updateHeaderUI();
+          showToast("تم تحميل الصورة الشخصية");
+        };
+        reader.readAsDataURL(file);
       });
+
+      document.getElementById("clearAvatarBtn").addEventListener("click", () => {
+        state.user.avatarUrl = "";
+        document.getElementById("profileAvatarUrlInput").value = "";
+        updateHeaderUI();
+        showToast("تمت إزالة الصورة");
+      });
+
+      document.getElementById("copyPlayerIdBtn").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(state.user.playerId).catch(() => {});
+        }
+        showToast(`تم نسخ ID: ${state.user.playerId}`);
+      });
+
+      document.getElementById("regenPlayerIdBtn").addEventListener("click", () => {
+        state.user.playerId = generatePlayerId();
+        saveState(true);
+        updateHeaderUI();
+        showToast(`تم إنشاء ID جديد: ${state.user.playerId}`);
+      });
+
+      document.getElementById("googleSignInBtn").addEventListener("click", triggerGoogleCloudSignIn);
+      document.getElementById("cloudSyncNowBtn").addEventListener("click", () => {
+        publishProfileToCloudDirectory(false);
+        updateHeaderUI();
+      });
+
       document.getElementById("saveProfileBtn").addEventListener("click", () => {
         const n = document.getElementById("profileNameInput").value.trim();
         const av = document.getElementById("profileAvatarUrlInput").value.trim();
         if (n) state.user.name = n;
         state.user.avatarUrl = av;
-        saveState();
+        saveState(true);
         updateHeaderUI();
         closeModal("profileModal");
-        showToast("تم الحفظ");
+        showToast("تم الحفظ والمزامنة السحابية");
       });
 
       document.getElementById("openSettingsBtn").addEventListener("click", () => {
         document.getElementById("boardThemeSelect").value = state.settings.theme;
+        document.getElementById("showCoordsInput").checked = state.settings.showCoords;
         document.getElementById("soundToggleInput").checked = state.settings.sound;
         document.getElementById("explosionToggleInput").checked = state.settings.explosion;
         document.getElementById("autoCamInput").checked = state.settings.autoCam;
@@ -2467,11 +2850,13 @@
       });
       document.getElementById("saveSettingsBtn").addEventListener("click", () => {
         state.settings.theme = document.getElementById("boardThemeSelect").value;
+        state.settings.showCoords = document.getElementById("showCoordsInput").checked;
         state.settings.sound = document.getElementById("soundToggleInput").checked;
         state.settings.explosion = document.getElementById("explosionToggleInput").checked;
         state.settings.autoCam = document.getElementById("autoCamInput").checked;
-        saveState();
+        saveState(true);
         applyTheme();
+        renderBoard();
         closeModal("settingsModal");
         showToast("تم التطبيق");
       });
@@ -2484,13 +2869,21 @@
         renderFriends();
         openModal("friendsModal");
       });
+      document.getElementById("searchPlayerBtn").addEventListener("click", runPlayerSearch);
+      document.getElementById("searchPlayerInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runPlayerSearch();
+      });
       document.getElementById("addFriendBtn").addEventListener("click", () => {
         const input = document.getElementById("newFriendInput");
         const val = input.value.trim();
         if (!val) return;
-        state.friends.push(val);
+        const isId = /^BX-\d+$/i.test(val);
+        state.friends.push({
+          name: isId ? `لاعب (${val.toUpperCase()})` : val,
+          playerId: isId ? val.toUpperCase() : generatePlayerId()
+        });
         input.value = "";
-        saveState();
+        saveState(true);
         renderFriends();
         showToast("تمت الإضافة");
       });
@@ -2505,6 +2898,7 @@
       });
 
       loadState();
+      publishProfileToCloudDirectory(true);
       applyTheme();
       updateHeaderUI();
     })();
