@@ -154,6 +154,7 @@
       font-weight: 800;
       font-size: 13px;
       color: #fff;
+      overflow: hidden;
     }
 
     .profile-meta {
@@ -322,6 +323,28 @@
       background: var(--bg-card);
     }
 
+    .player-avatar-sm {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .player-avatar-sm img,
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .player-info {
       display: flex;
       align-items: center;
@@ -474,9 +497,8 @@
 
     .explosion-burst {
       position: absolute;
-      width: 14%;
-      height: 14%;
-      transform: translate(-50%, -50%);
+      width: 12.5%;
+      height: 12.5%;
       display: grid;
       place-items: center;
     }
@@ -512,9 +534,9 @@
     }
 
     @keyframes pieceBlast {
-      0% { transform: scale(1.15) rotate(0deg); opacity: 1; filter: brightness(1.8); }
-      60% { transform: scale(1.55) rotate(28deg); opacity: 0.9; filter: hue-rotate(25deg) brightness(1.4); }
-      100% { transform: scale(0.25) rotate(75deg); opacity: 0; }
+      0% { transform: scale(1.1); opacity: 1; filter: brightness(1.9); }
+      55% { transform: scale(1.42); opacity: 0.92; filter: contrast(1.4) brightness(1.5); }
+      100% { transform: scale(0.15); opacity: 0; }
     }
 
     @keyframes sparkFly {
@@ -570,10 +592,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 7px;
-    }
-
-    .side-actions .full-span {
-      grid-column: 1 / -1;
     }
 
     /* Freely Draggable & Resizable Front Camera PiP */
@@ -787,7 +805,7 @@
         <button class="icon-btn" id="openSettingsBtn" type="button" title="الإعدادات">⚙️</button>
 
         <div class="profile-chip" id="openProfileBtn" title="الملف الشخصي">
-          <div class="profile-avatar" id="headerAvatar">م</div>
+          <div class="profile-avatar" id="headerAvatar">👤</div>
           <div class="profile-meta">
             <span class="profile-name" id="headerName">لاعب زائر</span>
             <span class="profile-elo" id="headerElo">ELO 1200</span>
@@ -881,6 +899,7 @@
           <!-- Top Player Bar -->
           <div class="player-strip" id="topPlayerBar">
             <div class="player-info">
+              <span class="player-avatar-sm" id="topAvatar">🤖</span>
               <span class="player-badge black" id="topBadge"></span>
               <span class="player-name" id="topPlayerName">المنافس</span>
               <span class="captured-mini" id="topCaptured"></span>
@@ -897,6 +916,7 @@
           <!-- Bottom Player Bar -->
           <div class="player-strip active-turn" id="bottomPlayerBar">
             <div class="player-info">
+              <span class="player-avatar-sm" id="bottomAvatar">👤</span>
               <span class="player-badge white" id="bottomBadge"></span>
               <span class="player-name" id="bottomPlayerName">أنت</span>
               <span class="captured-mini" id="bottomCaptured"></span>
@@ -944,6 +964,10 @@
       <div class="form-row">
         <label for="profileNameInput">الاسم</label>
         <input type="text" id="profileNameInput" />
+      </div>
+      <div class="form-row">
+        <label for="profileAvatarUrlInput">رابط صورة الحساب (اختياري عند تسجيل الدخول)</label>
+        <input type="url" id="profileAvatarUrlInput" placeholder="https://..." />
       </div>
       <div class="form-row">
         <label>حساب جوجل</label>
@@ -1041,7 +1065,7 @@
       const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
 
       const state = {
-        user: { name: "لاعب زائر", elo: 1200, games: 0, wins: 0, googleConnected: false },
+        user: { name: "لاعب زائر", elo: 1200, games: 0, wins: 0, googleConnected: false, avatarUrl: "" },
         settings: { theme: "slate", sound: true, explosion: true, autoCam: false },
         friends: ["سارة", "كريم"],
         mode: "ai",
@@ -1051,8 +1075,8 @@
         turn: "w",
         board: [],
         castling: { wK: true, wQ: true, bK: true, bQ: true },
-        enPassant: null, // [r, c] target square for en passant capture
-        capturedBy: { w: [], b: [] }, // pieces captured by white or black
+        enPassant: null,
+        capturedBy: { w: [], b: [] },
         historySnapshots: [],
         selected: null,
         legalMoves: [],
@@ -1094,7 +1118,6 @@
         showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
 
-      // Synthesized Sound Effects (Move, Capture Explosion, Check, Game Over)
       function playSound(type) {
         if (!state.settings.sound) return;
         try {
@@ -1103,7 +1126,6 @@
           const ctx = new AudioCtx();
 
           if (type === "explosion") {
-            // White noise burst + low sub boom
             const bufferSize = ctx.sampleRate * 0.36;
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -1156,7 +1178,7 @@
         } catch (_) {}
       }
 
-      // Visual Piece Explosion at board coordinates (r, c)
+      // Visual Piece Explosion strictly centered on the captured square (r, c)
       function triggerPieceExplosion(r, c, capturedPiece) {
         if (!state.settings.explosion || !capturedPiece) return;
         const layer = document.getElementById("explosionLayer");
@@ -1165,8 +1187,8 @@
 
         const dispR = state.flipped ? 7 - r : r;
         const dispC = state.flipped ? 7 - c : c;
-        const leftPct = ((dispC + 0.5) / 8) * 100;
-        const topPct = ((dispR + 0.5) / 8) * 100;
+        const leftPct = (dispC / 8) * 100;
+        const topPct = (dispR / 8) * 100;
 
         const burst = document.createElement("div");
         burst.className = "explosion-burst";
@@ -1220,22 +1242,44 @@
         }
       }
 
-      function updateHeaderUI() {
-        const initial = (state.user.name || "ل").trim().charAt(0) || "ل";
-        document.getElementById("headerName").textContent = state.user.name;
-        document.getElementById("headerElo").textContent = "ELO " + state.user.elo;
-        document.getElementById("headerAvatar").textContent = initial;
-        document.getElementById("profileNameInput").value = state.user.name;
-        document.getElementById("googleStatusText").textContent = state.user.googleConnected
-          ? "متصل"
-          : "غير متصل";
-        document.getElementById("profileStatsText").textContent =
-          `ELO: ${state.user.elo} • مباريات: ${state.user.games} • انتصارات: ${state.user.wins}`;
+      function getDefaultSymbolicAvatar(nameOrLabel) {
+        const ch = (nameOrLabel || "").trim().charAt(0);
+        if (!ch || nameOrLabel === "لاعب زائر") return "👤";
+        return ch;
       }
 
-      // Standard FIDE Board Setup:
-      // Rank 8 (row 0): a8=bR, b8=bN, c8=bB, d8=bQ, e8=bK, f8=bB, g8=bN, h8=bR
-      // Rank 1 (row 7): a1=wR, b1=wN, c1=wB, d1=wQ, e1=wK, f1=wB, g1=wN, h1=wR
+      function setAvatarElement(el, isSignedIn, avatarUrl, fallbackText) {
+        if (!el) return;
+        if (isSignedIn && avatarUrl) {
+          el.innerHTML = `<img src="${avatarUrl.replace(/"/g, "&quot;")}" alt="صورة اللاعب" />`;
+        } else {
+          el.textContent = fallbackText || "👤";
+        }
+      }
+
+      function updateHeaderUI() {
+        const isSignedIn = Boolean(state.user.googleConnected);
+        const sym = getDefaultSymbolicAvatar(state.user.name);
+        document.getElementById("headerName").textContent = state.user.name;
+        document.getElementById("headerElo").textContent = "ELO " + state.user.elo;
+        setAvatarElement(
+          document.getElementById("headerAvatar"),
+          isSignedIn,
+          state.user.avatarUrl,
+          sym
+        );
+        document.getElementById("profileNameInput").value = state.user.name;
+        document.getElementById("profileAvatarUrlInput").value = state.user.avatarUrl || "";
+        document.getElementById("googleStatusText").textContent = isSignedIn
+          ? "مسجل دخول (صورة الحساب مفعّلة)"
+          : "غير مسجل دخول (صورة رمزية)";
+        document.getElementById("profileStatsText").textContent =
+          `ELO: ${state.user.elo} • مباريات: ${state.user.games} • انتصارات: ${state.user.wins}`;
+        if (document.getElementById("gameView").classList.contains("active")) {
+          renderSideAndPlayers();
+        }
+      }
+
       function createInitialBoard() {
         const backRank = ["R", "N", "B", "Q", "K", "B", "N", "R"];
         const board = Array.from({ length: 8 }, () => Array(8).fill(null));
@@ -1257,15 +1301,13 @@
       }
 
       function isSquareAttacked(board, targetR, targetC, attackerColor) {
-        // Pawn attacks
         const pawnDir = attackerColor === "w" ? -1 : 1;
         for (const dc of [-1, 1]) {
-          const pr = targetR - pawnDir; // square from which pawn attacks targetR
+          const pr = targetR - pawnDir;
           const pc = targetC + dc;
           if (inBounds(pr, pc) && board[pr][pc] === attackerColor + "P") return true;
         }
 
-        // Knight attacks
         const knightJumps = [
           [-2, -1], [-2, 1], [-1, -2], [-1, 2],
           [1, -2], [1, 2], [2, -1], [2, 1]
@@ -1275,7 +1317,6 @@
           if (inBounds(nr, nc) && board[nr][nc] === attackerColor + "N") return true;
         }
 
-        // King attacks (adjacent)
         for (let dr = -1; dr <= 1; dr++) {
           for (let dc = -1; dc <= 1; dc++) {
             if (!dr && !dc) continue;
@@ -1284,7 +1325,6 @@
           }
         }
 
-        // Orthogonal sliders (Rook / Queen)
         const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
         for (const [dr, dc] of orthoDirs) {
           let nr = targetR + dr, nc = targetC + dc;
@@ -1299,7 +1339,6 @@
           }
         }
 
-        // Diagonal sliders (Bishop / Queen)
         const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
         for (const [dr, dc] of diagDirs) {
           let nr = targetR + dr, nc = targetC + dc;
@@ -1333,7 +1372,6 @@
         return isSquareAttacked(board, kingPos[0], kingPos[1], enemy);
       }
 
-      // Generates legal moves including En Passant and Castling (King-side & Queen-side)
       function getLegalMoves(board, r, c, castlingRights, epSquare) {
         const piece = board[r][c];
         if (!piece) return [];
@@ -1407,7 +1445,6 @@
             }
           }
 
-          // Castling rules: king on starting square (e1=7,4 or e8=0,4), not in check, path clear, not passing through or landing in check
           const homeRow = color === "w" ? 7 : 0;
           if (r === homeRow && c === 4 && !isSquareAttacked(board, homeRow, 4, enemy)) {
             const canKingSide = color === "w" ? castlingRights.wK : castlingRights.bK;
@@ -1437,7 +1474,6 @@
           }
         }
 
-        // Filter out moves that leave own king in check
         return pseudo.filter(mv => {
           const next = cloneBoard(board);
           next[mv.r][mv.c] = next[r][c];
@@ -1536,7 +1572,7 @@
         modal.classList.add("open");
       }
 
-      function executeMove(r1, c1, r2, c2, moveMeta, promoChoice) {
+      function executeMove(r1, c1, r2, c2, moveMeta, promoChoice, fromRemoteOrBot = false) {
         saveSnapshot();
 
         const piece = state.board[r1][c1];
@@ -1545,7 +1581,6 @@
         let explosionRow = r2;
         let explosionCol = c2;
 
-        // En passant capture
         if (moveMeta && moveMeta.enPassant) {
           const capRow = color === "w" ? r2 + 1 : r2 - 1;
           capturedPiece = state.board[capRow][c2];
@@ -1554,7 +1589,6 @@
           explosionCol = c2;
         }
 
-        // Move piece
         let finalPiece = piece;
         if (piece[1] === "P" && (r2 === 0 || r2 === 7)) {
           finalPiece = color + (promoChoice || "Q");
@@ -1562,7 +1596,6 @@
         state.board[r2][c2] = finalPiece;
         state.board[r1][c1] = null;
 
-        // Castling rook move
         if (moveMeta && moveMeta.castle === "K") {
           state.board[r1][5] = state.board[r1][7];
           state.board[r1][7] = null;
@@ -1571,7 +1604,6 @@
           state.board[r1][0] = null;
         }
 
-        // Update castling rights
         if (piece === "wK") { state.castling.wK = false; state.castling.wQ = false; }
         if (piece === "bK") { state.castling.bK = false; state.castling.bQ = false; }
         if (piece === "wR" && r1 === 7 && c1 === 7) state.castling.wK = false;
@@ -1583,14 +1615,12 @@
         if (capturedPiece === "bR" && r2 === 0 && c2 === 7) state.castling.bK = false;
         if (capturedPiece === "bR" && r2 === 0 && c2 === 0) state.castling.bQ = false;
 
-        // Update en passant square
         if (moveMeta && moveMeta.doublePush) {
           state.enPassant = [color === "w" ? r1 - 1 : r1 + 1, c1];
         } else {
           state.enPassant = null;
         }
 
-        // Record captured piece & trigger explosion effect + sound
         if (capturedPiece) {
           state.capturedBy[color].push(capturedPiece);
           triggerPieceExplosion(explosionRow, explosionCol, capturedPiece);
@@ -1617,8 +1647,19 @@
         evaluateGameState();
         renderAll();
 
-        if (!state.gameOver && state.mode === "ai" && state.turn !== state.playerColor) {
-          setTimeout(makeAiMove, 320);
+        if (!fromRemoteOrBot && (state.mode === "online" || state.mode === "friend") && roomChannel) {
+          try {
+            roomChannel.postMessage({
+              type: "move",
+              turn: color,
+              r1, c1, r2, c2,
+              promo: promoChoice || "Q"
+            });
+          } catch (_) {}
+        }
+
+        if (!state.gameOver) {
+          scheduleOpponentMoveIfNeeded();
         }
       }
 
@@ -1674,7 +1715,6 @@
             const p = board[r][c];
             if (!p) continue;
             const val = PIECE_VALUES[p[1]] || 0;
-            // Slight bonus for center control
             const centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 14 : 0;
             score += p[0] === "w" ? (val + centerBonus) : -(val + centerBonus);
           }
@@ -1718,7 +1758,50 @@
           }
         }
 
-        handleMoveAttempt(chosen.r1, chosen.c1, chosen.mv.r, chosen.mv.c, chosen.mv);
+        executeMove(chosen.r1, chosen.c1, chosen.mv.r, chosen.mv.c, chosen.mv, "Q", true);
+      }
+
+      let roomChannel = null;
+      let currentRoomId = null;
+      let opponentBotTimer = null;
+
+      function cleanupOnlineChannel() {
+        clearTimeout(opponentBotTimer);
+        if (roomChannel) {
+          try { roomChannel.close(); } catch (_) {}
+          roomChannel = null;
+        }
+      }
+
+      function setupOnlineChannel(roomId) {
+        cleanupOnlineChannel();
+        currentRoomId = roomId;
+        if (typeof BroadcastChannel === "undefined") return;
+        roomChannel = new BroadcastChannel("brainix_chess_room_" + roomId);
+        roomChannel.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.type !== "move") return;
+          clearTimeout(opponentBotTimer);
+          if (state.turn === msg.turn && !state.gameOver) {
+            const legalList = getLegalMoves(state.board, msg.r1, msg.c1, state.castling, state.enPassant);
+            const matched = legalList.find(m => m.r === msg.r2 && m.c === msg.c2) || { r: msg.r2, c: msg.c2 };
+            executeMove(msg.r1, msg.c1, msg.r2, msg.c2, matched, msg.promo || "Q", true);
+          }
+        };
+      }
+
+      function scheduleOpponentMoveIfNeeded() {
+        clearTimeout(opponentBotTimer);
+        if (state.gameOver) return;
+        if (state.mode === "ai" && state.turn !== state.playerColor) {
+          opponentBotTimer = setTimeout(makeAiMove, 320);
+        } else if ((state.mode === "online" || state.mode === "friend") && state.turn !== state.playerColor) {
+          opponentBotTimer = setTimeout(() => {
+            if (!state.gameOver && state.turn !== state.playerColor) {
+              makeAiMove();
+            }
+          }, 900);
+        }
       }
 
       function renderBoard() {
@@ -1813,6 +1896,18 @@
         const topColor = state.flipped ? "w" : "b";
         const botColor = state.flipped ? "b" : "w";
 
+        const isSignedIn = Boolean(state.user.googleConnected);
+        const userSym = getDefaultSymbolicAvatar(state.user.name);
+        const oppSymbol = state.mode === "ai" ? "🤖" : (state.mode === "online" ? "🌐" : "♟");
+
+        if (state.playerColor === botColor) {
+          setAvatarElement(document.getElementById("bottomAvatar"), isSignedIn, state.user.avatarUrl, userSym);
+          setAvatarElement(document.getElementById("topAvatar"), false, "", oppSymbol);
+        } else {
+          setAvatarElement(document.getElementById("topAvatar"), isSignedIn, state.user.avatarUrl, userSym);
+          setAvatarElement(document.getElementById("bottomAvatar"), false, "", oppSymbol);
+        }
+
         document.getElementById("topBadge").className = "player-badge " + (topColor === "w" ? "white" : "black");
         document.getElementById("bottomBadge").className = "player-badge " + (botColor === "w" ? "white" : "black");
 
@@ -1894,13 +1989,16 @@
         renderAll();
         startClockIfNeeded();
 
-        if (state.settings.autoCam) openFrontCamera();
-        if (state.mode === "ai" && state.playerColor === "b") {
-          setTimeout(makeAiMove, 320);
+        if (state.mode === "online" || state.mode === "friend") {
+          setupOnlineChannel(options.roomName || options.friendName || "default-room");
+        } else {
+          cleanupOnlineChannel();
         }
+
+        if (state.settings.autoCam) openFrontCamera();
+        scheduleOpponentMoveIfNeeded();
       }
 
-      // Front Camera with Smooth Dragging (Pointer Events)
       let camStream = null;
       async function openFrontCamera() {
         const pip = document.getElementById("cameraPip");
@@ -2001,7 +2099,6 @@
       function openModal(id) { document.getElementById(id).classList.add("open"); }
       function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-      // Bindings
       document.getElementById("goHomeBtn").addEventListener("click", () => {
         clearInterval(state.clockTimer);
         switchView("lobbyView");
@@ -2072,14 +2169,18 @@
       });
       document.getElementById("googleSignInBtn").addEventListener("click", () => {
         state.user.googleConnected = !state.user.googleConnected;
-        if (state.user.googleConnected && state.user.name === "لاعب زائر") state.user.name = "محمود عويس";
+        if (state.user.googleConnected && state.user.name === "لاعب زائر") {
+          state.user.name = "محمود عويس";
+        }
         saveState();
         updateHeaderUI();
-        showToast(state.user.googleConnected ? "تم الربط" : "تم الفصل");
+        showToast(state.user.googleConnected ? "تم تسجيل الدخول" : "تم تسجيل الخروج (صورة رمزية)");
       });
       document.getElementById("saveProfileBtn").addEventListener("click", () => {
         const n = document.getElementById("profileNameInput").value.trim();
+        const av = document.getElementById("profileAvatarUrlInput").value.trim();
         if (n) state.user.name = n;
+        state.user.avatarUrl = av;
         saveState();
         updateHeaderUI();
         closeModal("profileModal");
@@ -2132,7 +2233,6 @@
         });
       });
 
-      // Init
       loadState();
       applyTheme();
       updateHeaderUI();
