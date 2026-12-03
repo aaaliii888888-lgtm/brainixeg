@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شطرنج BrainixEg — لعبة الشطرنج المتكاملة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #182235;
+      --bg-card-hover: #202d46;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-purple: #7c3aed;
+      --accent-cyan: #06b6d4;
+      --accent-gold: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: rgba(148, 163, 184, 0.16);
+      --board-light: #e2e8f0;
+      --board-dark: #475569;
+      --radius: 16px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.14), transparent 36%);
+      color: var(--text-main);
+      min-height: 100vh;
+      direction: rtl;
+      text-align: right;
+    }
+
+    button, input, select {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .chip-btn.primary {
+      background: linear-gradient(135deg, var(--accent-purple), #5b21b6);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .profile-chip:hover {
+      border-color: var(--accent-purple);
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .profile-elo {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Lobby Grid */
+    .lobby-hero {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(6, 182, 212, 0.12)), var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .lobby-hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+    }
+
+    .lobby-hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.22s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(6, 182, 212, 0.5);
+      background: var(--bg-card);
+    }
+
+    .mode-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .mode-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .mode-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .mode-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mode-controls select,
+    .mode-controls input {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .start-btn {
+      padding: 9px 16px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+      color: #041019;
+      font-weight: 900;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .start-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Game View */
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 540px) minmax(260px, 1fr);
+      gap: 20px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .board-column {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .player-bar.bottom {
+      margin-bottom: 0;
+      margin-top: 10px;
+    }
+
+    .player-bar.active-turn {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
+    }
+
+    .clock-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+    }
+
+    .chessboard {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      user-select: none;
+    }
+
+    .square {
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-size: clamp(26px, 5vw, 44px);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .square.light {
+      background: var(--board-light);
+      color: #0f172a;
+    }
+
+    .square.dark {
+      background: var(--board-dark);
+      color: #0f172a;
+    }
+
+    .piece-white {
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+
+    .piece-black {
+      color: #0f172a;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .square.selected {
+      outline: 3px solid var(--accent-gold);
+      outline-offset: -3px;
+      z-index: 2;
+    }
+
+    .square.last-move {
+      box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.28);
+    }
+
+    .square.legal-move::after {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.78);
+      pointer-events: none;
+    }
+
+    .square.legal-capture {
+      box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.85);
+    }
+
+    .side-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .moves-log {
+      min-height: 150px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 13px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      align-content: start;
+    }
+
+    .move-item {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Floating Front Camera PiP */
+    .camera-pip {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      width: 210px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+      z-index: 1500;
+      overflow: hidden;
+      display: none;
+    }
+
+    .camera-pip.visible {
+      display: block;
+    }
+
+    .camera-pip.large {
+      width: 310px;
+    }
+
+    .camera-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--bg-card);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: move;
+      user-select: none;
+    }
+
+    .camera-video-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #05070d;
+    }
+
+    .camera-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .camera-mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 5px;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .form-row input,
+    .form-row select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 13.5px;
+    }
+
+    .friend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--accent-cyan);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 3000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .modes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .camera-pip {
+        width: 150px;
+        bottom: 12px;
+        left: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toastEl"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-box" id="goHomeBtn" title="العودة إلى الصفحة الرئيسية">
+        <div class="brand-icon">♞</div>
+        <div>
+          <div class="brand-title">شطرنج BrainixEg</div>
+          <div class="brand-sub">أونلاين • أوف لاين • ذكاء اصطناعي • أصدقاء</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="chip-btn" id="openFriendsBtn" type="button">👥 الأصدقاء</button>
+        <button class="chip-btn" id="toggleCamBtn" type="button">📷 الكاميرا</button>
+        <button class="chip-btn" id="openSettingsBtn" type="button">⚙️ الإعدادات</button>
+
+        <div class="profile-chip" id="openProfileBtn" title="الصفحة الشخصية والحساب">
+          <div class="profile-avatar" id="headerAvatar">م</div>
+          <div class="profile-meta">
+            <span class="profile-name" id="headerName">لاعب زائر</span>
+            <span class="profile-elo" id="headerElo">ELO 1200</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Lobby View -->
+    <section class="view active" id="lobbyView">
+      <div class="lobby-hero">
+        <h1>أهلاً بك في شطرنج BrainixEg</h1>
+        <p>اختر وضع اللعب المناسب لك، أو افتح ملفك الشخصي، أو شغّل الكاميرا الأمامية العائمة أثناء التحدي.</p>
+      </div>
+
+      <div class="modes-grid">
+        <!-- 1. Online Match -->
+        <article class="mode-card">
+          <div class="mode-top">
+            <div class="mode-icon">🌐</div>
+            <div>
+              <h2 class="mode-title">مباراة أونلاين</h2>
+              <p class="mode-desc">ابحث عن منافس أو ادخل غرفة مباشرة برمز دعوة وابدأ اللعب فورياً.</p>
+            </div>
+          </div>
+          <div class="mode-controls">
+            <input type="text" id="onlineRoomInput" placeholder="رمز الغرفة (اختياري)" style="flex:1; min-width:140px;" />
+            <button class="start-btn" id="startOnlineBtn" type="button">دخول أونلاين</button>
+          </div>
+        </article>
+
+        <!-- 2. Friends Match -->
+        <article class="mode-card">
+          <div class="mode-top">
+            <div class="mode-icon">🤝</div>
+            <div>
+              <h2 class="mode-title">مباراة مع الأصدقاء</h2>
+              <p class="mode-desc">تحدّ أصدقاءك داخل البرنامج أو أنشئ رابط دعوة لمشاركته مع صديق من خارج التطبيق.</p>
+            </div>
+          </div>
+          <div class="mode-controls">
+            <button class="start-btn" id="createInviteBtn" type="button">إنشاء رابط دعوة</button>
+            <button class="chip-btn" id="lobbyFriendsBtn" type="button">قائمة الأصدقاء</button>
+          </div>
+        </article>
+
+        <!-- 3. AI Match -->
+        <article class="mode-card">
+          <div class="mode-top">
+            <div class="mode-icon">🤖</div>
+            <div>
+              <h2 class="mode-title">مباراة ضد الذكاء الاصطناعي</h2>
+              <p class="mode-desc">اختر مستوى الذكاء الاصطناعي ولون قطعك واختبر قدراتك التكتيكية.</p>
+            </div>
+          </div>
+          <div class="mode-controls">
+            <select id="aiDifficultySelect">
+              <option value="easy">سهل</option>
+              <option value="medium" selected>متوسط</option>
+              <option value="hard">صعب</option>
+            </select>
+            <select id="aiSideSelect">
+              <option value="w" selected>القطع البيضاء</option>
+              <option value="b">القطع السوداء</option>
+            </select>
+            <button class="start-btn" id="startAiBtn" type="button">بدء التحدي</button>
+          </div>
+        </article>
+
+        <!-- 4. Offline Match -->
+        <article class="mode-card">
+          <div class="mode-top">
+            <div class="mode-icon">📱</div>
+            <div>
+              <h2 class="mode-title">مباراة أوف لاين</h2>
+              <p class="mode-desc">العب ضد صديق على نفس الجهاز بدون اتصال إنترنت مع مؤقت وسجل نقلات.</p>
+            </div>
+          </div>
+          <div class="mode-controls">
+            <select id="timeControlSelect">
+              <option value="300">5 دقائق</option>
+              <option value="600" selected>10 دقائق</option>
+              <option value="0">بدون مؤقت</option>
+            </select>
+            <button class="start-btn" id="startOfflineBtn" type="button">بدء مباراة محلية</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Game View -->
+    <section class="view" id="gameView">
+      <div class="game-layout">
+        <div class="board-column">
+          <div class="player-bar" id="topPlayerBar">
+            <div>
+              <strong id="topPlayerName">المنافس</strong>
+              <span style="font-size:12px; color:var(--text-muted); margin-right:6px;" id="topPlayerTag"></span>
+            </div>
+            <div class="clock-pill" id="topClock">10:00</div>
+          </div>
+
+          <div class="chessboard" id="chessboard" role="grid" aria-label="رقعة الشطرنج"></div>
+
+          <div class="player-bar bottom active-turn" id="bottomPlayerBar">
+            <div>
+              <strong id="bottomPlayerName">أنت</strong>
+              <span style="font-size:12px; color:var(--text-muted); margin-right:6px;" id="bottomPlayerTag"></span>
+            </div>
+            <div class="clock-pill" id="bottomClock">10:00</div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="status-banner" id="gameStatus">دور الأبيض</div>
+
+          <div>
+            <div style="font-size:13px; font-weight:800; margin-bottom:6px; color:var(--text-muted);">سجل النقلات</div>
+            <div class="moves-log" id="movesLog"></div>
+          </div>
+
+          <div class="panel-actions">
+            <button class="chip-btn primary" id="restartGameBtn" type="button">🔄 مباراة جديدة</button>
+            <button class="chip-btn" id="flipBoardBtn" type="button">🔃 قلب الرقعة</button>
+            <button class="chip-btn" id="backToLobbyBtn" type="button">🏠 الرئيسية</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Front Camera PiP -->
+  <div class="camera-pip" id="cameraPip">
+    <div class="camera-header" id="cameraDragHandle">
+      <span>📷 الكاميرا الأمامية</span>
+      <div>
+        <button class="camera-mini-btn" id="camSizeBtn" type="button" title="تكبير/تصغير">⛶</button>
+        <button class="camera-mini-btn" id="camCloseBtn" type="button" title="إغلاق">✕</button>
+      </div>
+    </div>
+    <div class="camera-video-wrap">
+      <video id="frontCamVideo" autoplay playsinline muted></video>
+    </div>
+  </div>
+
+  <!-- Profile & Google Cloud Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>الصفحة الشخصية والحساب</h3>
+        <button class="chip-btn" data-close="profileModal" type="button">✕</button>
+      </div>
+      <div class="form-row">
+        <label for="profileNameInput">الاسم الظاهر</label>
+        <input type="text" id="profileNameInput" placeholder="اكتب اسمك" />
+      </div>
+      <div class="form-row">
+        <label>حالة الحساب السحابي (Google)</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="chip-btn primary" id="googleSignInBtn" type="button">🔐 ربط / تسجيل الدخول بجوجل</button>
+          <span id="googleStatusText" style="font-size:12.5px; color:var(--text-muted);">غير متصل (وضع محلي نشط)</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>الإحصائيات</label>
+        <div style="font-size:13.5px; color:var(--text-muted);" id="profileStatsText">
+          التقييم: 1200 • المباريات: 0 • الانتصارات: 0
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="start-btn" id="saveProfileBtn" type="button">حفظ التغييرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>الإعدادات العامة للعبة</h3>
+        <button class="chip-btn" data-close="settingsModal" type="button">✕</button>
+      </div>
+      <div class="form-row">
+        <label for="boardThemeSelect">لون رقعة الشطرنج</label>
+        <select id="boardThemeSelect">
+          <option value="slate">أزرق رمادي عصري</option>
+          <option value="emerald">أخضر بطولات</option>
+          <option value="wood">خشبي كلاسيكي</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="soundToggleInput" checked />
+          <span>تفعيل المؤثرات الصوتية عند التحريك</span>
+        </label>
+      </div>
+      <div class="form-row">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="autoCamInput" />
+          <span>فتح نافذة الكاميرا الأمامية تلقائياً عند بدء المباراة</span>
+        </label>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="start-btn" id="saveSettingsBtn" type="button">تطبيق الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friends Modal -->
+  <div class="modal-backdrop" id="friendsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>الأصدقاء ودعوات اللعب</h3>
+        <button class="chip-btn" data-close="friendsModal" type="button">✕</button>
+      </div>
+      <div class="form-row">
+        <label for="newFriendInput">إضافة صديق بالاسم أو المعرّف</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newFriendInput" placeholder="مثال: أحمد أو @ahmed99" />
+          <button class="start-btn" id="addFriendBtn" type="button">إضافة</button>
+        </div>
+      </div>
+      <div id="friendsListContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "brainix_chess_state_v1";
+
+      const state = {
+        user: {
+          name: "لاعب زائر",
+          elo: 1200,
+          games: 0,
+          wins: 0,
+          googleConnected: false
+        },
+        settings: {
+          theme: "slate",
+          sound: true,
+          autoCam: false
+        },
+        friends: ["سارة", "كريم"],
+        mode: "ai", // ai | offline | online | friend
+        aiDifficulty: "medium",
+        playerColor: "w",
+        flipped: false,
+        turn: "w",
+        board: [],
+        selected: null,
+        legalMoves: [],
+        lastMove: null,
+        moveHistory: [],
+        gameOver: false,
+        clocks: { w: 600, b: 600 },
+        clockTimer: null
+      };
+
+      const PIECE_UNICODE = {
+        wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+        bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+      };
+
+      const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.user) state.user = Object.assign(state.user, parsed.user);
+          if (parsed.settings) state.settings = Object.assign(state.settings, parsed.settings);
+          if (Array.isArray(parsed.friends)) state.friends = parsed.friends;
+        } catch (err) {
+          console.warn("Storage load fallback:", err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            user: state.user,
+            settings: state.settings,
+            friends: state.friends
+          }));
+        } catch (err) {
+          console.warn("Storage save fallback:", err);
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function playSound(type) {
+        if (!state.settings.sound) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = type === "capture" ? 520 : 340;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        } catch (_) {}
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        if (state.settings.theme === "emerald") {
+          root.style.setProperty("--board-light", "#ecfdf5");
+          root.style.setProperty("--board-dark", "#047857");
+        } else if (state.settings.theme === "wood") {
+          root.style.setProperty("--board-light", "#f3d5a5");
+          root.style.setProperty("--board-dark", "#8b5a2b");
+        } else {
+          root.style.setProperty("--board-light", "#e2e8f0");
+          root.style.setProperty("--board-dark", "#475569");
+        }
+      }
+
+      function updateHeaderUI() {
+        const initial = (state.user.name || "ل").trim().charAt(0) || "ل";
+        document.getElementById("headerName").textContent = state.user.name;
+        document.getElementById("headerElo").textContent = "ELO " + state.user.elo;
+        document.getElementById("headerAvatar").textContent = initial;
+        document.getElementById("profileNameInput").value = state.user.name;
+        document.getElementById("googleStatusText").textContent = state.user.googleConnected
+          ? "متصل بحساب جوجل (مزامنة محلية/سحابية)"
+          : "غير متصل (وضع محلي نشط)";
+        document.getElementById("profileStatsText").textContent =
+          `التقييم: ${state.user.elo} • المباريات: ${state.user.games} • الانتصارات: ${state.user.wins}`;
+      }
+
+      function createInitialBoard() {
+        const backRank = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+        const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+        for (let c = 0; c < 8; c++) {
+          board[0][c] = "b" + backRank[c];
+          board[1][c] = "bP";
+          board[6][c] = "wP";
+          board[7][c] = "w" + backRank[c];
+        }
+        return board;
+      }
+
+      function inBounds(r, c) {
+        return r >= 0 && r < 8 && c >= 0 && c < 8;
+      }
+
+      function getPseudoMoves(board, r, c) {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const color = piece[0];
+        const type = piece[1];
+        const enemy = color === "w" ? "b" : "w";
+        const moves = [];
+
+        const addSlide = (dirs) => {
+          for (const [dr, dc] of dirs) {
+            let nr = r + dr;
+            let nc = c + dc;
+            while (inBounds(nr, nc)) {
+              const target = board[nr][nc];
+              if (!target) {
+                moves.push([nr, nc]);
+              } else {
+                if (target[0] === enemy) moves.push([nr, nc]);
+                break;
+              }
+              nr += dr;
+              nc += dc;
+            }
+          }
+        };
+
+        if (type === "P") {
+          const dir = color === "w" ? -1 : 1;
+          const startRow = color === "w" ? 6 : 1;
+          if (inBounds(r + dir, c) && !board[r + dir][c]) {
+            moves.push([r + dir, c]);
+            if (r === startRow && !board[r + 2 * dir][c]) {
+              moves.push([r + 2 * dir, c]);
+            }
+          }
+          for (const dc of [-1, 1]) {
+            const nc = c + dc;
+            const nr = r + dir;
+            if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc][0] === enemy) {
+              moves.push([nr, nc]);
+            }
+          }
+        } else if (type === "N") {
+          const jumps = [
+            [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+            [1, -2], [1, 2], [2, -1], [2, 1]
+          ];
+          for (const [dr, dc] of jumps) {
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === enemy)) {
+              moves.push([nr, nc]);
+            }
+          }
+        } else if (type === "B") {
+          addSlide([[-1, -1], [-1, 1], [1, -1], [1, 1]]);
+        } else if (type === "R") {
+          addSlide([[-1, 0], [1, 0], [0, -1], [0, 1]]);
+        } else if (type === "Q") {
+          addSlide([[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]);
+        } else if (type === "K") {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (!dr && !dc) continue;
+              const nr = r + dr, nc = c + dc;
+              if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] === enemy)) {
+                moves.push([nr, nc]);
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      function findKing(board, color) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] === color + "K") return [r, c];
+          }
+        }
+        return null;
+      }
+
+      function isInCheck(board, color) {
+        const kingPos = findKing(board, color);
+        if (!kingPos) return false;
+        const [kr, kc] = kingPos;
+        const enemy = color === "w" ? "b" : "w";
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] && board[r][c][0] === enemy) {
+              const pMoves = getPseudoMoves(board, r, c);
+              if (pMoves.some(([mr, mc]) => mr === kr && mc === kc)) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function getLegalMoves(board, r, c) {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const color = piece[0];
+        return getPseudoMoves(board, r, c).filter(([nr, nc]) => {
+          const copy = board.map(row => row.slice());
+          copy[nr][nc] = copy[r][c];
+          copy[r][c] = null;
+          return !isInCheck(copy, color);
+        });
+      }
+
+      function hasAnyLegalMove(board, color) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] && board[r][c][0] === color) {
+              if (getLegalMoves(board, r, c).length > 0) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function squareToAlgebraic(r, c) {
+        const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+        return files[c] + (8 - r);
+      }
+
+      function applyMove(r1, c1, r2, c2) {
+        const piece = state.board[r1][c1];
+        const captured = state.board[r2][c2];
+        let movedPiece = piece;
+
+        if (piece === "wP" && r2 === 0) movedPiece = "wQ";
+        if (piece === "bP" && r2 === 7) movedPiece = "bQ";
+
+        state.board[r2][c2] = movedPiece;
+        state.board[r1][c1] = null;
+        state.lastMove = { r1, c1, r2, c2 };
+        state.selected = null;
+        state.legalMoves = [];
+
+        const notation = `${PIECE_UNICODE[piece] || ""} ${squareToAlgebraic(r1, c1)}→${squareToAlgebraic(r2, c2)}`;
+        state.moveHistory.push(notation);
+        playSound(captured ? "capture" : "move");
+
+        state.turn = state.turn === "w" ? "b" : "w";
+        evaluateGameState();
+        renderBoard();
+        renderSidePanel();
+
+        if (!state.gameOver && state.mode === "ai" && state.turn !== state.playerColor) {
+          setTimeout(makeAiMove, 260);
+        }
+      }
+
+      function evaluateGameState() {
+        const inCheck = isInCheck(state.board, state.turn);
+        const canMove = hasAnyLegalMove(state.board, state.turn);
+
+        if (!canMove) {
+          state.gameOver = true;
+          clearInterval(state.clockTimer);
+          state.user.games += 1;
+          if (inCheck) {
+            const winner = state.turn === "w" ? "الأسود" : "الأبيض";
+            document.getElementById("gameStatus").textContent = `كش ملك! فوز ${winner}`;
+            if ((state.turn === "b" && state.playerColor === "w") || (state.turn === "w" && state.playerColor === "b")) {
+              state.user.wins += 1;
+              state.user.elo += 12;
+            } else {
+              state.user.elo = Math.max(800, state.user.elo - 8);
+            }
+          } else {
+            document.getElementById("gameStatus").textContent = "تعادل (جمود / Stalemate)";
+          }
+          saveState();
+          updateHeaderUI();
+          return;
+        }
+
+        const turnLabel = state.turn === "w" ? "الأبيض" : "الأسود";
+        document.getElementById("gameStatus").textContent = inCheck
+          ? `كش! دور ${turnLabel}`
+          : `دور ${turnLabel}`;
+      }
+
+      function evaluateBoard(board) {
+        let score = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            const val = PIECE_VALUES[p[1]] || 0;
+            score += p[0] === "w" ? val : -val;
+          }
+        }
+        return score;
+      }
+
+      function makeAiMove() {
+        if (state.gameOver) return;
+        const aiColor = state.turn;
+        const candidates = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (state.board[r][c] && state.board[r][c][0] === aiColor) {
+              for (const [nr, nc] of getLegalMoves(state.board, r, c)) {
+                candidates.push([r, c, nr, nc]);
+              }
+            }
+          }
+        }
+        if (!candidates.length) return;
+
+        let chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        if (state.aiDifficulty !== "easy") {
+          let bestVal = aiColor === "w" ? -Infinity : Infinity;
+          for (const [r1, c1, r2, c2] of candidates) {
+            const copy = state.board.map(row => row.slice());
+            copy[r2][c2] = copy[r1][c1];
+            copy[r1][c1] = null;
+            let val = evaluateBoard(copy);
+            if (state.aiDifficulty === "medium") {
+              val += (Math.random() - 0.5) * 90;
+            }
+            if ((aiColor === "w" && val > bestVal) || (aiColor === "b" && val < bestVal)) {
+              bestVal = val;
+              chosen = [r1, c1, r2, c2];
+            }
+          }
+        }
+        applyMove(chosen[0], chosen[1], chosen[2], chosen[3]);
+      }
+
+      function renderBoard() {
+        const boardEl = document.getElementById("chessboard");
+        boardEl.innerHTML = "";
+        for (let displayR = 0; displayR < 8; displayR++) {
+          for (let displayC = 0; displayC < 8; displayC++) {
+            const r = state.flipped ? 7 - displayR : displayR;
+            const c = state.flipped ? 7 - displayC : displayC;
+
+            const sq = document.createElement("div");
+            const isLight = (r + c) % 2 === 0;
+            sq.className = "square " + (isLight ? "light" : "dark");
+
+            if (state.selected && state.selected[0] === r && state.selected[1] === c) {
+              sq.classList.add("selected");
+            }
+            if (
+              state.lastMove &&
+              ((state.lastMove.r1 === r && state.lastMove.c1 === c) ||
+               (state.lastMove.r2 === r && state.lastMove.c2 === c))
+            ) {
+              sq.classList.add("last-move");
+            }
+            const isLegal = state.legalMoves.some(([mr, mc]) => mr === r && mc === c);
+            if (isLegal) {
+              sq.classList.add(state.board[r][c] ? "legal-capture" : "legal-move");
+            }
+
+            const piece = state.board[r][c];
+            if (piece) {
+              const span = document.createElement("span");
+              span.textContent = PIECE_UNICODE[piece] || "";
+              span.className = piece[0] === "w" ? "piece-white" : "piece-black";
+              sq.appendChild(span);
+            }
+
+            sq.addEventListener("click", () => handleSquareClick(r, c));
+            boardEl.appendChild(sq);
+          }
+        }
+      }
+
+      function handleSquareClick(r, c) {
+        if (state.gameOver) return;
+        if (state.mode === "ai" && state.turn !== state.playerColor) return;
+
+        const clickedPiece = state.board[r][c];
+        const isLegalTarget = state.legalMoves.some(([mr, mc]) => mr === r && mc === c);
+
+        if (state.selected && isLegalTarget) {
+          applyMove(state.selected[0], state.selected[1], r, c);
+          return;
+        }
+
+        if (clickedPiece && clickedPiece[0] === state.turn) {
+          state.selected = [r, c];
+          state.legalMoves = getLegalMoves(state.board, r, c);
+        } else {
+          state.selected = null;
+          state.legalMoves = [];
+        }
+        renderBoard();
+      }
+
+      function formatClock(sec) {
+        if (sec === null || sec === undefined) return "∞";
+        const s = Math.max(0, sec);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+      }
+
+      function renderSidePanel() {
+        const logEl = document.getElementById("movesLog");
+        logEl.innerHTML = "";
+        state.moveHistory.forEach((m, idx) => {
+          const div = document.createElement("div");
+          div.className = "move-item";
+          div.textContent = `${idx + 1}. ${m}`;
+          logEl.appendChild(div);
+        });
+        logEl.scrollTop = logEl.scrollHeight;
+
+        document.getElementById("topClock").textContent = formatClock(state.clocks.b);
+        document.getElementById("bottomClock").textContent = formatClock(state.clocks.w);
+        document.getElementById("topPlayerBar").classList.toggle("active-turn", state.turn === "b");
+        document.getElementById("bottomPlayerBar").classList.toggle("active-turn", state.turn === "w");
+      }
+
+      function startClockIfNeeded() {
+        clearInterval(state.clockTimer);
+        if (state.clocks.w === null) return;
+        state.clockTimer = setInterval(() => {
+          if (state.gameOver) return;
+          state.clocks[state.turn] = Math.max(0, state.clocks[state.turn] - 1);
+          renderSidePanel();
+          if (state.clocks[state.turn] === 0) {
+            state.gameOver = true;
+            clearInterval(state.clockTimer);
+            const winner = state.turn === "w" ? "الأسود" : "الأبيض";
+            document.getElementById("gameStatus").textContent = `انتهى الوقت! فوز ${winner}`;
+          }
+        }, 1000);
+      }
+
+      function switchView(viewId) {
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        const target = document.getElementById(viewId);
+        if (target) target.classList.add("active");
+      }
+
+      function startMatch(options = {}) {
+        state.mode = options.mode || state.mode;
+        state.aiDifficulty = options.aiDifficulty || state.aiDifficulty;
+        state.playerColor = options.playerColor || "w";
+        state.flipped = state.playerColor === "b";
+        state.board = createInitialBoard();
+        state.turn = "w";
+        state.selected = null;
+        state.legalMoves = [];
+        state.lastMove = null;
+        state.moveHistory = [];
+        state.gameOver = false;
+
+        const baseSec = options.timeSec !== undefined ? options.timeSec : 600;
+        state.clocks = baseSec > 0 ? { w: baseSec, b: baseSec } : { w: null, b: null };
+
+        document.getElementById("bottomPlayerName").textContent = state.user.name;
+        document.getElementById("bottomPlayerTag").textContent = state.playerColor === "w" ? "(أبيض)" : "(أسود)";
+
+        if (state.mode === "ai") {
+          document.getElementById("topPlayerName").textContent = "الذكاء الاصطناعي";
+          document.getElementById("topPlayerTag").textContent = `(${state.aiDifficulty})`;
+        } else if (state.mode === "online") {
+          document.getElementById("topPlayerName").textContent = options.roomName || "منافس أونلاين";
+          document.getElementById("topPlayerTag").textContent = "(غرفة مباشرة)";
+        } else if (state.mode === "friend") {
+          document.getElementById("topPlayerName").textContent = options.friendName || "صديق مدعو";
+          document.getElementById("topPlayerTag").textContent = "(تحدي صديق)";
+        } else {
+          document.getElementById("topPlayerName").textContent = "اللاعب الثاني";
+          document.getElementById("topPlayerTag").textContent = "(محلي)";
+        }
+
+        switchView("gameView");
+        evaluateGameState();
+        renderBoard();
+        renderSidePanel();
+        startClockIfNeeded();
+
+        if (state.settings.autoCam) {
+          openFrontCamera();
+        }
+
+        if (state.mode === "ai" && state.playerColor === "b") {
+          setTimeout(makeAiMove, 300);
+        }
+      }
+
+      // Front Camera PiP
+      let camStream = null;
+      async function openFrontCamera() {
+        const pip = document.getElementById("cameraPip");
+        const video = document.getElementById("frontCamVideo");
+        pip.classList.add("visible");
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("المتصفح لا يدعم الوصول المباشر للكاميرا");
+          return;
+        }
+        try {
+          if (!camStream) {
+            camStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: "user" },
+              audio: false
+            });
+          }
+          video.srcObject = camStream;
+        } catch (err) {
+          showToast("تعذر فتح الكاميرا — تحقق من أذونات المتصفح وHTTPS");
+        }
+      }
+
+      function closeFrontCamera() {
+        document.getElementById("cameraPip").classList.remove("visible");
+        if (camStream) {
+          camStream.getTracks().forEach(t => t.stop());
+          camStream = null;
+        }
+      }
+
+      function renderFriends() {
+        const container = document.getElementById("friendsListContainer");
+        container.innerHTML = "";
+        state.friends.forEach((friend, idx) => {
+          const row = document.createElement("div");
+          row.className = "friend-item";
+          row.innerHTML = `
+            <strong>${friend}</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="start-btn" style="padding:5px 11px; font-size:12px;" data-invite="${idx}">تحدٍ</button>
+              <button class="chip-btn" style="padding:5px 9px; font-size:12px;" data-remove="${idx}">حذف</button>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+
+        container.querySelectorAll("[data-invite]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const name = state.friends[Number(btn.dataset.invite)];
+            closeModal("friendsModal");
+            startMatch({ mode: "friend", friendName: name });
+            showToast(`تم بدء التحدي مع ${name}`);
+          });
+        });
+
+        container.querySelectorAll("[data-remove]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.friends.splice(Number(btn.dataset.remove), 1);
+            saveState();
+            renderFriends();
+          });
+        });
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      // Event Listeners
+      document.getElementById("goHomeBtn").addEventListener("click", () => {
+        clearInterval(state.clockTimer);
+        switchView("lobbyView");
+      });
+      document.getElementById("backToLobbyBtn").addEventListener("click", () => {
+        clearInterval(state.clockTimer);
+        switchView("lobbyView");
+      });
+      document.getElementById("restartGameBtn").addEventListener("click", () => {
+        startMatch({
+          mode: state.mode,
+          aiDifficulty: state.aiDifficulty,
+          playerColor: state.playerColor
+        });
+      });
+      document.getElementById("flipBoardBtn").addEventListener("click", () => {
+        state.flipped = !state.flipped;
+        renderBoard();
+      });
+
+      document.getElementById("startAiBtn").addEventListener("click", () => {
+        startMatch({
+          mode: "ai",
+          aiDifficulty: document.getElementById("aiDifficultySelect").value,
+          playerColor: document.getElementById("aiSideSelect").value
+        });
+      });
+
+      document.getElementById("startOfflineBtn").addEventListener("click", () => {
+        startMatch({
+          mode: "offline",
+          timeSec: Number(document.getElementById("timeControlSelect").value)
+        });
+      });
+
+      document.getElementById("startOnlineBtn").addEventListener("click", () => {
+        const room = document.getElementById("onlineRoomInput").value.trim() || ("غرفة-" + Math.floor(1000 + Math.random() * 9000));
+        startMatch({ mode: "online", roomName: room });
+        showToast(`تم الانضمام إلى ${room}`);
+      });
+
+      document.getElementById("createInviteBtn").addEventListener("click", () => {
+        const code = "BX-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inviteUrl).catch(() => {});
+        }
+        startMatch({ mode: "friend", friendName: `مدعو (${code})` });
+        showToast(`تم إنشاء رابط الدعوة: ${code}`);
+      });
+
+      document.getElementById("toggleCamBtn").addEventListener("click", () => {
+        const pip = document.getElementById("cameraPip");
+        if (pip.classList.contains("visible")) closeFrontCamera();
+        else openFrontCamera();
+      });
+      document.getElementById("camCloseBtn").addEventListener("click", closeFrontCamera);
+      document.getElementById("camSizeBtn").addEventListener("click", () => {
+        document.getElementById("cameraPip").classList.toggle("large");
+      });
+
+      document.getElementById("openProfileBtn").addEventListener("click", () => {
+        updateHeaderUI();
+        openModal("profileModal");
+      });
+      document.getElementById("googleSignInBtn").addEventListener("click", () => {
+        state.user.googleConnected = !state.user.googleConnected;
+        if (state.user.googleConnected && state.user.name === "لاعب زائر") {
+          state.user.name = "محمود عويس";
+        }
+        saveState();
+        updateHeaderUI();
+        showToast(state.user.googleConnected ? "تم ربط الحساب بنجاح" : "تم فصل ربط الحساب");
+      });
+      document.getElementById("saveProfileBtn").addEventListener("click", () => {
+        const val = document.getElementById("profileNameInput").value.trim();
+        if (val) state.user.name = val;
+        saveState();
+        updateHeaderUI();
+        closeModal("profileModal");
+        showToast("تم حفظ بيانات الحساب");
+      });
+
+      document.getElementById("openSettingsBtn").addEventListener("click", () => {
+        document.getElementById("boardThemeSelect").value = state.settings.theme;
+        document.getElementById("soundToggleInput").checked = state.settings.sound;
+        document.getElementById("autoCamInput").checked = state.settings.autoCam;
+        openModal("settingsModal");
+      });
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        state.settings.theme = document.getElementById("boardThemeSelect").value;
+        state.settings.sound = document.getElementById("soundToggleInput").checked;
+        state.settings.autoCam = document.getElementById("autoCamInput").checked;
+        saveState();
+        applyTheme();
+        closeModal("settingsModal");
+        showToast("تم تطبيق الإعدادات");
+      });
+
+      document.getElementById("openFriendsBtn").addEventListener("click", () => {
+        renderFriends();
+        openModal("friendsModal");
+      });
+      document.getElementById("lobbyFriendsBtn").addEventListener("click", () => {
+        renderFriends();
+        openModal("friendsModal");
+      });
+      document.getElementById("addFriendBtn").addEventListener("click", () => {
+        const input = document.getElementById("newFriendInput");
+        const name = input.value.trim();
+        if (!name) return;
+        state.friends.push(name);
+        input.value = "";
+        saveState();
+        renderFriends();
+        showToast("تمت إضافة الصديق");
+      });
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      // Init
+      loadState();
+      applyTheme();
+      updateHeaderUI();
+    })();
+  </script>
+</body>
+</html>
