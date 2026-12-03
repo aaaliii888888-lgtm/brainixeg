@@ -406,14 +406,12 @@
     }
 
     .board-wrapper.shake {
-      animation: boardShake 0.28s cubic-bezier(.36,.07,.19,.97) both;
+      animation: boardShake 0.24s cubic-bezier(.36,.07,.19,.97) both;
     }
 
     @keyframes boardShake {
-      10%, 90% { transform: translate3d(-2px, 1px, 0); }
-      20%, 80% { transform: translate3d(3px, -2px, 0); }
-      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
-      40%, 60% { transform: translate3d(4px, -1px, 0); }
+      20%, 80% { transform: translate3d(-2px, 1px, 0); }
+      40%, 60% { transform: translate3d(2px, -1px, 0); }
     }
 
     .chessboard {
@@ -423,6 +421,7 @@
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
       user-select: none;
+      direction: ltr;
     }
 
     .square {
@@ -447,6 +446,8 @@
       display: inline-block;
       transition: transform 0.15s ease;
       pointer-events: none;
+      position: relative;
+      z-index: 2;
     }
 
     .piece-white {
@@ -470,7 +471,7 @@
     }
 
     .square.in-check {
-      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.55);
+      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.6);
     }
 
     .square.legal-move::after {
@@ -486,62 +487,57 @@
       box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.88);
     }
 
-    /* Capture Explosion Overlay */
-    .explosion-layer {
+    /* Localized In-Square Capture Explosion (Strictly inside the exact captured square) */
+    .square-explosion {
       position: absolute;
       inset: 0;
+      display: grid;
+      place-items: center;
       pointer-events: none;
-      z-index: 25;
+      z-index: 20;
       overflow: hidden;
     }
 
-    .explosion-burst {
+    .sq-flash-ring {
       position: absolute;
-      width: 12.5%;
-      height: 12.5%;
-      display: grid;
-      place-items: center;
-    }
-
-    .explosion-ring {
-      position: absolute;
-      width: 100%;
-      height: 100%;
+      width: 82%;
+      height: 82%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(251,191,36,0.9) 35%, rgba(239,68,68,0.75) 68%, transparent 100%);
-      animation: ringExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(251, 191, 36, 0.92) 45%, rgba(239, 68, 68, 0.82) 78%, transparent 100%);
+      animation: sqRingPop 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .explosion-piece {
+    .sq-blast-piece {
       position: relative;
-      font-size: clamp(24px, 4.4vw, 42px);
-      animation: pieceBlast 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      font-size: clamp(22px, 4.2vw, 38px);
+      animation: sqPieceVanish 0.44s ease-out forwards;
       z-index: 2;
     }
 
-    .explosion-spark {
+    .sq-spark {
       position: absolute;
-      width: 7px;
-      height: 7px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--spark-color, #fbbf24);
-      animation: sparkFly 0.58s ease-out forwards;
+      animation: sqSparkContained 0.46s ease-out forwards;
     }
 
-    @keyframes ringExpand {
-      0% { transform: scale(0.35); opacity: 1; }
-      100% { transform: scale(2.35); opacity: 0; }
+    @keyframes sqRingPop {
+      0% { transform: scale(0.25); opacity: 1; }
+      65% { transform: scale(1.05); opacity: 0.95; }
+      100% { transform: scale(1.18); opacity: 0; }
     }
 
-    @keyframes pieceBlast {
-      0% { transform: scale(1.1); opacity: 1; filter: brightness(1.9); }
-      55% { transform: scale(1.42); opacity: 0.92; filter: contrast(1.4) brightness(1.5); }
-      100% { transform: scale(0.15); opacity: 0; }
+    @keyframes sqPieceVanish {
+      0% { transform: scale(1.05); opacity: 1; filter: brightness(2); }
+      50% { transform: scale(1.22); opacity: 0.85; filter: brightness(1.6); }
+      100% { transform: scale(0.1); opacity: 0; }
     }
 
-    @keyframes sparkFly {
-      0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
-      100% { transform: translate(var(--tx, 30px), var(--ty, -30px)) scale(0); opacity: 0; }
+    @keyframes sqSparkContained {
+      0% { transform: translate(0, 0) scale(1.1); opacity: 1; }
+      100% { transform: translate(var(--tx, 14px), var(--ty, -14px)) scale(0); opacity: 0; }
     }
 
     /* Compact Side Drawer / Panel */
@@ -594,25 +590,24 @@
       gap: 7px;
     }
 
-    /* Freely Draggable & Resizable Front Camera PiP */
+    /* Freely Draggable & Multi-Corner/Edge Resizable Front Camera PiP */
     .camera-pip {
       position: fixed;
       top: 84px;
       left: 20px;
       width: 240px;
       height: 205px;
-      min-width: 150px;
-      min-height: 120px;
-      max-width: 75vw;
-      max-height: 75vh;
+      min-width: 140px;
+      min-height: 115px;
+      max-width: 92vw;
+      max-height: 88vh;
       border-radius: 14px;
       background: var(--bg-panel);
-      border: 1px solid rgba(6, 182, 212, 0.55);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      border: 1.5px solid rgba(6, 182, 212, 0.65);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
       z-index: 1600;
       overflow: hidden;
       display: none;
-      resize: both;
     }
 
     .camera-pip.visible {
@@ -624,7 +619,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 9px;
+      padding: 5px 8px;
       background: var(--bg-card);
       font-size: 11.5px;
       font-weight: 800;
@@ -661,7 +656,36 @@
       color: var(--text-main);
       cursor: pointer;
       font-size: 12.5px;
-      padding: 1px 4px;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .cam-ctl-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Custom 8-Direction Resize Handles for Touch & Mouse */
+    .cam-resize-handle {
+      position: absolute;
+      z-index: 15;
+      touch-action: none;
+    }
+
+    .cam-resize-handle.n { top: 0; left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+    .cam-resize-handle.s { bottom: 0; left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+    .cam-resize-handle.e { top: 10px; bottom: 10px; right: 0; width: 7px; cursor: ew-resize; }
+    .cam-resize-handle.w { top: 10px; bottom: 10px; left: 0; width: 7px; cursor: ew-resize; }
+    .cam-resize-handle.nw { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+    .cam-resize-handle.ne { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+    .cam-resize-handle.sw { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+    .cam-resize-handle.se {
+      bottom: 0;
+      right: 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      background: linear-gradient(135deg, transparent 50%, rgba(6, 182, 212, 0.85) 50%);
+      border-bottom-right-radius: 12px;
     }
 
     /* Modals */
@@ -795,7 +819,7 @@
         <div class="brand-icon">♞</div>
         <div>
           <div class="brand-title">شطرنج BrainixEg</div>
-          <div class="brand-sub">قواعد شطرنج كاملة • تبييت • أسر خاص • ذكاء اصطناعي</div>
+          <div class="brand-sub">قواعد شطرنج دولية كاملة • تبييت • أسر خاص • ذكاء اصطناعي</div>
         </div>
       </div>
 
@@ -818,7 +842,7 @@
     <section class="view active" id="lobbyView">
       <div class="lobby-hero">
         <h1>شطرنج BrainixEg</h1>
-        <p>اختر نمط اللعب وابدأ فوراً على رقعة واسعة بقواعد شطرنج دقيقة وتأثيرات أسر وتفجير للقطع.</p>
+        <p>اختر نمط اللعب وابدأ فوراً على رقعة واسعة بقواعد الاتحاد الدولي للشطرنج (FIDE) وتأثيرات أسر دقيقة.</p>
       </div>
 
       <div class="modes-grid">
@@ -910,7 +934,6 @@
           <!-- Main Chessboard -->
           <div class="board-wrapper" id="boardWrapper">
             <div class="chessboard" id="chessboard" role="grid" aria-label="رقعة الشطرنج"></div>
-            <div class="explosion-layer" id="explosionLayer"></div>
           </div>
 
           <!-- Bottom Player Bar -->
@@ -933,6 +956,8 @@
             <button class="icon-btn primary" id="restartGameBtn" type="button">🔄 جديد</button>
             <button class="icon-btn" id="flipBoardBtn" type="button">🔃 قلب</button>
             <button class="icon-btn" id="undoMoveBtn" type="button">↩️ تراجع</button>
+            <button class="icon-btn" id="drawOfferBtn" type="button">🤝 تعادل</button>
+            <button class="icon-btn" id="resignBtn" type="button">🏳️ استسلام</button>
             <button class="icon-btn" id="backToLobbyBtn" type="button">🏠 الأوضاع</button>
           </div>
         </aside>
@@ -940,17 +965,43 @@
     </section>
   </div>
 
-  <!-- Smooth Drag & Free Resize Front Camera PiP -->
+  <!-- Smooth Drag & Free Multi-Directional Resize Front Camera PiP -->
   <div class="camera-pip" id="cameraPip">
+    <div class="cam-resize-handle n" data-dir="n"></div>
+    <div class="cam-resize-handle s" data-dir="s"></div>
+    <div class="cam-resize-handle e" data-dir="e"></div>
+    <div class="cam-resize-handle w" data-dir="w"></div>
+    <div class="cam-resize-handle nw" data-dir="nw"></div>
+    <div class="cam-resize-handle ne" data-dir="ne"></div>
+    <div class="cam-resize-handle sw" data-dir="sw"></div>
+    <div class="cam-resize-handle se" data-dir="se"></div>
+
     <div class="camera-header" id="cameraDragHandle">
       <span>📷 الكاميرا</span>
       <div>
+        <button class="cam-ctl-btn" id="camZoomOutBtn" type="button" title="تصغير">➖</button>
+        <button class="cam-ctl-btn" id="camZoomInBtn" type="button" title="تكبير">➕</button>
         <button class="cam-ctl-btn" id="camResetSizeBtn" type="button" title="حجم افتراضي">◱</button>
         <button class="cam-ctl-btn" id="camCloseBtn" type="button" title="إغلاق">✕</button>
       </div>
     </div>
     <div class="camera-body">
       <video id="frontCamVideo" autoplay playsinline muted></video>
+    </div>
+  </div>
+
+  <!-- Game Over Result Modal -->
+  <div class="modal-backdrop" id="gameOverModal">
+    <div class="modal-card" style="max-width:390px; text-align:center;">
+      <div class="modal-head" style="justify-content:center;">
+        <h3 id="gameOverTitle">نهاية المباراة</h3>
+      </div>
+      <p id="gameOverSubtitle" style="font-size:15px; font-weight:800; color:var(--accent-cyan); margin:0 0 8px;"></p>
+      <p id="gameOverReason" style="font-size:13px; color:var(--text-muted); margin:0 0 18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="start-btn" id="modalNewGameBtn" type="button">🔄 مباراة جديدة</button>
+        <button class="icon-btn" data-close="gameOverModal" type="button">مراجعة الرقعة</button>
+      </div>
     </div>
   </div>
 
@@ -1010,7 +1061,7 @@
       <div class="form-row">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
           <input type="checkbox" id="explosionToggleInput" checked />
-          <span>تأثير انفجار القطعة عند الأسر</span>
+          <span>تأثير انفجار القطعة في نفس خانة الأسر</span>
         </label>
       </div>
       <div class="form-row">
@@ -1054,7 +1105,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "brainix_chess_v2";
+      const STORAGE_KEY = "brainix_chess_v3";
       const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
       const PIECE_UNICODE = {
@@ -1076,6 +1127,8 @@
         board: [],
         castling: { wK: true, wQ: true, bK: true, bQ: true },
         enPassant: null,
+        halfMoveClock: 0,
+        positionCounts: {},
         capturedBy: { w: [], b: [] },
         historySnapshots: [],
         selected: null,
@@ -1085,7 +1138,7 @@
         gameOver: false,
         clocks: { w: 600, b: 600 },
         clockTimer: null,
-        pendingPromotion: null
+        pendingExplosion: null
       };
 
       function loadState() {
@@ -1115,7 +1168,7 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
       }
 
       function playSound(type) {
@@ -1126,23 +1179,23 @@
           const ctx = new AudioCtx();
 
           if (type === "explosion") {
-            const bufferSize = ctx.sampleRate * 0.36;
+            const bufferSize = ctx.sampleRate * 0.28;
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const data = buffer.getChannelData(0);
             for (let i = 0; i < bufferSize; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.6);
             }
             const noise = ctx.createBufferSource();
             noise.buffer = buffer;
 
             const filter = ctx.createBiquadFilter();
             filter.type = "lowpass";
-            filter.frequency.setValueAtTime(950, ctx.currentTime);
-            filter.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.35);
+            filter.frequency.setValueAtTime(900, ctx.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.27);
 
             const noiseGain = ctx.createGain();
-            noiseGain.gain.setValueAtTime(0.32, ctx.currentTime);
-            noiseGain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.36);
+            noiseGain.gain.setValueAtTime(0.28, ctx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.28);
 
             noise.connect(filter);
             filter.connect(noiseGain);
@@ -1152,14 +1205,14 @@
             const sub = ctx.createOscillator();
             const subGain = ctx.createGain();
             sub.type = "sine";
-            sub.frequency.setValueAtTime(140, ctx.currentTime);
-            sub.frequency.exponentialRampToValueAtTime(36, ctx.currentTime + 0.32);
-            subGain.gain.setValueAtTime(0.35, ctx.currentTime);
-            subGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.33);
+            sub.frequency.setValueAtTime(135, ctx.currentTime);
+            sub.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.25);
+            subGain.gain.setValueAtTime(0.3, ctx.currentTime);
+            subGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
             sub.connect(subGain);
             subGain.connect(ctx.destination);
             sub.start();
-            sub.stop(ctx.currentTime + 0.34);
+            sub.stop(ctx.currentTime + 0.27);
           } else {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -1178,54 +1231,42 @@
         } catch (_) {}
       }
 
-      // Visual Piece Explosion strictly centered on the captured square (r, c)
-      function triggerPieceExplosion(r, c, capturedPiece) {
-        if (!state.settings.explosion || !capturedPiece) return;
-        const layer = document.getElementById("explosionLayer");
-        const wrapper = document.getElementById("boardWrapper");
-        if (!layer) return;
+      // Mount explosion strictly inside the exact captured square element so it never drifts away
+      function attachSquareExplosion(squareEl, capturedPiece) {
+        if (!state.settings.explosion || !capturedPiece || !squareEl) return;
 
-        const dispR = state.flipped ? 7 - r : r;
-        const dispC = state.flipped ? 7 - c : c;
-        const leftPct = (dispC / 8) * 100;
-        const topPct = (dispR / 8) * 100;
-
-        const burst = document.createElement("div");
-        burst.className = "explosion-burst";
-        burst.style.left = leftPct + "%";
-        burst.style.top = topPct + "%";
+        const box = document.createElement("div");
+        box.className = "square-explosion";
 
         const ring = document.createElement("div");
-        ring.className = "explosion-ring";
-        burst.appendChild(ring);
+        ring.className = "sq-flash-ring";
+        box.appendChild(ring);
 
-        const pieceGlyph = document.createElement("div");
-        pieceGlyph.className = "explosion-piece " + (capturedPiece[0] === "w" ? "piece-white" : "piece-black");
-        pieceGlyph.textContent = PIECE_UNICODE[capturedPiece] || "";
-        burst.appendChild(pieceGlyph);
+        const ghost = document.createElement("div");
+        ghost.className = "sq-blast-piece " + (capturedPiece[0] === "w" ? "piece-white" : "piece-black");
+        ghost.textContent = PIECE_UNICODE[capturedPiece] || "";
+        box.appendChild(ghost);
 
-        const colors = ["#fbbf24", "#f97316", "#ef4444", "#38bdf8", "#a855f7", "#ffffff"];
-        for (let i = 0; i < 12; i++) {
+        const colors = ["#fbbf24", "#f97316", "#ef4444", "#ffffff"];
+        for (let i = 0; i < 8; i++) {
           const spark = document.createElement("span");
-          spark.className = "explosion-spark";
-          const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.25);
-          const dist = 26 + Math.random() * 34;
+          spark.className = "sq-spark";
+          const angle = (Math.PI * 2 * i) / 8;
+          const dist = 16;
           spark.style.setProperty("--tx", Math.cos(angle) * dist + "px");
           spark.style.setProperty("--ty", Math.sin(angle) * dist + "px");
           spark.style.setProperty("--spark-color", colors[i % colors.length]);
-          burst.appendChild(spark);
+          box.appendChild(spark);
         }
 
-        layer.appendChild(burst);
+        squareEl.appendChild(box);
+        const wrapper = document.getElementById("boardWrapper");
         if (wrapper) {
           wrapper.classList.remove("shake");
           void wrapper.offsetWidth;
           wrapper.classList.add("shake");
         }
-
-        setTimeout(() => {
-          burst.remove();
-        }, 650);
+        setTimeout(() => box.remove(), 480);
       }
 
       function applyTheme() {
@@ -1262,12 +1303,7 @@
         const sym = getDefaultSymbolicAvatar(state.user.name);
         document.getElementById("headerName").textContent = state.user.name;
         document.getElementById("headerElo").textContent = "ELO " + state.user.elo;
-        setAvatarElement(
-          document.getElementById("headerAvatar"),
-          isSignedIn,
-          state.user.avatarUrl,
-          sym
-        );
+        setAvatarElement(document.getElementById("headerAvatar"), isSignedIn, state.user.avatarUrl, sym);
         document.getElementById("profileNameInput").value = state.user.name;
         document.getElementById("profileAvatarUrlInput").value = state.user.avatarUrl || "";
         document.getElementById("googleStatusText").textContent = isSignedIn
@@ -1504,6 +1540,99 @@
         return false;
       }
 
+      // FIDE Insufficient Material Check (تعادل نقص القطع الكافية للإماتة)
+      function isInsufficientMaterial(board) {
+        const pieces = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (p && p[1] !== "K") {
+              pieces.push({ color: p[0], type: p[1], sqColor: (r + c) % 2 });
+            }
+          }
+        }
+        // King vs King
+        if (pieces.length === 0) return true;
+        // King + Minor Piece (Knight or Bishop) vs King
+        if (pieces.length === 1 && (pieces[0].type === "N" || pieces[0].type === "B")) return true;
+        // King + Bishop vs King + Bishop on same color squares
+        if (
+          pieces.length === 2 &&
+          pieces[0].type === "B" &&
+          pieces[1].type === "B" &&
+          pieces[0].color !== pieces[1].color &&
+          pieces[0].sqColor === pieces[1].sqColor
+        ) {
+          return true;
+        }
+        return false;
+      }
+
+      // Canonical Position Key for Threefold Repetition (التكرار الثلاثي)
+      function getPositionKey(board, turn, castling, epSquare) {
+        const rows = board.map(r => r.map(x => x || "..").join("")).join("/");
+        const cStr = `${castling.wK ? "K" : ""}${castling.wQ ? "Q" : ""}${castling.bK ? "k" : ""}${castling.bQ ? "q" : ""}` || "-";
+        let epStr = "-";
+        if (epSquare) {
+          // Only include en passant square in FIDE repetition key if an enemy pawn can actually capture it
+          const [er, ec] = epSquare;
+          const pawnRow = turn === "w" ? er + 1 : er - 1;
+          for (const dc of [-1, 1]) {
+            if (inBounds(pawnRow, ec + dc) && board[pawnRow][ec + dc] === turn + "P") {
+              epStr = `${er},${ec}`;
+              break;
+            }
+          }
+        }
+        return `${rows}|${turn}|${cStr}|${epStr}`;
+      }
+
+      function finishMatch(outcome, winnerColor, reasonText) {
+        if (state.gameOver) return;
+        state.gameOver = true;
+        state.selected = null;
+        state.legalMoves = [];
+        clearInterval(state.clockTimer);
+        clearTimeout(opponentBotTimer);
+
+        const statusEl = document.getElementById("gameStatus");
+        const titleEl = document.getElementById("gameOverTitle");
+        const subEl = document.getElementById("gameOverSubtitle");
+        const reasonEl = document.getElementById("gameOverReason");
+
+        state.user.games += 1;
+
+        if (outcome === "win") {
+          const winnerLabel = winnerColor === "w" ? "الأبيض" : "الأسود";
+          const loserLabel = winnerColor === "w" ? "الأسود" : "الأبيض";
+          statusEl.textContent = `فوز ${winnerLabel} وخسارة ${loserLabel}`;
+          titleEl.textContent = `🏆 فوز ${winnerLabel}!`;
+          subEl.textContent = `انتصار ${winnerLabel} وخسارة ${loserLabel}`;
+          reasonEl.textContent = reasonText;
+
+          if (state.mode !== "offline") {
+            if (winnerColor === state.playerColor) {
+              state.user.wins += 1;
+              state.user.elo += 12;
+            } else {
+              state.user.elo = Math.max(800, state.user.elo - 8);
+            }
+          } else if (winnerColor === "w") {
+            state.user.wins += 1;
+          }
+        } else {
+          statusEl.textContent = `تعادل — ${reasonText}`;
+          titleEl.textContent = "🤝 انتهت المباراة بالتعادل";
+          subEl.textContent = "تعادل (½ - ½)";
+          reasonEl.textContent = reasonText;
+        }
+
+        saveState();
+        updateHeaderUI();
+        renderBoard();
+        openModal("gameOverModal");
+      }
+
       function toAlg(r, c) {
         return FILES[c] + (8 - r);
       }
@@ -1514,10 +1643,11 @@
           turn: state.turn,
           castling: Object.assign({}, state.castling),
           enPassant: state.enPassant ? state.enPassant.slice() : null,
+          halfMoveClock: state.halfMoveClock,
+          positionCounts: Object.assign({}, state.positionCounts),
           capturedBy: { w: state.capturedBy.w.slice(), b: state.capturedBy.b.slice() },
           lastMove: state.lastMove ? Object.assign({}, state.lastMove) : null,
-          moveHistory: state.moveHistory.slice(),
-          gameOver: state.gameOver
+          moveHistory: state.moveHistory.slice()
         });
       }
 
@@ -1539,13 +1669,16 @@
         state.turn = snap.turn;
         state.castling = Object.assign({}, snap.castling);
         state.enPassant = snap.enPassant ? snap.enPassant.slice() : null;
+        state.halfMoveClock = snap.halfMoveClock;
+        state.positionCounts = Object.assign({}, snap.positionCounts);
         state.capturedBy = { w: snap.capturedBy.w.slice(), b: snap.capturedBy.b.slice() };
         state.lastMove = snap.lastMove ? Object.assign({}, snap.lastMove) : null;
         state.moveHistory = snap.moveHistory.slice();
         state.gameOver = false;
         state.selected = null;
         state.legalMoves = [];
-        evaluateGameState();
+        closeModal("gameOverModal");
+        evaluateGameState(false);
         renderAll();
         startClockIfNeeded();
       }
@@ -1573,6 +1706,7 @@
       }
 
       function executeMove(r1, c1, r2, c2, moveMeta, promoChoice, fromRemoteOrBot = false) {
+        if (state.gameOver) return;
         saveSnapshot();
 
         const piece = state.board[r1][c1];
@@ -1621,11 +1755,19 @@
           state.enPassant = null;
         }
 
+        // FIDE 50-move half-move clock reset on pawn move or capture
+        if (piece[1] === "P" || capturedPiece) {
+          state.halfMoveClock = 0;
+        } else {
+          state.halfMoveClock += 1;
+        }
+
         if (capturedPiece) {
           state.capturedBy[color].push(capturedPiece);
-          triggerPieceExplosion(explosionRow, explosionCol, capturedPiece);
+          state.pendingExplosion = { r: explosionRow, c: explosionCol, piece: capturedPiece };
           playSound("explosion");
         } else {
+          state.pendingExplosion = null;
           playSound("move");
         }
 
@@ -1640,12 +1782,16 @@
         state.moveHistory.push(noteText);
 
         state.turn = color === "w" ? "b" : "w";
+
+        const posKey = getPositionKey(state.board, state.turn, state.castling, state.enPassant);
+        state.positionCounts[posKey] = (state.positionCounts[posKey] || 0) + 1;
+
         if (isInCheck(state.board, state.turn) && !capturedPiece) {
           playSound("check");
         }
 
-        evaluateGameState();
         renderAll();
+        evaluateGameState(true, posKey);
 
         if (!fromRemoteOrBot && (state.mode === "online" || state.mode === "friend") && roomChannel) {
           try {
@@ -1678,34 +1824,43 @@
         executeMove(r1, c1, r2, c2, moveMeta, "Q");
       }
 
-      function evaluateGameState() {
+      function evaluateGameState(recordPosition = true, posKey = null) {
         const inCheck = isInCheck(state.board, state.turn);
         const canMove = hasAnyLegalMove(state.board, state.turn, state.castling, state.enPassant);
         const statusEl = document.getElementById("gameStatus");
 
+        // 1. Checkmate or Stalemate (كش مات أو ملك مخنوق)
         if (!canMove) {
-          state.gameOver = true;
-          clearInterval(state.clockTimer);
-          state.user.games += 1;
           if (inCheck) {
-            const winner = state.turn === "w" ? "الأسود" : "الأبيض";
-            statusEl.textContent = `كش مات! فوز ${winner}`;
-            if ((state.turn === "b" && state.playerColor === "w") || (state.turn === "w" && state.playerColor === "b")) {
-              state.user.wins += 1;
-              state.user.elo += 12;
-            } else {
-              state.user.elo = Math.max(800, state.user.elo - 8);
-            }
+            const winnerColor = state.turn === "w" ? "b" : "w";
+            const loserName = state.turn === "w" ? "الأبيض" : "الأسود";
+            finishMatch("win", winnerColor, `كش مات! تم حصار ملك ${loserName} بالكامل.`);
           } else {
-            statusEl.textContent = "تعادل (Stalemate)";
+            finishMatch("draw", null, "تعادل بالملك المخنوق (Stalemate) — لا توجد أي نقلة قانونية.");
           }
-          saveState();
-          updateHeaderUI();
+          return;
+        }
+
+        // 2. Insufficient Material (نقص القطع الكافية للإماتة)
+        if (isInsufficientMaterial(state.board)) {
+          finishMatch("draw", null, "تعادل لنقص القطع الكافية للإماتة (Insufficient Material).");
+          return;
+        }
+
+        // 3. Threefold Repetition (التكرار الثلاثي لنفس الوضعية)
+        if (recordPosition && posKey && (state.positionCounts[posKey] || 0) >= 3) {
+          finishMatch("draw", null, "تعادل بالتكرار الثلاثي لنفس الوضعية (Threefold Repetition).");
+          return;
+        }
+
+        // 4. 50-Move Rule (قاعدة الـ 50 نقلة دون أسر أو تحريك جندي)
+        if (state.halfMoveClock >= 100) {
+          finishMatch("draw", null, "تعادل بقاعدة الـ 50 نقلة دون أسر أو تحريك جندي (50-Move Rule).");
           return;
         }
 
         const turnName = state.turn === "w" ? "الأبيض" : "الأسود";
-        statusEl.textContent = inCheck ? `كش! دور ${turnName}` : `دور ${turnName}`;
+        statusEl.textContent = inCheck ? `⚠️ كش ملك! دور ${turnName}` : `دور ${turnName}`;
       }
 
       function evaluatePosition(board) {
@@ -1762,7 +1917,6 @@
       }
 
       let roomChannel = null;
-      let currentRoomId = null;
       let opponentBotTimer = null;
 
       function cleanupOnlineChannel() {
@@ -1775,7 +1929,6 @@
 
       function setupOnlineChannel(roomId) {
         cleanupOnlineChannel();
-        currentRoomId = roomId;
         if (typeof BroadcastChannel === "undefined") return;
         roomChannel = new BroadcastChannel("brainix_chess_room_" + roomId);
         roomChannel.onmessage = (ev) => {
@@ -1808,6 +1961,8 @@
         const boardEl = document.getElementById("chessboard");
         boardEl.innerHTML = "";
         const checkedKing = isInCheck(state.board, state.turn) ? findKing(state.board, state.turn) : null;
+        const exp = state.pendingExplosion;
+        state.pendingExplosion = null;
 
         for (let dr = 0; dr < 8; dr++) {
           for (let dc = 0; dc < 8; dc++) {
@@ -1843,6 +1998,11 @@
               glyph.className = "piece-glyph " + (piece[0] === "w" ? "piece-white" : "piece-black");
               glyph.textContent = PIECE_UNICODE[piece] || "";
               sq.appendChild(glyph);
+            }
+
+            // Trigger explosion directly inside the exact captured square element
+            if (exp && exp.r === r && exp.c === c) {
+              attachSquareExplosion(sq, exp.piece);
             }
 
             sq.addEventListener("click", () => handleSquareClick(r, c));
@@ -1938,10 +2098,9 @@
           state.clocks[state.turn] = Math.max(0, state.clocks[state.turn] - 1);
           renderSideAndPlayers();
           if (state.clocks[state.turn] === 0) {
-            state.gameOver = true;
-            clearInterval(state.clockTimer);
-            const winner = state.turn === "w" ? "الأسود" : "الأبيض";
-            document.getElementById("gameStatus").textContent = `انتهى الوقت! فوز ${winner}`;
+            const winnerColor = state.turn === "w" ? "b" : "w";
+            const loserName = state.turn === "w" ? "الأبيض" : "الأسود";
+            finishMatch("win", winnerColor, `انتهى وقت ${loserName} (Flag Fall).`);
           }
         }, 1000);
       }
@@ -1953,6 +2112,7 @@
       }
 
       function startMatch(options = {}) {
+        closeModal("gameOverModal");
         state.mode = options.mode || state.mode;
         state.aiDifficulty = options.aiDifficulty || state.aiDifficulty;
         state.playerColor = options.playerColor || "w";
@@ -1960,6 +2120,7 @@
         state.board = createInitialBoard();
         state.castling = { wK: true, wQ: true, bK: true, bQ: true };
         state.enPassant = null;
+        state.halfMoveClock = 0;
         state.capturedBy = { w: [], b: [] };
         state.historySnapshots = [];
         state.turn = "w";
@@ -1968,7 +2129,10 @@
         state.lastMove = null;
         state.moveHistory = [];
         state.gameOver = false;
-        document.getElementById("explosionLayer").innerHTML = "";
+        state.pendingExplosion = null;
+
+        const initKey = getPositionKey(state.board, state.turn, state.castling, state.enPassant);
+        state.positionCounts = { [initKey]: 1 };
 
         const baseSec = options.timeSec !== undefined ? options.timeSec : 600;
         state.clocks = baseSec > 0 ? { w: baseSec, b: baseSec } : { w: null, b: null };
@@ -1985,7 +2149,7 @@
         }
 
         switchView("gameView");
-        evaluateGameState();
+        evaluateGameState(false);
         renderAll();
         startClockIfNeeded();
 
@@ -2030,37 +2194,122 @@
         }
       }
 
-      (function initSmoothCameraDrag() {
+      // Free Drag + 8-Direction Resize + Wheel/Button Zoom for Front Camera PiP
+      (function initCameraFreeDragAndResize() {
         const pip = document.getElementById("cameraPip");
-        const handle = document.getElementById("cameraDragHandle");
-        let dragging = false;
-        let offsetX = 0, offsetY = 0;
+        const dragHandle = document.getElementById("cameraDragHandle");
+        const MIN_W = 140, MIN_H = 115;
 
-        handle.addEventListener("pointerdown", (e) => {
+        let mode = null; // "drag" | "resize"
+        let resizeDir = "";
+        let startX = 0, startY = 0;
+        let startLeft = 0, startTop = 0, startW = 0, startH = 0;
+
+        dragHandle.addEventListener("pointerdown", (e) => {
           if (e.target.closest("button")) return;
-          dragging = true;
-          handle.setPointerCapture(e.pointerId);
+          mode = "drag";
+          dragHandle.setPointerCapture(e.pointerId);
           const rect = pip.getBoundingClientRect();
-          offsetX = e.clientX - rect.left;
-          offsetY = e.clientY - rect.top;
+          startX = e.clientX;
+          startY = e.clientY;
+          startLeft = rect.left;
+          startTop = rect.top;
           pip.style.right = "auto";
           pip.style.bottom = "auto";
         });
 
-        handle.addEventListener("pointermove", (e) => {
-          if (!dragging) return;
+        dragHandle.addEventListener("pointermove", (e) => {
+          if (mode !== "drag") return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
           const maxX = Math.max(0, window.innerWidth - pip.offsetWidth);
           const maxY = Math.max(0, window.innerHeight - pip.offsetHeight);
-          const nx = Math.min(Math.max(0, e.clientX - offsetX), maxX);
-          const ny = Math.min(Math.max(0, e.clientY - offsetY), maxY);
-          pip.style.left = nx + "px";
-          pip.style.top = ny + "px";
+          pip.style.left = Math.min(Math.max(0, startLeft + dx), maxX) + "px";
+          pip.style.top = Math.min(Math.max(0, startTop + dy), maxY) + "px";
         });
 
-        const endDrag = () => { dragging = false; };
-        handle.addEventListener("pointerup", endDrag);
-        handle.addEventListener("pointercancel", endDrag);
+        const stopDrag = () => { if (mode === "drag") mode = null; };
+        dragHandle.addEventListener("pointerup", stopDrag);
+        dragHandle.addEventListener("pointercancel", stopDrag);
+
+        pip.querySelectorAll(".cam-resize-handle").forEach(h => {
+          h.addEventListener("pointerdown", (e) => {
+            e.stopPropagation();
+            mode = "resize";
+            resizeDir = h.dataset.dir;
+            h.setPointerCapture(e.pointerId);
+            const rect = pip.getBoundingClientRect();
+            startX = e.clientX;
+            startY = e.clientY;
+            startLeft = rect.left;
+            startTop = rect.top;
+            startW = rect.width;
+            startH = rect.height;
+            pip.style.right = "auto";
+            pip.style.bottom = "auto";
+          });
+
+          h.addEventListener("pointermove", (e) => {
+            if (mode !== "resize") return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            let newW = startW;
+            let newH = startH;
+            let newL = startLeft;
+            let newT = startTop;
+
+            if (resizeDir.includes("e")) {
+              newW = Math.min(Math.max(MIN_W, startW + dx), window.innerWidth - startLeft);
+            }
+            if (resizeDir.includes("s")) {
+              newH = Math.min(Math.max(MIN_H, startH + dy), window.innerHeight - startTop);
+            }
+            if (resizeDir.includes("w")) {
+              const rawW = startW - dx;
+              if (rawW >= MIN_W && startLeft + dx >= 0) {
+                newW = rawW;
+                newL = startLeft + dx;
+              }
+            }
+            if (resizeDir.includes("n")) {
+              const rawH = startH - dy;
+              if (rawH >= MIN_H && startTop + dy >= 0) {
+                newH = rawH;
+                newT = startTop + dy;
+              }
+            }
+
+            pip.style.width = newW + "px";
+            pip.style.height = newH + "px";
+            pip.style.left = newL + "px";
+            pip.style.top = newT + "px";
+          });
+
+          const stopResize = () => { if (mode === "resize") mode = null; };
+          h.addEventListener("pointerup", stopResize);
+          h.addEventListener("pointercancel", stopResize);
+        });
+
+        // Mouse wheel resize on camera window
+        pip.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 24 : -24;
+          const rect = pip.getBoundingClientRect();
+          const nw = Math.min(Math.max(MIN_W, rect.width + step), window.innerWidth - rect.left);
+          const nh = Math.min(Math.max(MIN_H, rect.height + Math.round(step * 0.85)), window.innerHeight - rect.top);
+          pip.style.width = nw + "px";
+          pip.style.height = nh + "px";
+        }, { passive: false });
       })();
+
+      function scaleCameraWindow(deltaW, deltaH) {
+        const pip = document.getElementById("cameraPip");
+        const rect = pip.getBoundingClientRect();
+        const nw = Math.min(Math.max(140, rect.width + deltaW), window.innerWidth - rect.left);
+        const nh = Math.min(Math.max(115, rect.height + deltaH), window.innerHeight - rect.top);
+        pip.style.width = nw + "px";
+        pip.style.height = nh + "px";
+      }
 
       function renderFriends() {
         const container = document.getElementById("friendsListContainer");
@@ -2114,12 +2363,32 @@
           playerColor: state.playerColor
         });
       });
+      document.getElementById("modalNewGameBtn").addEventListener("click", () => {
+        startMatch({
+          mode: state.mode,
+          aiDifficulty: state.aiDifficulty,
+          playerColor: state.playerColor
+        });
+      });
       document.getElementById("flipBoardBtn").addEventListener("click", () => {
         state.flipped = !state.flipped;
         renderSideAndPlayers();
         renderBoard();
       });
       document.getElementById("undoMoveBtn").addEventListener("click", undoLastMove);
+
+      document.getElementById("drawOfferBtn").addEventListener("click", () => {
+        if (state.gameOver) return;
+        finishMatch("draw", null, "تعادل بالاتفاق المتبادل بين اللاعبين (Mutual Agreement).");
+      });
+
+      document.getElementById("resignBtn").addEventListener("click", () => {
+        if (state.gameOver) return;
+        const resigningColor = state.mode === "ai" ? state.playerColor : state.turn;
+        const winnerColor = resigningColor === "w" ? "b" : "w";
+        const loserName = resigningColor === "w" ? "الأبيض" : "الأسود";
+        finishMatch("win", winnerColor, `استسلام ${loserName} (Resignation).`);
+      });
 
       document.getElementById("startAiBtn").addEventListener("click", () => {
         startMatch({
@@ -2155,6 +2424,8 @@
         else openFrontCamera();
       });
       document.getElementById("camCloseBtn").addEventListener("click", closeFrontCamera);
+      document.getElementById("camZoomInBtn").addEventListener("click", () => scaleCameraWindow(45, 38));
+      document.getElementById("camZoomOutBtn").addEventListener("click", () => scaleCameraWindow(-45, -38));
       document.getElementById("camResetSizeBtn").addEventListener("click", () => {
         const pip = document.getElementById("cameraPip");
         pip.style.width = "240px";
