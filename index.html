@@ -11,24 +11,24 @@
   <script async defer crossorigin="anonymous" src="https://connect.facebook.net/ar_AR/sdk.js"></script>
   <style>
     :root {
-      --bg-dark: #060a12;
-      --bg-panel: rgba(13, 21, 38, 0.88);
-      --bg-card: rgba(19, 31, 54, 0.86);
-      --bg-card-hover: rgba(28, 46, 79, 0.94);
+      --bg-dark: #0b1624;
+      --bg-panel: rgba(15, 34, 56, 0.92);
+      --bg-card: rgba(19, 43, 71, 0.92);
+      --bg-card-hover: rgba(26, 58, 95, 0.96);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-purple: #7c3aed;
-      --accent-cyan: #06b6d4;
+      --accent-cyan: #22d3ee;
       --accent-gold: #f59e0b;
       --accent-fb: #1877f2;
       --danger: #ef4444;
       --success: #10b981;
-      --border: rgba(148, 163, 184, 0.18);
-      --border-glow: rgba(6, 182, 212, 0.36);
-      --board-light: #ebdec8;
-      --board-dark: #6b4423;
-      --radius: 16px;
-      --shadow: 0 20px 46px rgba(0, 0, 0, 0.62);
+      --border: rgba(125, 178, 224, 0.18);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --board-light: #d8b377;
+      --board-dark: #a4743e;
+      --radius: 14px;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
     }
 
     * {
@@ -42,9 +42,7 @@
       font-family: 'Cairo', sans-serif;
       background: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 14% 6%, rgba(124, 58, 237, 0.2), transparent 38%),
-        radial-gradient(circle at 86% 10%, rgba(6, 182, 212, 0.16), transparent 38%),
-        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 44%);
+        radial-gradient(circle at 50% 0%, rgba(23, 56, 92, 0.55), transparent 60%);
       color: var(--text-main);
       min-height: 100vh;
       direction: rtl;
@@ -55,14 +53,14 @@
       font-family: 'Cairo', sans-serif;
     }
 
-    /* Portrait-first / Taller Layout */
+    /* Compact Mobile-First Shell */
     .app-shell {
-      max-width: 780px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: 8px 12px 18px;
+      padding: 6px 8px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     /* Top Bar */
@@ -71,45 +69,44 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: linear-gradient(145deg, rgba(17, 28, 50, 0.92), rgba(10, 16, 30, 0.94));
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      gap: 6px;
+      background: rgba(15, 34, 56, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 7px 12px;
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 5px 8px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
     .brand-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       cursor: pointer;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
       display: grid;
       place-items: center;
-      font-size: 19px;
+      font-size: 15px;
       font-weight: 900;
       color: #fff;
-      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.45);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
     }
 
     .brand-title {
-      font-size: 15.5px;
+      font-size: 13px;
       font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.2px;
+      line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 10.5px;
+      font-size: 9.5px;
       color: var(--text-muted);
     }
 
@@ -117,41 +114,38 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 10px;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(30, 46, 77, 0.85), rgba(18, 29, 50, 0.92));
+      background: linear-gradient(180deg, rgba(25, 55, 90, 0.9), rgba(15, 34, 56, 0.95));
       color: var(--text-main);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .icon-btn:hover {
       background: var(--bg-card-hover);
       border-color: var(--accent-cyan);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.18);
     }
 
     .icon-btn:active {
-      transform: translateY(0);
+      transform: scale(0.97);
     }
 
     .icon-btn.primary {
-      background: linear-gradient(135deg, var(--accent-purple), #5b21b6);
-      border-color: rgba(167, 139, 250, 0.45);
-      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+      background: linear-gradient(135deg, #1d4ed8, #0369a1);
+      border-color: rgba(125, 211, 252, 0.4);
     }
 
     .icon-btn.google-btn {
@@ -164,7 +158,6 @@
     .icon-btn.google-btn:hover {
       background: #ffffff;
       border-color: #38bdf8;
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
     }
 
     .icon-btn.facebook-btn {
@@ -176,62 +169,59 @@
 
     .icon-btn.facebook-btn:hover {
       background: linear-gradient(135deg, #2584ff, #1664cf);
-      box-shadow: 0 6px 18px rgba(24, 119, 242, 0.38);
     }
 
     .profile-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px 10px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(25, 40, 69, 0.9), rgba(15, 24, 43, 0.95));
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(22, 48, 79, 0.94), rgba(13, 29, 48, 0.98));
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: 0.18s ease;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: 0.16s ease;
     }
 
     .profile-chip:hover {
       border-color: var(--accent-cyan);
-      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.2);
     }
 
     .profile-avatar {
-      width: 30px;
-      height: 30px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 11px;
       color: #fff;
       overflow: hidden;
       flex-shrink: 0;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .profile-meta {
       display: flex;
       flex-direction: column;
-      line-height: 1.18;
-      gap: 2px;
+      line-height: 1.12;
+      gap: 1px;
     }
 
     .profile-name-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .profile-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
     }
 
     .profile-elo {
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--accent-cyan);
       font-weight: 700;
     }
@@ -240,32 +230,31 @@
     .provider-badge {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 1px 6px;
+      gap: 2px;
+      padding: 0.5px 5px;
       border-radius: 999px;
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 800;
-      letter-spacing: 0.2px;
       border: 1px solid transparent;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .provider-badge.google {
-      background: rgba(234, 67, 53, 0.16);
+      background: rgba(234, 67, 53, 0.18);
       color: #fca5a5;
       border-color: rgba(251, 191, 36, 0.45);
     }
 
     .provider-badge.facebook {
-      background: rgba(24, 119, 242, 0.22);
+      background: rgba(24, 119, 242, 0.24);
       color: #93c5fd;
       border-color: rgba(59, 130, 246, 0.45);
     }
 
     .provider-badge.guest {
-      background: rgba(148, 163, 184, 0.14);
+      background: rgba(148, 163, 184, 0.15);
       color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.28);
+      border-color: rgba(148, 163, 184, 0.25);
     }
 
     /* Views */
@@ -277,108 +266,98 @@
       display: block;
     }
 
-    /* Lobby View (Single-Column Tall Flow) */
+    /* Compact Lobby View */
     .lobby-hero {
-      background:
-        radial-gradient(circle at top right, rgba(6, 182, 212, 0.18), transparent 55%),
-        linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(13, 21, 38, 0.92));
-      backdrop-filter: blur(14px);
+      background: linear-gradient(135deg, rgba(19, 43, 71, 0.95), rgba(12, 27, 45, 0.98));
       border: 1px solid var(--border-glow);
       border-radius: var(--radius);
-      padding: 15px 17px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .lobby-hero h1 {
-      margin: 0 0 4px;
-      font-size: 21px;
+      margin: 0 0 2px;
+      font-size: 17px;
       font-weight: 900;
-      background: linear-gradient(90deg, #ffffff, #bae6fd, #ddd6fe);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #f8fafc;
     }
 
     .lobby-hero p {
       margin: 0;
       color: var(--text-muted);
-      font-size: 12.5px;
+      font-size: 11px;
     }
 
     .modes-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 7px;
     }
 
     .mode-card {
-      background: linear-gradient(160deg, rgba(20, 33, 58, 0.88), rgba(11, 18, 34, 0.94));
-      backdrop-filter: blur(12px);
+      background: linear-gradient(160deg, rgba(18, 39, 64, 0.92), rgba(12, 26, 44, 0.96));
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 15px;
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      gap: 7px;
+      transition: 0.16s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
     .mode-card:hover {
-      border-color: rgba(6, 182, 212, 0.55);
-      background: linear-gradient(160deg, rgba(26, 43, 76, 0.94), rgba(14, 23, 43, 0.96));
-      transform: translateY(-1px);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(6, 182, 212, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: var(--bg-card-hover);
     }
 
     .mode-top {
       display: flex;
-      align-items: flex-start;
-      gap: 11px;
+      align-items: center;
+      gap: 9px;
     }
 
     .mode-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(6, 182, 212, 0.16));
-      border: 1px solid rgba(139, 92, 246, 0.4);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(2, 132, 199, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       display: grid;
       place-items: center;
-      font-size: 19px;
+      font-size: 15px;
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .mode-title {
-      margin: 0 0 2px;
-      font-size: 15px;
+      margin: 0;
+      font-size: 13px;
       font-weight: 800;
     }
 
     .mode-desc {
       margin: 0;
-      font-size: 12px;
+      font-size: 10.5px;
       color: var(--text-muted);
     }
 
     .mode-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
     .mode-controls select,
     .mode-controls input {
-      background: rgba(6, 10, 18, 0.85);
+      background: rgba(8, 17, 30, 0.9);
       border: 1px solid var(--border);
       color: var(--text-main);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12.5px;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
       outline: none;
-      transition: border-color 0.16s ease;
     }
 
     .mode-controls select:focus,
@@ -387,75 +366,136 @@
     }
 
     .start-btn {
-      padding: 7px 15px;
-      border-radius: 10px;
-      border: 1px solid rgba(165, 243, 252, 0.45);
-      background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
-      color: #041019;
-      font-weight: 900;
-      font-size: 12.5px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11.5px;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: transform 0.16s ease, box-shadow 0.18s ease;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: 0.15s ease;
     }
 
     .start-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 22px rgba(6, 182, 212, 0.45);
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
     }
 
-    /* Tall / Vertical Game Stack */
+    /* Compact Mobile-First Game Arena */
     .game-arena {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       width: 100%;
+    }
+
+    /* Compact Move & Quick-Action Bar (inspired by top move strip in reference) */
+    .move-nav-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: rgba(15, 34, 56, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .move-pills-track {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 2px;
+    }
+
+    .move-pills-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .move-pill-item {
+      flex-shrink: 0;
+      background: rgba(23, 50, 82, 0.92);
+      border: 1px solid rgba(125, 178, 224, 0.22);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .move-pill-item.latest {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .opening-status-line {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .opening-status-line .status-tag {
+      color: var(--accent-cyan);
     }
 
     .stage-center {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       width: 100%;
     }
 
+    /* Compact Player Strip */
     .player-strip {
       width: 100%;
-      max-width: 620px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 11px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(18, 29, 52, 0.9), rgba(10, 17, 32, 0.95));
-      backdrop-filter: blur(12px);
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(18, 41, 68, 0.92), rgba(11, 25, 43, 0.96));
       border: 1px solid var(--border);
-      transition: 0.2s ease;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: 0.18s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .player-strip.active-turn {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.38), 0 10px 24px rgba(6, 182, 212, 0.18);
-      background: linear-gradient(145deg, rgba(24, 41, 72, 0.94), rgba(13, 23, 43, 0.96));
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 8px 18px rgba(2, 132, 199, 0.16);
+      background: linear-gradient(145deg, rgba(24, 54, 88, 0.96), rgba(14, 31, 53, 0.98));
     }
 
     .player-avatar-sm {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      background: linear-gradient(135deg, #93c5fd, #3b82f6);
       display: inline-grid;
       place-items: center;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 900;
-      color: #fff;
+      color: #0f172a;
       overflow: hidden;
       flex-shrink: 0;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(186, 230, 253, 0.45);
     }
 
     .player-avatar-sm img,
@@ -471,68 +511,94 @@
     .player-info {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-details-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    .player-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       min-width: 0;
     }
 
     .player-badge {
-      width: 11px;
-      height: 11px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
 
-    .player-badge.white { background: #ffffff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.45); }
-    .player-badge.black { background: #1e293b; box-shadow: 0 0 6px rgba(0, 0, 0, 0.65); }
+    .player-badge.white { background: #ffffff; }
+    .player-badge.black { background: #0f172a; }
 
     .player-name {
       font-weight: 800;
-      font-size: 13px;
+      font-size: 11.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .player-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 14px;
+    }
+
     .captured-mini {
-      font-size: 12px;
-      letter-spacing: 1px;
-      color: var(--text-muted);
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
       overflow: hidden;
       white-space: nowrap;
+    }
+
+    .adv-tag {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fde047;
     }
 
     .clock-box {
       font-variant-numeric: tabular-nums;
       font-weight: 900;
-      font-size: 13.5px;
-      padding: 3px 10px;
-      border-radius: 9px;
-      background: rgba(6, 10, 18, 0.88);
-      border: 1px solid var(--border);
+      font-size: 12.5px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(8, 17, 30, 0.85);
+      border: 1px solid rgba(125, 178, 224, 0.22);
       flex-shrink: 0;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .clock-box.low-time {
       color: #fca5a5;
       border-color: var(--danger);
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
     }
 
-    /* Realistic Chessboard Frame + Coordinate Labels */
+    /* Compact Chessboard Frame + Coordinate Labels */
     .board-wrapper {
       position: relative;
       width: 100%;
-      max-width: min(620px, 60vh);
+      max-width: min(468px, 54vh);
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
+      border-radius: 6px;
       overflow: hidden;
-      border: 4px solid #3b2615;
-      box-shadow:
-        inset 0 0 0 2px rgba(245, 158, 11, 0.28),
-        0 0 38px rgba(6, 182, 212, 0.12),
-        0 20px 44px rgba(0, 0, 0, 0.72);
+      border: 2px solid #5c3d1e;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
     }
 
     .board-wrapper.shake {
@@ -558,27 +624,27 @@
       position: relative;
       display: grid;
       place-items: center;
-      font-size: clamp(28px, 5.8vw, 52px);
+      font-size: clamp(24px, 6.4vw, 44px);
       cursor: pointer;
       line-height: 1;
-      transition: background-color 0.14s ease;
+      transition: background-color 0.12s ease;
     }
 
     .square.light {
       background: var(--board-light);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -2px 4px rgba(0, 0, 0, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .square.dark {
       background: var(--board-dark);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
     .coord-rank {
       position: absolute;
       top: 2px;
-      left: 4px;
-      font-size: 9.5px;
+      left: 3px;
+      font-size: 8.5px;
       font-weight: 800;
       opacity: 0.72;
       pointer-events: none;
@@ -587,9 +653,9 @@
 
     .coord-file {
       position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-size: 9.5px;
+      bottom: 1.5px;
+      right: 3px;
+      font-size: 8.5px;
       font-weight: 800;
       opacity: 0.72;
       pointer-events: none;
@@ -597,61 +663,60 @@
     }
 
     .square.light .coord-rank,
-    .square.light .coord-file { color: rgba(45, 28, 12, 0.75); }
+    .square.light .coord-file { color: rgba(65, 40, 16, 0.78); }
 
     .square.dark .coord-rank,
-    .square.dark .coord-file { color: rgba(255, 248, 235, 0.78); }
+    .square.dark .coord-file { color: rgba(255, 248, 232, 0.8); }
 
     .piece-glyph {
       display: inline-block;
-      transition: transform 0.15s ease;
+      transition: transform 0.14s ease;
       pointer-events: none;
       position: relative;
       z-index: 2;
     }
 
     .piece-white {
-      color: #fffdf9;
+      color: #ffffff;
       text-shadow:
-        0 2px 0 #8b7355,
-        0 4px 7px rgba(0, 0, 0, 0.65);
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+        0 1.5px 0 #785836,
+        0 3px 5px rgba(0, 0, 0, 0.55);
+      filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.4));
     }
 
     .piece-black {
-      color: #111827;
+      color: #161c24;
       text-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.28),
-        0 3px 6px rgba(0, 0, 0, 0.75);
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
+        0 1px 0 rgba(255, 255, 255, 0.22),
+        0 2.5px 4px rgba(0, 0, 0, 0.65);
+      filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.48));
     }
 
     .square.selected {
-      outline: 3px solid var(--accent-gold);
-      outline-offset: -3px;
+      outline: 2.5px solid #fef08a;
+      outline-offset: -2.5px;
       z-index: 4;
     }
 
     .square.last-move {
-      box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.28);
+      box-shadow: inset 0 0 0 999px rgba(250, 204, 21, 0.44);
     }
 
     .square.in-check {
-      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.64);
+      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.66);
     }
 
     .square.legal-move::after {
       content: "";
-      width: 28%;
-      height: 28%;
+      width: 26%;
+      height: 26%;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.88);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+      background: rgba(15, 23, 42, 0.34);
       pointer-events: none;
     }
 
     .square.legal-capture {
-      box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.92);
+      box-shadow: inset 0 0 0 3.5px rgba(220, 38, 38, 0.85);
     }
 
     /* Localized In-Square Capture Explosion */
@@ -676,15 +741,15 @@
 
     .sq-blast-piece {
       position: relative;
-      font-size: clamp(22px, 4.2vw, 38px);
+      font-size: clamp(20px, 4vw, 34px);
       animation: sqPieceVanish 0.44s ease-out forwards;
       z-index: 2;
     }
 
     .sq-spark {
       position: absolute;
-      width: 5px;
-      height: 5px;
+      width: 4.5px;
+      height: 4.5px;
       border-radius: 50%;
       background: var(--spark-color, #fbbf24);
       animation: sqSparkContained 0.46s ease-out forwards;
@@ -707,74 +772,74 @@
       100% { transform: translate(var(--tx, 14px), var(--ty, -14px)) scale(0); opacity: 0; }
     }
 
-    /* Pulled-Up Bottom Panel Below Board */
+    /* Compact Bottom Control Panel */
     .side-drawer {
       width: 100%;
-      max-width: 620px;
-      margin-top: 2px;
-      background: linear-gradient(160deg, rgba(18, 29, 52, 0.9), rgba(10, 17, 32, 0.95));
-      backdrop-filter: blur(14px);
+      background: rgba(15, 34, 56, 0.94);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 11px;
+      border-radius: 12px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      gap: 5px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .status-pill {
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.16), rgba(6, 182, 212, 0.16));
-      border: 1px solid rgba(6, 182, 212, 0.28);
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(23, 50, 82, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.25);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 11.5px;
       text-align: center;
     }
 
     .moves-compact {
-      max-height: 112px;
-      min-height: 56px;
+      max-height: 76px;
+      min-height: 36px;
       overflow-y: auto;
-      background: rgba(6, 10, 18, 0.86);
+      background: rgba(8, 17, 30, 0.86);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px;
-      font-size: 12px;
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 10.5px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 3px;
       align-content: start;
     }
 
     .move-chip {
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.045);
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .side-actions {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
 
     /* Freely Draggable & Multi-Corner/Edge Resizable Front Camera PiP */
     .camera-pip {
       position: fixed;
-      top: 84px;
-      left: 20px;
-      width: 240px;
-      height: 205px;
-      min-width: 140px;
-      min-height: 115px;
-      max-width: 92vw;
-      max-height: 88vh;
-      border-radius: 14px;
+      top: 78px;
+      left: 14px;
+      width: 196px;
+      height: 168px;
+      min-width: 130px;
+      min-height: 105px;
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 12px;
       background: var(--bg-panel);
-      border: 1.5px solid rgba(6, 182, 212, 0.65);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
       z-index: 1600;
       overflow: hidden;
       display: none;
@@ -789,9 +854,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 8px;
+      padding: 4px 7px;
       background: var(--bg-card);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: grab;
       user-select: none;
@@ -825,8 +890,8 @@
       border: none;
       color: var(--text-main);
       cursor: pointer;
-      font-size: 12.5px;
-      padding: 1px 5px;
+      font-size: 11.5px;
+      padding: 1px 4px;
       border-radius: 5px;
     }
 
@@ -850,23 +915,23 @@
     .cam-resize-handle.se {
       bottom: 0;
       right: 0;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       cursor: nwse-resize;
-      background: linear-gradient(135deg, transparent 50%, rgba(6, 182, 212, 0.85) 50%);
-      border-bottom-right-radius: 12px;
+      background: linear-gradient(135deg, transparent 50%, rgba(56, 189, 248, 0.85) 50%);
+      border-bottom-right-radius: 10px;
     }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 18, 0.82);
-      backdrop-filter: blur(10px);
+      background: rgba(5, 11, 20, 0.82);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       z-index: 2200;
     }
 
@@ -876,79 +941,78 @@
 
     .modal-card {
       width: 100%;
-      max-width: 500px;
-      max-height: 90vh;
+      max-width: 460px;
+      max-height: 88vh;
       overflow-y: auto;
-      background: linear-gradient(160deg, rgba(18, 30, 54, 0.96), rgba(10, 16, 30, 0.98));
-      backdrop-filter: blur(18px);
+      background: linear-gradient(160deg, rgba(19, 43, 71, 0.97), rgba(11, 22, 36, 0.99));
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border-glow);
       border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 16px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
 
     .modal-head h3 {
       margin: 0;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 900;
     }
 
     .auth-gateway-box {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(6, 182, 212, 0.12));
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 13px;
-      padding: 12px;
-      margin-bottom: 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: rgba(11, 25, 43, 0.85);
+      border: 1px solid rgba(125, 178, 224, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
     }
 
     .auth-gateway-title {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .auth-buttons-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
     }
 
     .form-row {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .form-row label {
       display: block;
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       color: var(--text-muted);
     }
 
     .form-row input,
     .form-row select {
       width: 100%;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: rgba(6, 10, 18, 0.88);
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(8, 17, 30, 0.9);
       border: 1px solid var(--border);
       color: var(--text-main);
-      font-size: 13.5px;
+      font-size: 12.5px;
       outline: none;
     }
 
@@ -960,50 +1024,49 @@
     .avatar-edit-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .avatar-preview-box {
-      width: 58px;
-      height: 58px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
       display: grid;
       place-items: center;
-      font-size: 21px;
+      font-size: 18px;
       font-weight: 900;
       color: #fff;
       overflow: hidden;
       border: 2px solid var(--accent-cyan);
       flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.25);
     }
 
     .stats-grid-pro {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 5px;
+      margin-bottom: 6px;
     }
 
     .stat-tile {
-      background: rgba(6, 10, 18, 0.78);
+      background: rgba(8, 17, 30, 0.85);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 6px;
+      border-radius: 9px;
+      padding: 6px 4px;
       text-align: center;
     }
 
     .stat-tile-val {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--accent-cyan);
       line-height: 1.2;
     }
 
     .stat-tile-lbl {
-      font-size: 10.5px;
+      font-size: 9.5px;
       color: var(--text-muted);
       font-weight: 700;
     }
@@ -1013,12 +1076,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 11px;
-      border-radius: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      margin-bottom: 8px;
-      font-size: 13px;
+      margin-bottom: 6px;
+      font-size: 12px;
     }
 
     .saved-acc-card {
@@ -1026,79 +1089,107 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 11px;
+      padding: 7px 9px;
+      border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       cursor: pointer;
-      font-size: 12.5px;
-      transition: 0.16s ease;
+      font-size: 11.5px;
+      transition: 0.15s ease;
     }
 
     .saved-acc-card:hover {
-      border-color: rgba(6, 182, 212, 0.45);
+      border-color: rgba(56, 189, 248, 0.45);
       background: var(--bg-card-hover);
     }
 
     .saved-acc-card.active-acc {
       border-color: var(--accent-cyan);
-      background: linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(19, 31, 54, 0.92));
+      background: rgba(2, 132, 199, 0.18);
     }
 
     .saved-acc-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
 
     .mini-acc-avatar {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
       display: grid;
       place-items: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       color: #fff;
       overflow: hidden;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .match-history-box {
-      max-height: 120px;
+      max-height: 105px;
       overflow-y: auto;
-      background: rgba(6, 10, 18, 0.86);
+      background: rgba(8, 17, 30, 0.88);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 11.5px;
+      border-radius: 9px;
+      padding: 7px;
+      font-size: 11px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
+    }
+
+    .chat-messages-box {
+      min-height: 150px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: rgba(8, 17, 30, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .chat-bubble {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(25, 55, 90, 0.85);
+      border: 1px solid rgba(125, 178, 224, 0.18);
+      align-self: flex-start;
+      max-width: 88%;
+    }
+
+    .chat-bubble.me {
+      background: rgba(2, 132, 199, 0.34);
+      border-color: rgba(56, 189, 248, 0.4);
+      align-self: flex-end;
     }
 
     .toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: linear-gradient(135deg, rgba(19, 31, 54, 0.96), rgba(10, 16, 30, 0.98));
-      backdrop-filter: blur(12px);
+      transform: translateX(-50%) translateY(-14px);
+      background: rgba(19, 43, 71, 0.97);
       color: var(--text-main);
       border: 1px solid var(--accent-cyan);
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
-      transition: 0.22s ease;
+      transition: 0.2s ease;
       z-index: 3000;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
     }
 
     .toast.show {
@@ -1106,12 +1197,12 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 420px) {
       .moves-compact {
         grid-template-columns: repeat(2, 1fr);
       }
       .side-actions {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
       .auth-buttons-row {
         grid-template-columns: 1fr;
@@ -1132,7 +1223,7 @@
         <div class="brand-icon">♞</div>
         <div>
           <div class="brand-title">شطرنج BrainixEg</div>
-          <div class="brand-sub">قواعد شطرنج دولية • Google &amp; Facebook • بحث بالاسم أو ID</div>
+          <div class="brand-sub">قواعد دولية • Google &amp; Facebook</div>
         </div>
       </div>
 
@@ -1158,7 +1249,7 @@
     <section class="view active" id="lobbyView">
       <div class="lobby-hero">
         <h1>شطرنج BrainixEg</h1>
-        <p>تصميم بطولة زجاجي مريح للعين مع رقعة واقعية، ربط فوري بحسابات Google و Facebook، وبحث بالاسم أو ID.</p>
+        <p>تصميم بطولة مدمج وسريع مع ربط فوري بحسابات Google و Facebook، وبحث بالاسم أو ID.</p>
       </div>
 
       <div class="modes-grid">
@@ -1171,7 +1262,7 @@
             </div>
           </div>
           <div class="mode-controls">
-            <input type="text" id="onlineRoomInput" placeholder="رمز الغرفة (اختياري)" style="flex:1; min-width:130px;" />
+            <input type="text" id="onlineRoomInput" placeholder="رمز الغرفة (اختياري)" style="flex:1; min-width:120px;" />
             <button class="start-btn" id="startOnlineBtn" type="button">دخول</button>
           </div>
         </article>
@@ -1232,20 +1323,42 @@
       </div>
     </section>
 
-    <!-- Tall / Vertical Game View -->
+    <!-- Compact Mobile-First Game View -->
     <section class="view" id="gameView">
       <div class="game-arena">
+        <!-- Compact Move Navigation Strip -->
+        <div class="move-nav-bar">
+          <button class="icon-btn" id="stepBackMoveBtn" type="button" title="تراجع عن نقلة">‹</button>
+          <button class="icon-btn" id="openChatBtn" type="button" title="الدردشة">💬</button>
+          <div class="move-pills-track" id="movePillsTrack">
+            <span class="move-pill-item">في انتظار النقلة الأولى...</span>
+          </div>
+          <button class="icon-btn" id="quickSoundBtn" type="button" title="الصوت">🔊</button>
+        </div>
+
+        <div class="opening-status-line">
+          <span id="openingNameLabel">📖 افتتاح كلاسيكي</span>
+          <span class="status-tag" id="gameStatus">دور الأبيض</span>
+        </div>
+
         <div class="stage-center">
-          <!-- Top Player Bar -->
+          <!-- Top Player Bar (Opponent) -->
           <div class="player-strip" id="topPlayerBar">
             <div class="player-info">
               <span class="player-avatar-sm" id="topAvatar">🤖</span>
-              <span class="player-badge black" id="topBadge"></span>
-              <span class="player-name" id="topPlayerName">المنافس</span>
-              <span class="provider-badge guest" id="topProviderBadge">AI</span>
-              <span class="captured-mini" id="topCaptured"></span>
+              <div class="player-details-col">
+                <div class="player-title-row">
+                  <span class="player-badge black" id="topBadge"></span>
+                  <span class="player-name" id="topPlayerName">المنافس</span>
+                  <span class="provider-badge guest" id="topProviderBadge">AI</span>
+                </div>
+                <div class="player-sub-row">
+                  <span class="adv-tag" id="topMaterialAdv"></span>
+                  <span class="captured-mini" id="topCaptured"></span>
+                </div>
+              </div>
             </div>
-            <div class="clock-box" id="topClock">10:00</div>
+            <div class="clock-box" id="topClock"><span>⏱</span><span id="topClockText">10:00</span></div>
           </div>
 
           <!-- Main Chessboard -->
@@ -1253,22 +1366,28 @@
             <div class="chessboard" id="chessboard" role="grid" aria-label="رقعة الشطرنج"></div>
           </div>
 
-          <!-- Bottom Player Bar -->
+          <!-- Bottom Player Bar (Current Player) -->
           <div class="player-strip active-turn" id="bottomPlayerBar">
             <div class="player-info">
               <span class="player-avatar-sm" id="bottomAvatar">👤</span>
-              <span class="player-badge white" id="bottomBadge"></span>
-              <span class="player-name" id="bottomPlayerName">أنت</span>
-              <span class="provider-badge guest" id="bottomProviderBadge">زائر</span>
-              <span class="captured-mini" id="bottomCaptured"></span>
+              <div class="player-details-col">
+                <div class="player-title-row">
+                  <span class="player-badge white" id="bottomBadge"></span>
+                  <span class="player-name" id="bottomPlayerName">أنت</span>
+                  <span class="provider-badge guest" id="bottomProviderBadge">زائر</span>
+                </div>
+                <div class="player-sub-row">
+                  <span class="adv-tag" id="bottomMaterialAdv"></span>
+                  <span class="captured-mini" id="bottomCaptured"></span>
+                </div>
+              </div>
             </div>
-            <div class="clock-box" id="bottomClock">10:00</div>
+            <div class="clock-box" id="bottomClock"><span>⏱</span><span id="bottomClockText">10:00</span></div>
           </div>
         </div>
 
-        <!-- Controls Panel -->
+        <!-- Compact Controls Panel -->
         <aside class="side-drawer">
-          <div class="status-pill" id="gameStatus">دور الأبيض</div>
           <div class="moves-compact" id="movesLog"></div>
           <div class="side-actions">
             <button class="icon-btn primary" id="restartGameBtn" type="button">🔄 جديد</button>
@@ -1276,7 +1395,8 @@
             <button class="icon-btn" id="undoMoveBtn" type="button">↩️ تراجع</button>
             <button class="icon-btn" id="drawOfferBtn" type="button">🤝 تعادل</button>
             <button class="icon-btn" id="resignBtn" type="button">🏳️ استسلام</button>
-            <button class="icon-btn" id="backToLobbyBtn" type="button">🏠 الأوضاع</button>
+            <button class="icon-btn" id="openChatBtnBottom" type="button">💬 دردشة</button>
+            <button class="icon-btn" id="backToLobbyBtn" type="button" style="grid-column: span 2;">🏠 الأوضاع</button>
           </div>
         </aside>
       </div>
@@ -1308,15 +1428,32 @@
     </div>
   </div>
 
+  <!-- Match Chat Modal -->
+  <div class="modal-backdrop" id="chatModal">
+    <div class="modal-card" style="max-width:390px;">
+      <div class="modal-head">
+        <h3>💬 الدردشة السريعة</h3>
+        <button class="icon-btn" data-close="chatModal" type="button">✕</button>
+      </div>
+      <div class="chat-messages-box" id="chatMessagesBox">
+        <div style="color:var(--text-muted); text-align:center; margin:auto;">لا توجد رسائل بعد</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="chatMessageInput" placeholder="اكتب رسالة للمنافس..." style="flex:1; padding:7px 10px; border-radius:9px; background:rgba(8,17,30,0.9); border:1px solid var(--border); color:var(--text-main); font-size:12px;" />
+        <button class="start-btn" id="sendChatBtn" type="button">⚡ إرسال</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Game Over Result Modal -->
   <div class="modal-backdrop" id="gameOverModal">
-    <div class="modal-card" style="max-width:390px; text-align:center;">
+    <div class="modal-card" style="max-width:360px; text-align:center;">
       <div class="modal-head" style="justify-content:center;">
         <h3 id="gameOverTitle">نهاية المباراة</h3>
       </div>
-      <p id="gameOverSubtitle" style="font-size:15px; font-weight:800; color:var(--accent-cyan); margin:0 0 8px;"></p>
-      <p id="gameOverReason" style="font-size:13px; color:var(--text-muted); margin:0 0 18px;"></p>
-      <div style="display:flex; gap:10px; justify-content:center;">
+      <p id="gameOverSubtitle" style="font-size:14px; font-weight:800; color:var(--accent-cyan); margin:0 0 6px;"></p>
+      <p id="gameOverReason" style="font-size:12px; color:var(--text-muted); margin:0 0 14px;"></p>
+      <div style="display:flex; gap:8px; justify-content:center;">
         <button class="start-btn" id="modalNewGameBtn" type="button">🔄 مباراة جديدة</button>
         <button class="icon-btn" data-close="gameOverModal" type="button">مراجعة الرقعة</button>
       </div>
@@ -1327,7 +1464,7 @@
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-card">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px;">
           <h3>الملف الشخصي وبوابة الدخول</h3>
           <span class="provider-badge guest" id="modalProviderBadge">زائر</span>
         </div>
@@ -1338,7 +1475,7 @@
       <div class="auth-gateway-box">
         <div class="auth-gateway-title">
           <span>بوابة الربط السريع (Google &amp; Facebook)</span>
-          <span id="providerStatusText" style="font-size:11px; color:var(--accent-cyan);">وضع زائر</span>
+          <span id="providerStatusText" style="font-size:10.5px; color:var(--accent-cyan);">وضع زائر</span>
         </div>
         <div class="auth-buttons-row">
           <button class="icon-btn google-btn" id="googleSignInBtn" type="button">
@@ -1350,7 +1487,7 @@
             <span>ربط عبر Facebook</span>
           </button>
         </div>
-        <div id="googleGsiButtonContainer" style="margin-top:8px; display:flex; justify-content:center;"></div>
+        <div id="googleGsiButtonContainer" style="margin-top:7px; display:flex; justify-content:center;"></div>
       </div>
 
       <div class="form-row">
@@ -1362,16 +1499,16 @@
         <label>الصورة الشخصية</label>
         <div class="avatar-edit-row">
           <div class="avatar-preview-box" id="profileAvatarPreview">👤</div>
-          <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; flex-direction:column; gap:5px; flex:1;">
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
               <label class="icon-btn" style="margin:0; cursor:pointer; color:var(--text-main);">
-                📁 رفع صورة من الجهاز
+                📁 رفع صورة
                 <input type="file" id="profileAvatarFileInput" accept="image/*" style="display:none;" />
               </label>
               <button class="icon-btn" id="restoreAccountAvatarBtn" type="button" style="display:none;">
                 ↩️ استعادة صورة الحساب
               </button>
-              <button class="icon-btn" id="clearAvatarBtn" type="button">إزالة الصورة</button>
+              <button class="icon-btn" id="clearAvatarBtn" type="button">إزالة</button>
             </div>
             <input type="url" id="profileAvatarUrlInput" placeholder="أو أدخل رابط صورة (https://...)" />
           </div>
@@ -1390,17 +1527,17 @@
 
       <div class="form-row">
         <label>معرّف التلاقي الخاص بك (Player ID للبحث عنك)</label>
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center;">
           <input type="text" id="profilePlayerIdDisplay" readonly style="font-weight:800; color:var(--accent-cyan); letter-spacing:0.5px;" />
-          <button class="icon-btn" id="copyPlayerIdBtn" type="button">📋 نسخ ID</button>
+          <button class="icon-btn" id="copyPlayerIdBtn" type="button">📋 نسخ</button>
           <button class="icon-btn" id="regenPlayerIdBtn" type="button" title="توليد ID جديد">🎲</button>
         </div>
       </div>
 
       <div class="form-row">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
           <label style="margin:0;">الإحصائيات ونسبة الانتصار وسجل المباريات</label>
-          <button class="icon-btn" id="cloudSyncNowBtn" type="button">☁️ مزامنة الآن</button>
+          <button class="icon-btn" id="cloudSyncNowBtn" type="button">☁️ مزامنة</button>
         </div>
         <div class="stats-grid-pro" id="profileStatsGrid">
           <div class="stat-tile">
@@ -1420,7 +1557,7 @@
             <div class="stat-tile-lbl">نسبة الانتصار</div>
           </div>
         </div>
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;" id="profileStatsText"></div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;" id="profileStatsText"></div>
         <div class="match-history-box" id="profileMatchHistory"></div>
       </div>
 
@@ -1485,16 +1622,16 @@
 
       <div class="form-row">
         <label for="searchPlayerInput">ابحث عن مستخدم بالاسم أو معرّف ID</label>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:6px;">
           <input type="text" id="searchPlayerInput" placeholder="مثال: سارة أو BX-8492" />
           <button class="start-btn" id="searchPlayerBtn" type="button">بحث</button>
         </div>
-        <div id="searchResultsContainer" style="margin-top:8px;"></div>
+        <div id="searchResultsContainer" style="margin-top:7px;"></div>
       </div>
 
       <div class="form-row">
         <label for="newFriendInput">إضافة صديق يدوياً (اسم أو ID)</label>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:6px;">
           <input type="text" id="newFriendInput" placeholder="اسم الصديق أو ID" />
           <button class="icon-btn primary" id="addFriendBtn" type="button">إضافة</button>
         </div>
@@ -1509,11 +1646,11 @@
 
   <!-- Pawn Promotion Modal -->
   <div class="modal-backdrop" id="promoModal">
-    <div class="modal-card" style="max-width:320px; text-align:center;">
+    <div class="modal-card" style="max-width:300px; text-align:center;">
       <div class="modal-head">
         <h3>ترقية الجندي</h3>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;" id="promoChoices"></div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;" id="promoChoices"></div>
     </div>
   </div>
 
@@ -1583,6 +1720,7 @@
         legalMoves: [],
         lastMove: null,
         moveHistory: [],
+        chatMessages: [],
         gameOver: false,
         clocks: { w: 600, b: 600 },
         clockTimer: null,
@@ -1986,8 +2124,8 @@
           root.style.setProperty("--board-light", "#e2e8f0");
           root.style.setProperty("--board-dark", "#475569");
         } else {
-          root.style.setProperty("--board-light", "#ebdec8");
-          root.style.setProperty("--board-dark", "#6b4423");
+          root.style.setProperty("--board-light", "#d8b377");
+          root.style.setProperty("--board-dark", "#a4743e");
         }
       }
 
@@ -2979,56 +3117,33 @@
             const legalMatch = state.legalMoves.find(m => m.r === r && m.c === c);
             if (legalMatch) {
               const isCap = Boolean(state.board[r][c]) || Boolean(legalMatch.enPassant);
-              sq.classList.add(isCap ? "legal-capture" : "legal-move");
-            }
-
-            const piece = state.board[r][c];
-            if (piece) {
-              const glyph = document.createElement("span");
-              glyph.className = "piece-glyph " + (piece[0] === "w" ? "piece-white" : "piece-black");
-              glyph.textContent = PIECE_UNICODE[piece] || "";
-              sq.appendChild(glyph);
-            }
-
-            if (exp && exp.r === r && exp.c === c) {
-              attachSquareExplosion(sq, exp.piece);
-            }
-
-            sq.addEventListener("click", () => handleSquareClick(r, c));
-            boardEl.appendChild(sq);
-          }
-        }
+      function computeMaterialAdvantage(color) {
+        const enemy = color === "w" ? "b" : "w";
+        const myPts = state.capturedBy[color].reduce((acc, p) => acc + (PIECE_VALUES[p[1]] || 0), 0);
+        const oppPts = state.capturedBy[enemy].reduce((acc, p) => acc + (PIECE_VALUES[p[1]] || 0), 0);
+        const diff = Math.round((myPts - oppPts) / 100);
+        return diff > 0 ? `+${diff}` : "";
       }
 
-      function handleSquareClick(r, c) {
-        if (state.gameOver) return;
-        if (state.mode === "ai" && state.turn !== state.playerColor) return;
-
-        if (state.selected) {
-          const legalMatch = state.legalMoves.find(m => m.r === r && m.c === c);
-          if (legalMatch) {
-            handleMoveAttempt(state.selected[0], state.selected[1], r, c, legalMatch);
-            return;
-          }
-        }
-
-        const clickedPiece = state.board[r][c];
-        if (clickedPiece && clickedPiece[0] === state.turn) {
-          state.selected = [r, c];
-          state.legalMoves = getLegalMoves(state.board, r, c, state.castling, state.enPassant);
-        } else {
-          state.selected = null;
-          state.legalMoves = [];
-        }
-        renderBoard();
+      function getOpeningLabel() {
+        const count = state.moveHistory.length;
+        if (count === 0) return "📖 بداية المباراة";
+        if (count <= 2) return "📖 افتتاح الملك والبيدق";
+        if (count <= 6) return "📖 الافتتاح التكتيكي";
+        return "📖 منتصف الدور";
       }
 
-      function formatClock(sec) {
-        if (sec === null || sec === undefined) return "∞";
-        const s = Math.max(0, sec);
-        const m = Math.floor(s / 60);
-        const rem = s % 60;
-        return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+      function renderChatMessages() {
+        const box = document.getElementById("chatMessagesBox");
+        if (!box) return;
+        if (!state.chatMessages.length) {
+          box.innerHTML = `<div style="color:var(--text-muted); text-align:center; margin:auto;">لا توجد رسائل بعد</div>`;
+          return;
+        }
+        box.innerHTML = state.chatMessages.map(m =>
+          `<div class="chat-bubble ${m.me ? "me" : ""}"><strong>${m.sender}:</strong> ${m.text}</div>`
+        ).join("");
+        box.scrollTop = box.scrollHeight;
       }
 
       function renderSideAndPlayers() {
@@ -3041,6 +3156,27 @@
           logEl.appendChild(div);
         });
         logEl.scrollTop = logEl.scrollHeight;
+
+        const trackEl = document.getElementById("movePillsTrack");
+        if (trackEl) {
+          if (!state.moveHistory.length) {
+            trackEl.innerHTML = `<span class="move-pill-item">في انتظار النقلة الأولى...</span>`;
+          } else {
+            const recent = state.moveHistory.slice(-6);
+            const startIdx = state.moveHistory.length - recent.length;
+            trackEl.innerHTML = recent.map((m, i) => {
+              const isLatest = i === recent.length - 1;
+              return `<span class="move-pill-item ${isLatest ? "latest" : ""}">${startIdx + i + 1}. ${m}</span>`;
+            }).join("");
+            trackEl.scrollLeft = trackEl.scrollWidth;
+          }
+        }
+
+        const openingEl = document.getElementById("openingNameLabel");
+        if (openingEl) openingEl.textContent = getOpeningLabel();
+
+        const quickSoundBtn = document.getElementById("quickSoundBtn");
+        if (quickSoundBtn) quickSoundBtn.textContent = state.settings.sound ? "🔊" : "🔇";
 
         const topColor = state.flipped ? "w" : "b";
         const botColor = state.flipped ? "b" : "w";
@@ -3069,13 +3205,15 @@
         document.getElementById("topBadge").className = "player-badge " + (topColor === "w" ? "white" : "black");
         document.getElementById("bottomBadge").className = "player-badge " + (botColor === "w" ? "white" : "black");
 
+        document.getElementById("topMaterialAdv").textContent = computeMaterialAdvantage(topColor);
+        document.getElementById("bottomMaterialAdv").textContent = computeMaterialAdvantage(botColor);
         document.getElementById("topCaptured").textContent = state.capturedBy[topColor].map(p => PIECE_UNICODE[p]).join(" ");
         document.getElementById("bottomCaptured").textContent = state.capturedBy[botColor].map(p => PIECE_UNICODE[p]).join(" ");
 
         const topClk = document.getElementById("topClock");
         const botClk = document.getElementById("bottomClock");
-        topClk.textContent = formatClock(state.clocks[topColor]);
-        botClk.textContent = formatClock(state.clocks[botColor]);
+        document.getElementById("topClockText").textContent = formatClock(state.clocks[topColor]);
+        document.getElementById("bottomClockText").textContent = formatClock(state.clocks[botColor]);
         topClk.classList.toggle("low-time", state.clocks[topColor] !== null && state.clocks[topColor] <= 30);
         botClk.classList.toggle("low-time", state.clocks[botColor] !== null && state.clocks[botColor] <= 30);
 
@@ -3126,6 +3264,7 @@
         state.legalMoves = [];
         state.lastMove = null;
         state.moveHistory = [];
+        state.chatMessages = [];
         state.gameOver = false;
         state.pendingExplosion = null;
 
@@ -3441,10 +3580,33 @@
         renderBoard();
       });
       document.getElementById("undoMoveBtn").addEventListener("click", undoLastMove);
+      document.getElementById("stepBackMoveBtn").addEventListener("click", undoLastMove);
 
-      document.getElementById("drawOfferBtn").addEventListener("click", () => {
-        if (state.gameOver) return;
-        finishMatch("draw", null, "تعادل بالاتفاق المتبادل بين اللاعبين (Mutual Agreement).");
+      document.getElementById("quickSoundBtn").addEventListener("click", () => {
+        state.settings.sound = !state.settings.sound;
+        saveState(false);
+        renderSideAndPlayers();
+        showToast(state.settings.sound ? "تم تفعيل الصوت" : "تم كتم الصوت");
+      });
+
+      const handleOpenChat = () => {
+        renderChatMessages();
+        openModal("chatModal");
+      };
+      document.getElementById("openChatBtn").addEventListener("click", handleOpenChat);
+      document.getElementById("openChatBtnBottom").addEventListener("click", handleOpenChat);
+
+      const handleSendChat = () => {
+        const input = document.getElementById("chatMessageInput");
+        const txt = input.value.trim();
+        if (!txt) return;
+        state.chatMessages.push({ sender: state.user.name, text: txt, me: true });
+        input.value = "";
+        renderChatMessages();
+      };
+      document.getElementById("sendChatBtn").addEventListener("click", handleSendChat);
+      document.getElementById("chatMessageInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleSendChat();
       });
 
       document.getElementById("resignBtn").addEventListener("click", () => {
@@ -3493,10 +3655,10 @@
       document.getElementById("camZoomOutBtn").addEventListener("click", () => scaleCameraWindow(-45, -38));
       document.getElementById("camResetSizeBtn").addEventListener("click", () => {
         const pip = document.getElementById("cameraPip");
-        pip.style.width = "240px";
-        pip.style.height = "205px";
-        pip.style.left = "20px";
-        pip.style.top = "84px";
+        pip.style.width = "196px";
+        pip.style.height = "168px";
+        pip.style.left = "14px";
+        pip.style.top = "78px";
       });
 
       document.getElementById("openProfileBtn").addEventListener("click", () => {
