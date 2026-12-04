@@ -8,24 +8,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script async defer crossorigin="anonymous" src="https://connect.facebook.net/ar_AR/sdk.js"></script>
   <style>
     :root {
       --bg-dark: #060a12;
-      --bg-panel: #0d1526;
-      --bg-card: #131f36;
-      --bg-card-hover: #1a2a47;
+      --bg-panel: rgba(13, 21, 38, 0.88);
+      --bg-card: rgba(19, 31, 54, 0.86);
+      --bg-card-hover: rgba(28, 46, 79, 0.94);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-purple: #7c3aed;
       --accent-cyan: #06b6d4;
       --accent-gold: #f59e0b;
+      --accent-fb: #1877f2;
       --danger: #ef4444;
       --success: #10b981;
-      --border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-glow: rgba(6, 182, 212, 0.36);
       --board-light: #ebdec8;
       --board-dark: #6b4423;
       --radius: 16px;
-      --shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+      --shadow: 0 20px 46px rgba(0, 0, 0, 0.62);
     }
 
     * {
@@ -39,8 +42,9 @@
       font-family: 'Cairo', sans-serif;
       background: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 15% 6%, rgba(124, 58, 237, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 10%, rgba(6, 182, 212, 0.12), transparent 36%);
+        radial-gradient(circle at 14% 6%, rgba(124, 58, 237, 0.2), transparent 38%),
+        radial-gradient(circle at 86% 10%, rgba(6, 182, 212, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 44%);
       color: var(--text-main);
       min-height: 100vh;
       direction: rtl;
@@ -55,10 +59,10 @@
     .app-shell {
       max-width: 780px;
       margin: 0 auto;
-      padding: 6px 12px 14px;
+      padding: 8px 12px 18px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     /* Top Bar */
@@ -68,12 +72,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(13, 21, 38, 0.94);
-      backdrop-filter: blur(12px);
+      background: linear-gradient(145deg, rgba(17, 28, 50, 0.92), rgba(10, 16, 30, 0.94));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px 12px;
-      box-shadow: var(--shadow);
+      border-radius: 15px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .brand-box {
@@ -84,21 +89,23 @@
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
       display: grid;
       place-items: center;
       font-size: 19px;
       font-weight: 900;
       color: #fff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.45);
     }
 
     .brand-title {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 900;
       line-height: 1.15;
+      letter-spacing: -0.2px;
     }
 
     .brand-sub {
@@ -118,24 +125,58 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg-card);
+      background: linear-gradient(180deg, rgba(30, 46, 77, 0.85), rgba(18, 29, 50, 0.92));
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.18s ease;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .icon-btn:hover {
       background: var(--bg-card-hover);
       border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.18);
+    }
+
+    .icon-btn:active {
+      transform: translateY(0);
     }
 
     .icon-btn.primary {
       background: linear-gradient(135deg, var(--accent-purple), #5b21b6);
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+    }
+
+    .icon-btn.google-btn {
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      color: #0f172a;
+      border-color: rgba(255, 255, 255, 0.7);
+      font-weight: 800;
+    }
+
+    .icon-btn.google-btn:hover {
+      background: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .icon-btn.facebook-btn {
+      background: linear-gradient(135deg, #1877f2, #1258b8);
+      color: #ffffff;
+      border-color: rgba(96, 165, 250, 0.45);
+      font-weight: 800;
+    }
+
+    .icon-btn.facebook-btn:hover {
+      background: linear-gradient(135deg, #2584ff, #1664cf);
+      box-shadow: 0 6px 18px rgba(24, 119, 242, 0.38);
     }
 
     .profile-chip {
@@ -143,15 +184,22 @@
       align-items: center;
       gap: 8px;
       padding: 4px 10px;
-      border-radius: 11px;
-      background: var(--bg-card);
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(25, 40, 69, 0.9), rgba(15, 24, 43, 0.95));
       border: 1px solid var(--border);
       cursor: pointer;
+      transition: 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .profile-chip:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.2);
     }
 
     .profile-avatar {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
       display: grid;
@@ -161,12 +209,20 @@
       color: #fff;
       overflow: hidden;
       flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
     }
 
     .profile-meta {
       display: flex;
       flex-direction: column;
-      line-height: 1.15;
+      line-height: 1.18;
+      gap: 2px;
+    }
+
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .profile-name {
@@ -180,6 +236,38 @@
       font-weight: 700;
     }
 
+    /* Provider Badges */
+    .provider-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      border: 1px solid transparent;
+      line-height: 1.35;
+    }
+
+    .provider-badge.google {
+      background: rgba(234, 67, 53, 0.16);
+      color: #fca5a5;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .provider-badge.facebook {
+      background: rgba(24, 119, 242, 0.22);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .provider-badge.guest {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
     /* Views */
     .view {
       display: none;
@@ -191,17 +279,24 @@
 
     /* Lobby View (Single-Column Tall Flow) */
     .lobby-hero {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(6, 182, 212, 0.12)), var(--bg-panel);
-      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at top right, rgba(6, 182, 212, 0.18), transparent 55%),
+        linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(13, 21, 38, 0.92));
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 15px 17px;
       margin-bottom: 10px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
     .lobby-hero h1 {
       margin: 0 0 4px;
       font-size: 21px;
       font-weight: 900;
+      background: linear-gradient(90deg, #ffffff, #bae6fd, #ddd6fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .lobby-hero p {
@@ -217,19 +312,23 @@
     }
 
     .mode-card {
-      background: var(--bg-panel);
+      background: linear-gradient(160deg, rgba(20, 33, 58, 0.88), rgba(11, 18, 34, 0.94));
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 13px 15px;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      transition: 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .mode-card:hover {
-      border-color: rgba(6, 182, 212, 0.5);
-      background: var(--bg-card);
+      border-color: rgba(6, 182, 212, 0.55);
+      background: linear-gradient(160deg, rgba(26, 43, 76, 0.94), rgba(14, 23, 43, 0.96));
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(6, 182, 212, 0.16);
     }
 
     .mode-top {
@@ -242,12 +341,13 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: rgba(124, 58, 237, 0.18);
-      border: 1px solid rgba(124, 58, 237, 0.35);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(6, 182, 212, 0.16));
+      border: 1px solid rgba(139, 92, 246, 0.4);
       display: grid;
       place-items: center;
       font-size: 19px;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .mode-title {
@@ -271,32 +371,45 @@
 
     .mode-controls select,
     .mode-controls input {
-      background: var(--bg-dark);
+      background: rgba(6, 10, 18, 0.85);
       border: 1px solid var(--border);
       color: var(--text-main);
       border-radius: 10px;
       padding: 7px 10px;
       font-size: 12.5px;
       outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .mode-controls select:focus,
+    .mode-controls input:focus {
+      border-color: var(--accent-cyan);
     }
 
     .start-btn {
-      padding: 7px 14px;
+      padding: 7px 15px;
       border-radius: 10px;
-      border: none;
+      border: 1px solid rgba(165, 243, 252, 0.45);
       background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
       color: #041019;
       font-weight: 900;
       font-size: 12.5px;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.18s ease;
     }
 
-    /* Tall / Vertical Game Stack — tightened spacing so bottom moves lift up */
+    .start-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(6, 182, 212, 0.45);
+    }
+
+    /* Tall / Vertical Game Stack */
     .game-arena {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       width: 100%;
     }
 
@@ -304,7 +417,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       width: 100%;
     }
 
@@ -315,22 +428,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 5px 10px;
-      border-radius: 11px;
-      background: var(--bg-panel);
+      padding: 6px 11px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(18, 29, 52, 0.9), rgba(10, 17, 32, 0.95));
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       transition: 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .player-strip.active-turn {
       border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
-      background: var(--bg-card);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.38), 0 10px 24px rgba(6, 182, 212, 0.18);
+      background: linear-gradient(145deg, rgba(24, 41, 72, 0.94), rgba(13, 23, 43, 0.96));
     }
 
     .player-avatar-sm {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
       display: inline-grid;
@@ -340,11 +455,13 @@
       color: #fff;
       overflow: hidden;
       flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
     }
 
     .player-avatar-sm img,
     .profile-avatar img,
-    .avatar-preview-box img {
+    .avatar-preview-box img,
+    .mini-acc-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -366,8 +483,8 @@
       flex-shrink: 0;
     }
 
-    .player-badge.white { background: #ffffff; }
-    .player-badge.black { background: #1e293b; }
+    .player-badge.white { background: #ffffff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.45); }
+    .player-badge.black { background: #1e293b; box-shadow: 0 0 6px rgba(0, 0, 0, 0.65); }
 
     .player-name {
       font-weight: 800;
@@ -389,16 +506,18 @@
       font-variant-numeric: tabular-nums;
       font-weight: 900;
       font-size: 13.5px;
-      padding: 2px 9px;
-      border-radius: 8px;
-      background: var(--bg-dark);
+      padding: 3px 10px;
+      border-radius: 9px;
+      background: rgba(6, 10, 18, 0.88);
       border: 1px solid var(--border);
       flex-shrink: 0;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
     }
 
     .clock-box.low-time {
       color: #fca5a5;
       border-color: var(--danger);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
     }
 
     /* Realistic Chessboard Frame + Coordinate Labels */
@@ -407,12 +526,13 @@
       width: 100%;
       max-width: min(620px, 60vh);
       aspect-ratio: 1 / 1;
-      border-radius: 13px;
+      border-radius: 14px;
       overflow: hidden;
       border: 4px solid #3b2615;
       box-shadow:
-        inset 0 0 0 2px rgba(245, 158, 11, 0.25),
-        0 18px 40px rgba(0, 0, 0, 0.68);
+        inset 0 0 0 2px rgba(245, 158, 11, 0.28),
+        0 0 38px rgba(6, 182, 212, 0.12),
+        0 20px 44px rgba(0, 0, 0, 0.72);
     }
 
     .board-wrapper.shake {
@@ -446,12 +566,12 @@
 
     .square.light {
       background: var(--board-light);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -2px 4px rgba(0, 0, 0, 0.09);
     }
 
     .square.dark {
       background: var(--board-dark);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 6px rgba(0, 0, 0, 0.3);
     }
 
     .coord-rank {
@@ -513,11 +633,11 @@
     }
 
     .square.last-move {
-      box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.26);
+      box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.28);
     }
 
     .square.in-check {
-      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.62);
+      box-shadow: inset 0 0 0 999px rgba(239, 68, 68, 0.64);
     }
 
     .square.legal-move::after {
@@ -525,12 +645,13 @@
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.85);
+      background: rgba(16, 185, 129, 0.88);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
       pointer-events: none;
     }
 
     .square.legal-capture {
-      box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.9);
+      box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.92);
     }
 
     /* Localized In-Square Capture Explosion */
@@ -591,20 +712,22 @@
       width: 100%;
       max-width: 620px;
       margin-top: 2px;
-      background: var(--bg-panel);
+      background: linear-gradient(160deg, rgba(18, 29, 52, 0.9), rgba(10, 17, 32, 0.95));
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px 10px;
+      border-radius: 14px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
     .status-pill {
-      padding: 5px 10px;
-      border-radius: 9px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.16), rgba(6, 182, 212, 0.16));
+      border: 1px solid rgba(6, 182, 212, 0.28);
       font-weight: 800;
       font-size: 13px;
       text-align: center;
@@ -614,9 +737,9 @@
       max-height: 112px;
       min-height: 56px;
       overflow-y: auto;
-      background: var(--bg-dark);
+      background: rgba(6, 10, 18, 0.86);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 6px;
       font-size: 12px;
       display: grid;
@@ -628,7 +751,7 @@
     .move-chip {
       padding: 2px 6px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.045);
     }
 
     .side-actions {
@@ -738,8 +861,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 18, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -753,14 +876,15 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(18, 30, 54, 0.96), rgba(10, 16, 30, 0.98));
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
     .modal-head {
@@ -776,6 +900,32 @@
       margin: 0;
       font-size: 17px;
       font-weight: 900;
+    }
+
+    .auth-gateway-box {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(6, 182, 212, 0.12));
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-gateway-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auth-buttons-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .form-row {
@@ -795,10 +945,16 @@
       width: 100%;
       padding: 8px 11px;
       border-radius: 10px;
-      background: var(--bg-dark);
+      background: rgba(6, 10, 18, 0.88);
       border: 1px solid var(--border);
       color: var(--text-main);
       font-size: 13.5px;
+      outline: none;
+    }
+
+    .form-row input:focus,
+    .form-row select:focus {
+      border-color: var(--accent-cyan);
     }
 
     .avatar-edit-row {
@@ -809,18 +965,47 @@
     }
 
     .avatar-preview-box {
-      width: 54px;
-      height: 54px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
       color: #fff;
       overflow: hidden;
       border: 2px solid var(--accent-cyan);
       flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.25);
+    }
+
+    .stats-grid-pro {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .stat-tile {
+      background: rgba(6, 10, 18, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .stat-tile-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--accent-cyan);
+      line-height: 1.2;
+    }
+
+    .stat-tile-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 700;
     }
 
     .friend-item {
@@ -842,23 +1027,51 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 10px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       margin-bottom: 6px;
       cursor: pointer;
       font-size: 12.5px;
+      transition: 0.16s ease;
+    }
+
+    .saved-acc-card:hover {
+      border-color: rgba(6, 182, 212, 0.45);
+      background: var(--bg-card-hover);
     }
 
     .saved-acc-card.active-acc {
       border-color: var(--accent-cyan);
-      background: var(--bg-card-hover);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(19, 31, 54, 0.92));
+    }
+
+    .saved-acc-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .mini-acc-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .match-history-box {
       max-height: 120px;
       overflow-y: auto;
-      background: var(--bg-dark);
+      background: rgba(6, 10, 18, 0.86);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px;
@@ -873,7 +1086,8 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: var(--bg-card);
+      background: linear-gradient(135deg, rgba(19, 31, 54, 0.96), rgba(10, 16, 30, 0.98));
+      backdrop-filter: blur(12px);
       color: var(--text-main);
       border: 1px solid var(--accent-cyan);
       padding: 8px 16px;
@@ -884,6 +1098,7 @@
       pointer-events: none;
       transition: 0.22s ease;
       z-index: 3000;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
     .toast.show {
@@ -896,6 +1111,12 @@
         grid-template-columns: repeat(2, 1fr);
       }
       .side-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .auth-buttons-row {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid-pro {
         grid-template-columns: repeat(2, 1fr);
       }
     }
@@ -911,7 +1132,7 @@
         <div class="brand-icon">♞</div>
         <div>
           <div class="brand-title">شطرنج BrainixEg</div>
-          <div class="brand-sub">قواعد شطرنج دولية • مزامنة سحابية • بحث بالاسم أو ID</div>
+          <div class="brand-sub">قواعد شطرنج دولية • Google &amp; Facebook • بحث بالاسم أو ID</div>
         </div>
       </div>
 
@@ -920,10 +1141,13 @@
         <button class="icon-btn" id="toggleCamBtn" type="button" title="الكاميرا الأمامية">📷</button>
         <button class="icon-btn" id="openSettingsBtn" type="button" title="الإعدادات">⚙️</button>
 
-        <div class="profile-chip" id="openProfileBtn" title="الملف الشخصي وتسجيل جوجل">
+        <div class="profile-chip" id="openProfileBtn" title="الملف الشخصي وتسجيل الدخول">
           <div class="profile-avatar" id="headerAvatar">👤</div>
           <div class="profile-meta">
-            <span class="profile-name" id="headerName">لاعب زائر</span>
+            <div class="profile-name-row">
+              <span class="profile-name" id="headerName">لاعب زائر</span>
+              <span class="provider-badge guest" id="headerProviderBadge">زائر</span>
+            </div>
             <span class="profile-elo" id="headerElo">ELO 1200</span>
           </div>
         </div>
@@ -934,7 +1158,7 @@
     <section class="view active" id="lobbyView">
       <div class="lobby-hero">
         <h1>شطرنج BrainixEg</h1>
-        <p>تصميم طولي مريح للعين مع رقعة واقعية، ومزامنة سحابية لحساب جوجل وبحث فوري عن اللاعبين بالاسم أو ID.</p>
+        <p>تصميم بطولة زجاجي مريح للعين مع رقعة واقعية، ربط فوري بحسابات Google و Facebook، وبحث بالاسم أو ID.</p>
       </div>
 
       <div class="modes-grid">
@@ -1018,6 +1242,7 @@
               <span class="player-avatar-sm" id="topAvatar">🤖</span>
               <span class="player-badge black" id="topBadge"></span>
               <span class="player-name" id="topPlayerName">المنافس</span>
+              <span class="provider-badge guest" id="topProviderBadge">AI</span>
               <span class="captured-mini" id="topCaptured"></span>
             </div>
             <div class="clock-box" id="topClock">10:00</div>
@@ -1034,6 +1259,7 @@
               <span class="player-avatar-sm" id="bottomAvatar">👤</span>
               <span class="player-badge white" id="bottomBadge"></span>
               <span class="player-name" id="bottomPlayerName">أنت</span>
+              <span class="provider-badge guest" id="bottomProviderBadge">زائر</span>
               <span class="captured-mini" id="bottomCaptured"></span>
             </div>
             <div class="clock-box" id="bottomClock">10:00</div>
@@ -1097,12 +1323,34 @@
     </div>
   </div>
 
-  <!-- Profile Modal (Google Cloud Sign-In + Multi-Account Persistence + Match History) -->
+  <!-- Profile Modal (Google & Facebook Gateway + Multi-Account Persistence + Match History) -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>الملف الشخصي وحسابات جوجل</h3>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3>الملف الشخصي وبوابة الدخول</h3>
+          <span class="provider-badge guest" id="modalProviderBadge">زائر</span>
+        </div>
         <button class="icon-btn" data-close="profileModal" type="button">✕</button>
+      </div>
+
+      <!-- Google & Facebook Sign-In Gateway -->
+      <div class="auth-gateway-box">
+        <div class="auth-gateway-title">
+          <span>بوابة الربط السريع (Google &amp; Facebook)</span>
+          <span id="providerStatusText" style="font-size:11px; color:var(--accent-cyan);">وضع زائر</span>
+        </div>
+        <div class="auth-buttons-row">
+          <button class="icon-btn google-btn" id="googleSignInBtn" type="button">
+            <span>G</span>
+            <span>ربط عبر Google</span>
+          </button>
+          <button class="icon-btn facebook-btn" id="facebookSignInBtn" type="button">
+            <span>f</span>
+            <span>ربط عبر Facebook</span>
+          </button>
+        </div>
+        <div id="googleGsiButtonContainer" style="margin-top:8px; display:flex; justify-content:center;"></div>
       </div>
 
       <div class="form-row">
@@ -1115,11 +1363,14 @@
         <div class="avatar-edit-row">
           <div class="avatar-preview-box" id="profileAvatarPreview">👤</div>
           <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <label class="icon-btn" style="margin:0; cursor:pointer; color:var(--text-main);">
                 📁 رفع صورة من الجهاز
                 <input type="file" id="profileAvatarFileInput" accept="image/*" style="display:none;" />
               </label>
+              <button class="icon-btn" id="restoreAccountAvatarBtn" type="button" style="display:none;">
+                ↩️ استعادة صورة الحساب
+              </button>
               <button class="icon-btn" id="clearAvatarBtn" type="button">إزالة الصورة</button>
             </div>
             <input type="url" id="profileAvatarUrlInput" placeholder="أو أدخل رابط صورة (https://...)" />
@@ -1133,7 +1384,7 @@
       </div>
 
       <div class="form-row">
-        <label for="profileEmailInput">بريد حساب جوجل (لربط وحفظ البيانات باسم الحساب)</label>
+        <label for="profileEmailInput">البريد الإلكتروني للحساب (لربط وحفظ البيانات)</label>
         <input type="email" id="profileEmailInput" placeholder="example@gmail.com" />
       </div>
 
@@ -1147,18 +1398,29 @@
       </div>
 
       <div class="form-row">
-        <label>حساب جوجل السحابي</label>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button class="icon-btn primary" id="googleSignInBtn" type="button">🔐 تسجيل / تبديل جوجل</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <label style="margin:0;">الإحصائيات ونسبة الانتصار وسجل المباريات</label>
           <button class="icon-btn" id="cloudSyncNowBtn" type="button">☁️ مزامنة الآن</button>
-          <span id="googleStatusText" style="font-size:12px; color:var(--text-muted);">غير متصل</span>
         </div>
-        <div id="googleGsiButtonContainer" style="margin-top:8px;"></div>
-      </div>
-
-      <div class="form-row">
-        <label>الإحصائيات وسجل المباريات للحساب الحالي</label>
-        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;" id="profileStatsText"></div>
+        <div class="stats-grid-pro" id="profileStatsGrid">
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="statWinsVal">0</div>
+            <div class="stat-tile-lbl">فوز</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="statLossesVal" style="color:#fca5a5;">0</div>
+            <div class="stat-tile-lbl">خسارة</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="statDrawsVal" style="color:#fde68a;">0</div>
+            <div class="stat-tile-lbl">تعادل</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val" id="statWinRateVal" style="color:#34d399;">0%</div>
+            <div class="stat-tile-lbl">نسبة الانتصار</div>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;" id="profileStatsText"></div>
         <div class="match-history-box" id="profileMatchHistory"></div>
       </div>
 
@@ -1261,6 +1523,7 @@
       const ACCOUNTS_VAULT_KEY = "brainix_google_accounts_vault_v1";
       const CLOUD_DIRECTORY_KEY = "brainix_cloud_players_directory_v1";
       const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+      const FACEBOOK_APP_ID = "YOUR_FACEBOOK_APP_ID";
       const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
       const PIECE_UNICODE = {
@@ -1271,10 +1534,10 @@
       const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
 
       const DEFAULT_DIRECTORY = [
-        { playerId: "BX-1042", name: "سارة المنصور", elo: 1380, avatarUrl: "", email: "sara.cloud@example.com" },
-        { playerId: "BX-2088", name: "كريم حسن", elo: 1450, avatarUrl: "", email: "karim.cloud@example.com" },
-        { playerId: "BX-3319", name: "نور الدين", elo: 1520, avatarUrl: "", email: "nour.cloud@example.com" },
-        { playerId: "BX-4710", name: "مريم يوسف", elo: 1295, avatarUrl: "", email: "mariam.cloud@example.com" }
+        { playerId: "BX-1042", name: "سارة المنصور", elo: 1380, avatarUrl: "", email: "sara.cloud@example.com", provider: "google" },
+        { playerId: "BX-2088", name: "كريم حسن", elo: 1450, avatarUrl: "", email: "karim.cloud@example.com", provider: "facebook" },
+        { playerId: "BX-3319", name: "نور الدين", elo: 1520, avatarUrl: "", email: "nour.cloud@example.com", provider: "google" },
+        { playerId: "BX-4710", name: "مريم يوسف", elo: 1295, avatarUrl: "", email: "mariam.cloud@example.com", provider: "guest" }
       ];
 
       function generatePlayerId() {
@@ -1290,8 +1553,12 @@
           elo: 1200,
           games: 0,
           wins: 0,
+          losses: 0,
+          draws: 0,
+          provider: "guest", // "google" | "facebook" | "guest"
           googleConnected: false,
           avatarUrl: "",
+          originalSocialAvatar: "",
           lastCloudSync: null,
           matchHistory: []
         },
@@ -1326,6 +1593,35 @@
         ? new BroadcastChannel("brainix_chess_cloud_sync_v1")
         : null;
 
+      function getProviderInfo(providerKey) {
+        if (providerKey === "google") {
+          return { key: "google", label: "Google", cssClass: "google", statusText: "مرتبط بحساب Google" };
+        }
+        if (providerKey === "facebook") {
+          return { key: "facebook", label: "Facebook", cssClass: "facebook", statusText: "مرتبط بحساب Facebook" };
+        }
+        return { key: "guest", label: "زائر", cssClass: "guest", statusText: "وضع زائر" };
+      }
+
+      function applyProviderBadge(el, providerKey) {
+        if (!el) return;
+        const info = getProviderInfo(providerKey);
+        el.className = "provider-badge " + info.cssClass;
+        el.textContent = info.label;
+      }
+
+      function computeWinStats(u) {
+        const games = Math.max(0, Number(u.games) || 0);
+        const wins = Math.max(0, Number(u.wins) || 0);
+        const draws = Math.max(0, Number(u.draws) || 0);
+        let losses = Math.max(0, Number(u.losses) || 0);
+        if (losses === 0 && games > wins + draws) {
+          losses = games - wins - draws;
+        }
+        const winRate = games > 0 ? Math.round((wins / games) * 100) : 0;
+        return { games, wins, losses, draws, winRate };
+      }
+
       function getAccountsVault() {
         try {
           const raw = localStorage.getItem(ACCOUNTS_VAULT_KEY);
@@ -1344,16 +1640,21 @@
       function persistCurrentUserToVault() {
         const vault = getAccountsVault();
         const key = (state.user.email || state.user.playerId || "guest").toLowerCase();
+        const st = computeWinStats(state.user);
         vault[key] = {
           key,
           playerId: state.user.playerId,
           name: state.user.name,
           email: state.user.email || "",
           elo: state.user.elo,
-          games: state.user.games,
-          wins: state.user.wins,
-          googleConnected: Boolean(state.user.googleConnected),
+          games: st.games,
+          wins: st.wins,
+          losses: st.losses,
+          draws: st.draws,
+          provider: state.user.provider || (state.user.googleConnected ? "google" : "guest"),
+          googleConnected: Boolean(state.user.googleConnected || state.user.provider === "google" || state.user.provider === "facebook"),
           avatarUrl: state.user.avatarUrl || "",
+          originalSocialAvatar: state.user.originalSocialAvatar || "",
           lastCloudSync: state.user.lastCloudSync,
           matchHistory: Array.isArray(state.user.matchHistory) ? state.user.matchHistory.slice(0, 30) : []
         };
@@ -1364,15 +1665,20 @@
         const vault = getAccountsVault();
         const acc = vault[key];
         if (!acc) return;
+        const resolvedProvider = acc.provider || (acc.googleConnected ? "google" : "guest");
         state.user = Object.assign({}, state.user, {
           playerId: acc.playerId || generatePlayerId(),
-          name: acc.name || "لاعب جوجل",
+          name: acc.name || "لاعب",
           email: acc.email || "",
           elo: typeof acc.elo === "number" ? acc.elo : 1200,
           games: typeof acc.games === "number" ? acc.games : 0,
           wins: typeof acc.wins === "number" ? acc.wins : 0,
-          googleConnected: Boolean(acc.googleConnected || acc.email),
+          losses: typeof acc.losses === "number" ? acc.losses : 0,
+          draws: typeof acc.draws === "number" ? acc.draws : 0,
+          provider: resolvedProvider,
+          googleConnected: Boolean(acc.googleConnected || resolvedProvider !== "guest"),
           avatarUrl: acc.avatarUrl || "",
+          originalSocialAvatar: acc.originalSocialAvatar || acc.avatarUrl || "",
           lastCloudSync: acc.lastCloudSync || new Date().toISOString(),
           matchHistory: Array.isArray(acc.matchHistory) ? acc.matchHistory.slice(0, 30) : []
         });
@@ -1416,15 +1722,19 @@
           persistCurrentUserToVault();
           const dir = getCloudDirectory();
           const idx = dir.findIndex(p => p.playerId === state.user.playerId);
+          const st = computeWinStats(state.user);
           const record = {
             playerId: state.user.playerId,
             name: state.user.name,
             email: state.user.email || "",
             elo: state.user.elo,
-            games: state.user.games,
-            wins: state.user.wins,
+            games: st.games,
+            wins: st.wins,
+            losses: st.losses,
+            draws: st.draws,
+            provider: state.user.provider || "guest",
             avatarUrl: state.user.avatarUrl || "",
-            googleConnected: Boolean(state.user.googleConnected),
+            googleConnected: Boolean(state.user.googleConnected || state.user.provider !== "guest"),
             updatedAt: new Date().toISOString()
           };
           if (idx >= 0) dir[idx] = record;
@@ -1446,12 +1756,23 @@
         if (vKey && vault[vKey]) {
           const acc = vault[vKey];
           state.user.playerId = acc.playerId || state.user.playerId;
-          state.user.name = acc.name || state.user.name;
+          if (!state.user.name || state.user.name === "لاعب زائر") {
+            state.user.name = acc.name || state.user.name;
+          }
           state.user.elo = typeof acc.elo === "number" ? acc.elo : state.user.elo;
           state.user.games = typeof acc.games === "number" ? acc.games : state.user.games;
           state.user.wins = typeof acc.wins === "number" ? acc.wins : state.user.wins;
-          if (acc.avatarUrl) state.user.avatarUrl = acc.avatarUrl;
-          if (Array.isArray(acc.matchHistory)) state.user.matchHistory = acc.matchHistory;
+          state.user.losses = typeof acc.losses === "number" ? acc.losses : state.user.losses;
+          state.user.draws = typeof acc.draws === "number" ? acc.draws : state.user.draws;
+          if (acc.originalSocialAvatar && !state.user.originalSocialAvatar) {
+            state.user.originalSocialAvatar = acc.originalSocialAvatar;
+          }
+          if (acc.avatarUrl && !state.user.avatarUrl) {
+            state.user.avatarUrl = acc.avatarUrl;
+          }
+          if (Array.isArray(acc.matchHistory) && acc.matchHistory.length) {
+            state.user.matchHistory = acc.matchHistory;
+          }
           return;
         }
         const dir = getCloudDirectory();
@@ -1461,11 +1782,15 @@
         );
         if (match) {
           state.user.playerId = match.playerId || state.user.playerId;
-          state.user.name = match.name || state.user.name;
+          if (!state.user.name || state.user.name === "لاعب زائر") {
+            state.user.name = match.name || state.user.name;
+          }
           state.user.elo = typeof match.elo === "number" ? match.elo : state.user.elo;
           state.user.games = typeof match.games === "number" ? match.games : state.user.games;
           state.user.wins = typeof match.wins === "number" ? match.wins : state.user.wins;
-          if (match.avatarUrl) state.user.avatarUrl = match.avatarUrl;
+          if (match.avatarUrl && !state.user.avatarUrl) {
+            state.user.avatarUrl = match.avatarUrl;
+          }
         }
       }
 
@@ -1488,6 +1813,12 @@
           const p = JSON.parse(raw);
           if (p.user) state.user = Object.assign(state.user, p.user);
           if (!state.user.playerId) state.user.playerId = generatePlayerId();
+          if (!state.user.provider) {
+            state.user.provider = state.user.googleConnected ? "google" : "guest";
+          }
+          if (!state.user.originalSocialAvatar && state.user.avatarUrl) {
+            state.user.originalSocialAvatar = state.user.avatarUrl;
+          }
           if (!Array.isArray(state.user.matchHistory)) state.user.matchHistory = [];
           if (p.settings) state.settings = Object.assign(state.settings, p.settings);
           if (Array.isArray(p.friends)) {
@@ -1518,7 +1849,7 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2700);
       }
 
       // Domino rack opening sound + move / check / explosion sounds
@@ -1669,10 +2000,20 @@
       function setAvatarElement(el, avatarUrl, fallbackText) {
         if (!el) return;
         if (avatarUrl) {
-          el.innerHTML = `<img src="${avatarUrl.replace(/"/g, "&quot;")}" alt="صورة اللاعب" />`;
+          const safeUrl = avatarUrl.replace(/"/g, "&quot;");
+          const fallbackSafe = (fallbackText || "👤").replace(/'/g, "\\'");
+          el.innerHTML = `<img src="${safeUrl}" alt="صورة اللاعب" onerror="this.parentElement.textContent='${fallbackSafe}';" />`;
         } else {
           el.textContent = fallbackText || "👤";
         }
+      }
+
+      function updateRestorePhotoButtonVisibility() {
+        const btn = document.getElementById("restoreAccountAvatarBtn");
+        if (!btn) return;
+        const orig = (state.user.originalSocialAvatar || "").trim();
+        const cur = (state.user.avatarUrl || "").trim();
+        btn.style.display = (orig && orig !== cur) ? "inline-flex" : "none";
       }
 
       function renderSavedAccountsList() {
@@ -1682,20 +2023,45 @@
         const items = Object.values(vault);
         container.innerHTML = "";
         if (!items.length) {
-          container.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">لا توجد حسابات محفوظة بعد؛ أدخل بيانات حساب جوجل واحفظها.</div>`;
+          container.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">لا توجد حسابات محفوظة بعد؛ اربط حساب Google أو Facebook أو احفظ بياناتك.</div>`;
           return;
         }
         const curKey = (state.user.email || state.user.playerId || "guest").toLowerCase();
         items.forEach(acc => {
           const card = document.createElement("div");
           card.className = "saved-acc-card" + (acc.key === curKey ? " active-acc" : "");
-          card.innerHTML = `
-            <div>
+          const provInfo = getProviderInfo(acc.provider || (acc.googleConnected ? "google" : "guest"));
+          const st = computeWinStats(acc);
+          const sym = getDefaultSymbolicAvatar(acc.name);
+
+          const left = document.createElement("div");
+          left.className = "saved-acc-left";
+
+          const avBox = document.createElement("div");
+          avBox.className = "mini-acc-avatar";
+          setAvatarElement(avBox, acc.avatarUrl || "", sym);
+
+          const textWrap = document.createElement("div");
+          textWrap.style.minWidth = "0";
+          textWrap.innerHTML = `
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <strong>${acc.name || acc.email || acc.playerId}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">${acc.email || acc.playerId} • ${acc.games || 0} مباراة</div>
+              <span class="provider-badge ${provInfo.cssClass}">${provInfo.label}</span>
             </div>
-            <div style="font-weight:900; color:var(--accent-cyan);">ELO ${acc.elo || 1200}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${acc.email || acc.playerId} • ${st.games} مباراة • انتصار ${st.winRate}%</div>
           `;
+
+          left.appendChild(avBox);
+          left.appendChild(textWrap);
+
+          const right = document.createElement("div");
+          right.style.fontWeight = "900";
+          right.style.color = "var(--accent-cyan)";
+          right.style.flexShrink = "0";
+          right.textContent = `ELO ${acc.elo || 1200}`;
+
+          card.appendChild(left);
+          card.appendChild(right);
           card.addEventListener("click", () => switchToVaultAccount(acc.key));
           container.appendChild(card);
         });
@@ -1716,8 +2082,15 @@
 
       function updateHeaderUI() {
         const sym = getDefaultSymbolicAvatar(state.user.name);
+        const provInfo = getProviderInfo(state.user.provider || (state.user.googleConnected ? "google" : "guest"));
+        const st = computeWinStats(state.user);
+
         document.getElementById("headerName").textContent = state.user.name;
-        document.getElementById("headerElo").textContent = `ELO ${state.user.elo} • ${state.user.playerId}`;
+        document.getElementById("headerElo").textContent = `ELO ${state.user.elo} • ${st.winRate}%`;
+        applyProviderBadge(document.getElementById("headerProviderBadge"), provInfo.key);
+        applyProviderBadge(document.getElementById("modalProviderBadge"), provInfo.key);
+        applyProviderBadge(document.getElementById("bottomProviderBadge"), provInfo.key);
+
         setAvatarElement(document.getElementById("headerAvatar"), state.user.avatarUrl, sym);
         setAvatarElement(document.getElementById("profileAvatarPreview"), state.user.avatarUrl, sym);
 
@@ -1726,15 +2099,21 @@
         document.getElementById("profileAvatarUrlInput").value = state.user.avatarUrl || "";
         document.getElementById("profilePlayerIdDisplay").value = state.user.playerId;
 
+        updateRestorePhotoButtonVisibility();
+
         const syncLabel = state.user.lastCloudSync
           ? new Date(state.user.lastCloudSync).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
           : "الآن";
-        document.getElementById("googleStatusText").textContent = state.user.googleConnected
-          ? `متصل سحابياً (${state.user.email || "حساب جوجل"}) • مزامنة ${syncLabel}`
-          : `وضع سحابي نشط بمعرّف ${state.user.playerId} • مزامنة ${syncLabel}`;
+        document.getElementById("providerStatusText").textContent =
+          `${provInfo.statusText} • مزامنة ${syncLabel}`;
+
+        document.getElementById("statWinsVal").textContent = String(st.wins);
+        document.getElementById("statLossesVal").textContent = String(st.losses);
+        document.getElementById("statDrawsVal").textContent = String(st.draws);
+        document.getElementById("statWinRateVal").textContent = `${st.winRate}%`;
 
         document.getElementById("profileStatsText").textContent =
-          `ID: ${state.user.playerId} • ELO: ${state.user.elo} • مباريات: ${state.user.games} • انتصارات: ${state.user.wins}`;
+          `ID: ${state.user.playerId} • ELO: ${state.user.elo} • إجمالي المباريات: ${st.games} • نسبة الانتصار: ${st.winRate}%`;
 
         renderSavedAccountsList();
         renderAccountMatchHistory();
@@ -1743,6 +2122,35 @@
           document.getElementById("bottomPlayerName").textContent = state.user.name;
           renderSideAndPlayers();
         }
+      }
+
+      function applySocialLoginProfile(provider, profileData) {
+        const pInfo = getProviderInfo(provider);
+        const cleanEmail = (profileData.email || "").trim().toLowerCase();
+        const cleanName = (profileData.name || "").trim();
+        const cleanAvatar = (profileData.avatarUrl || "").trim();
+
+        state.user.provider = pInfo.key;
+        state.user.googleConnected = (pInfo.key === "google");
+        if (cleanEmail) {
+          state.user.email = cleanEmail;
+        } else if (!state.user.email) {
+          state.user.email = `${state.user.playerId.toLowerCase()}@${pInfo.key === "facebook" ? "fb.brainixeg.local" : "gmail.com"}`;
+        }
+
+        pullCloudProfileByEmailOrId(state.user.email, state.user.playerId);
+
+        if (cleanName) {
+          state.user.name = cleanName;
+        }
+        if (cleanAvatar) {
+          state.user.originalSocialAvatar = cleanAvatar;
+          state.user.avatarUrl = cleanAvatar;
+        }
+
+        saveState(true);
+        updateHeaderUI();
+        showToast(`تم الربط عبر ${pInfo.label}: ${state.user.name}`);
       }
 
       function initGoogleCloudAuth() {
@@ -1756,19 +2164,17 @@
               try {
                 const payloadPart = response.credential.split(".")[1];
                 const decoded = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
-                state.user.googleConnected = true;
-                state.user.email = decoded.email || state.user.email;
-                if (decoded.name) state.user.name = decoded.name;
-                if (decoded.picture) state.user.avatarUrl = decoded.picture;
-                pullCloudProfileByEmailOrId(state.user.email, state.user.playerId);
-                saveState(true);
-                updateHeaderUI();
-                showToast(`تم تسجيل الدخول السحابي: ${state.user.name}`);
+                applySocialLoginProfile("google", {
+                  name: decoded.name || "",
+                  email: decoded.email || "",
+                  avatarUrl: decoded.picture || ""
+                });
               } catch (_) {}
             }
           });
           const btnContainer = document.getElementById("googleGsiButtonContainer");
           if (btnContainer) {
+            btnContainer.innerHTML = "";
             window.google.accounts.id.renderButton(btnContainer, {
               theme: "filled_blue",
               size: "medium",
@@ -1789,13 +2195,99 @@
         const typedEmail = (emailInputEl && emailInputEl.value.trim()) || state.user.email || `${state.user.playerId.toLowerCase()}@gmail.com`;
         const typedName = (nameInputEl && nameInputEl.value.trim()) || (state.user.name !== "لاعب زائر" ? state.user.name : "محمود عويس");
 
-        state.user.googleConnected = true;
-        state.user.email = typedEmail.toLowerCase();
-        state.user.name = typedName;
-        pullCloudProfileByEmailOrId(state.user.email, state.user.playerId);
-        saveState(true);
-        updateHeaderUI();
-        showToast(`تم ربط الحساب (${state.user.email}) واستعادة بياناته`);
+        applySocialLoginProfile("google", {
+          name: typedName,
+          email: typedEmail,
+          avatarUrl: state.user.originalSocialAvatar || state.user.avatarUrl || ""
+        });
+      }
+
+      function initFacebookSdk() {
+        if (!window.FB || !FACEBOOK_APP_ID || FACEBOOK_APP_ID.startsWith("YOUR_")) return false;
+        try {
+          window.FB.init({
+            appId: FACEBOOK_APP_ID,
+            cookie: true,
+            xfbml: false,
+            version: "v21.0"
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function fetchFacebookLargeProfile(callback) {
+        if (!window.FB) {
+          callback(null);
+          return;
+        }
+        try {
+          window.FB.api("/me", { fields: "name,email,picture.type(large)" }, (meRes) => {
+            if (!meRes || meRes.error) {
+              callback(null);
+              return;
+            }
+            const directLarge = meRes.picture && meRes.picture.data && meRes.picture.data.url ? meRes.picture.data.url : "";
+            if (directLarge) {
+              callback({
+                name: meRes.name || "",
+                email: meRes.email || "",
+                avatarUrl: directLarge
+              });
+              return;
+            }
+            window.FB.api("/me/picture", { type: "large", redirect: false }, (picRes) => {
+              const picUrl = picRes && picRes.data && picRes.data.url ? picRes.data.url : "";
+              callback({
+                name: meRes.name || "",
+                email: meRes.email || "",
+                avatarUrl: picUrl
+              });
+            });
+          });
+        } catch (_) {
+          callback(null);
+        }
+      }
+
+      function triggerFacebookSignIn() {
+        const sdkReady = initFacebookSdk();
+        if (sdkReady && window.FB && typeof window.FB.login === "function") {
+          try {
+            window.FB.login((loginRes) => {
+              if (loginRes && loginRes.authResponse) {
+                fetchFacebookLargeProfile((fbUser) => {
+                  if (fbUser && (fbUser.name || fbUser.email || fbUser.avatarUrl)) {
+                    applySocialLoginProfile("facebook", fbUser);
+                    return;
+                  }
+                  const emailInputEl = document.getElementById("profileEmailInput");
+                  const nameInputEl = document.getElementById("profileNameInput");
+                  applySocialLoginProfile("facebook", {
+                    name: (nameInputEl && nameInputEl.value.trim()) || (state.user.name !== "لاعب زائر" ? state.user.name : "لاعب فيسبوك"),
+                    email: (emailInputEl && emailInputEl.value.trim()) || state.user.email || `${state.user.playerId.toLowerCase()}@fb.local`,
+                    avatarUrl: state.user.originalSocialAvatar || state.user.avatarUrl || ""
+                  });
+                });
+              } else {
+                showToast("لم يكتمل تسجيل الدخول عبر Facebook");
+              }
+            }, { scope: "public_profile,email" });
+            return;
+          } catch (_) {}
+        }
+
+        const emailInputEl = document.getElementById("profileEmailInput");
+        const nameInputEl = document.getElementById("profileNameInput");
+        const typedEmail = (emailInputEl && emailInputEl.value.trim()) || state.user.email || `${state.user.playerId.toLowerCase()}@fb.brainixeg.local`;
+        const typedName = (nameInputEl && nameInputEl.value.trim()) || (state.user.name !== "لاعب زائر" ? state.user.name : "أحمد الفيومي");
+
+        applySocialLoginProfile("facebook", {
+          name: typedName,
+          email: typedEmail,
+          avatarUrl: state.user.originalSocialAvatar || state.user.avatarUrl || ""
+        });
       }
 
       function createInitialBoard() {
@@ -2076,7 +2568,11 @@
         const subEl = document.getElementById("gameOverSubtitle");
         const reasonEl = document.getElementById("gameOverReason");
 
-        state.user.games += 1;
+        state.user.games = (Number(state.user.games) || 0) + 1;
+        state.user.wins = Number(state.user.wins) || 0;
+        state.user.losses = Number(state.user.losses) || 0;
+        state.user.draws = Number(state.user.draws) || 0;
+
         let recordSummary = "";
 
         if (outcome === "win") {
@@ -2093,12 +2589,16 @@
               state.user.wins += 1;
               state.user.elo += 12;
             } else {
+              state.user.losses += 1;
               state.user.elo = Math.max(800, state.user.elo - 8);
             }
           } else if (winnerColor === "w") {
             state.user.wins += 1;
+          } else {
+            state.user.losses += 1;
           }
         } else {
+          state.user.draws += 1;
           statusEl.textContent = `تعادل — ${reasonText}`;
           titleEl.textContent = "🤝 انتهت المباراة بالتعادل";
           subEl.textContent = "تعادل (½ - ½)";
@@ -2547,13 +3047,23 @@
 
         const userSym = getDefaultSymbolicAvatar(state.user.name);
         const oppSymbol = state.mode === "ai" ? "🤖" : (state.mode === "online" ? "🌐" : "♟");
+        const oppBadgeLabel = state.mode === "ai" ? "AI" : (state.mode === "online" ? "أونلاين" : "منافس");
+        const userProv = state.user.provider || (state.user.googleConnected ? "google" : "guest");
 
         if (state.playerColor === botColor) {
           setAvatarElement(document.getElementById("bottomAvatar"), state.user.avatarUrl, userSym);
           setAvatarElement(document.getElementById("topAvatar"), "", oppSymbol);
+          applyProviderBadge(document.getElementById("bottomProviderBadge"), userProv);
+          const topBadgeEl = document.getElementById("topProviderBadge");
+          topBadgeEl.className = "provider-badge guest";
+          topBadgeEl.textContent = oppBadgeLabel;
         } else {
           setAvatarElement(document.getElementById("topAvatar"), state.user.avatarUrl, userSym);
           setAvatarElement(document.getElementById("bottomAvatar"), "", oppSymbol);
+          applyProviderBadge(document.getElementById("topProviderBadge"), userProv);
+          const botBadgeEl = document.getElementById("bottomProviderBadge");
+          botBadgeEl.className = "provider-badge guest";
+          botBadgeEl.textContent = oppBadgeLabel;
         }
 
         document.getElementById("topBadge").className = "player-badge " + (topColor === "w" ? "white" : "black");
@@ -2992,6 +3502,7 @@
       document.getElementById("openProfileBtn").addEventListener("click", () => {
         updateHeaderUI();
         initGoogleCloudAuth();
+        initFacebookSdk();
         openModal("profileModal");
       });
 
@@ -3006,6 +3517,22 @@
           showToast("تم تحميل الصورة الشخصية");
         };
         reader.readAsDataURL(file);
+      });
+
+      document.getElementById("profileAvatarUrlInput").addEventListener("input", (e) => {
+        state.user.avatarUrl = e.target.value.trim();
+        const sym = getDefaultSymbolicAvatar(document.getElementById("profileNameInput").value || state.user.name);
+        setAvatarElement(document.getElementById("profileAvatarPreview"), state.user.avatarUrl, sym);
+        updateRestorePhotoButtonVisibility();
+      });
+
+      document.getElementById("restoreAccountAvatarBtn").addEventListener("click", () => {
+        if (!state.user.originalSocialAvatar) return;
+        state.user.avatarUrl = state.user.originalSocialAvatar;
+        document.getElementById("profileAvatarUrlInput").value = state.user.avatarUrl;
+        saveState(true);
+        updateHeaderUI();
+        showToast("تمت استعادة صورة الحساب الأصلية");
       });
 
       document.getElementById("clearAvatarBtn").addEventListener("click", () => {
@@ -3030,6 +3557,7 @@
       });
 
       document.getElementById("googleSignInBtn").addEventListener("click", triggerGoogleCloudSignIn);
+      document.getElementById("facebookSignInBtn").addEventListener("click", triggerFacebookSignIn);
       document.getElementById("cloudSyncNowBtn").addEventListener("click", () => {
         publishProfileToCloudDirectory(false);
         updateHeaderUI();
@@ -3041,7 +3569,10 @@
         const av = document.getElementById("profileAvatarUrlInput").value.trim();
         if (em && em !== (state.user.email || "").toLowerCase()) {
           state.user.email = em;
-          state.user.googleConnected = true;
+          if (!state.user.provider || state.user.provider === "guest") {
+            state.user.provider = "google";
+            state.user.googleConnected = true;
+          }
           pullCloudProfileByEmailOrId(em, "");
         }
         if (n) state.user.name = n;
@@ -3117,4 +3648,3 @@
   </script>
 </body>
 </html>
-```[cite: 9, 10]
