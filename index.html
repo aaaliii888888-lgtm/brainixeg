@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شطرنج النخبة — ساحة الشطرنج الاحترافية</title>
-  <meta name="description" content="العب الشطرنج أونلاين مع الأصدقاء أو ضد الذكاء الاصطناعي بقواعد الشطرنج الدولية الكاملة ومحادثة مباشرة وكاميرا مزدوجة عائمة قابلة للتحكم." />
+  <meta name="description" content="العب الشطرنج أونلاين مع الأصدقاء أو ضد الذكاء الاصطناعي بقواعد الشطرنج الدولية الكاملة ومحادثة عائمة وكاميرا مزدوجة قابلة للتحكم وتصاميم قطع متعددة." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -16,29 +16,45 @@
       background-color: #090d16;
       color: #f8fafc;
       user-select: none;
+      overflow-x: hidden;
     }
     .board-grid {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
       grid-template-rows: repeat(8, minmax(0, 1fr));
       aspect-ratio: 1 / 1;
-      width: min(92vw, 530px);
+      width: min(92vw, 545px);
     }
-    .piece-shadow {
-      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.58));
-      transition: transform 0.14s ease;
+    .piece-wrap {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
     }
-    .square-cell:hover .piece-shadow {
-      transform: scale(1.06);
+    .square-cell:hover .piece-wrap {
+      transform: scale(1.09) translateY(-2px);
     }
     @keyframes boom {
-      0% { transform: scale(0.3); opacity: 1; }
-      60% { transform: scale(1.45); opacity: 0.9; }
-      100% { transform: scale(1.9); opacity: 0; }
+      0% { transform: scale(0.25); opacity: 1; }
+      55% { transform: scale(1.55); opacity: 0.95; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes shake-board {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 2px) rotate(-0.4deg); }
+      40% { transform: translate(4px, -2px) rotate(0.4deg); }
+      60% { transform: translate(-3px, -2px) rotate(-0.25deg); }
+      80% { transform: translate(3px, 2px) rotate(0.25deg); }
+    }
+    .board-shake {
+      animation: shake-board 0.32s ease-out;
     }
     .explosion-ring {
-      animation: boom 0.48s ease-out forwards;
-      background: radial-gradient(circle, #fde047 0%, #f97316 55%, rgba(239,68,68,0) 75%);
+      animation: boom 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 28%, #f97316 62%, rgba(239,68,68,0) 82%);
+      box-shadow: 0 0 28px rgba(249, 115, 22, 0.95);
     }
     .cam-box {
       position: fixed;
@@ -55,6 +71,14 @@
       cursor: nwse-resize;
       background: linear-gradient(135deg, transparent 50%, #f59e0b 50%);
       border-bottom-left-radius: 0.75rem;
+    }
+    /* Messenger-style floating chat bubble */
+    .messenger-bubble {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 46;
+      touch-action: none;
     }
   </style>
 </head>
@@ -82,6 +106,17 @@
 
         <button onclick="openSetupModal()" class="flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
           <span>+ مباراة جديدة</span>
+        </button>
+
+        <!-- Cycle Piece Style -->
+        <button onclick="cyclePieceStyle()" id="pieceStyleBtn" title="تغيير شكل قطع الشطرنج" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-extrabold text-amber-300 hover:bg-amber-500/20">
+          ♟️ <span id="pieceStyleLabel" class="hidden md:inline">ملكي 3D</span>
+        </button>
+
+        <!-- Move History Drawer Button -->
+        <button onclick="toggleHistoryModal()" id="historyBtn" title="سجل النقلات" class="relative rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:border-amber-500/60 hover:text-amber-400">
+          <span>📜</span>
+          <span id="headerMoveBadge" class="ml-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[10px] font-black text-amber-400">0</span>
         </button>
 
         <button onclick="cycleTheme()" title="تبديل خامة الرقعة" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-amber-400 hover:bg-slate-700">
@@ -114,134 +149,149 @@
   </header>
 
   <!-- Main Arena -->
-  <main class="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-5 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-5">
-    
-    <!-- Board Column -->
-    <section class="flex flex-col items-center gap-2.5">
-      <!-- Top Player Bar -->
-      <div class="flex w-full max-w-[530px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
-        <div class="flex items-center gap-2.5">
-          <img id="topAvatarImg" src="" alt="" class="hidden h-9 w-9 rounded-full object-cover border border-slate-700" />
-          <div id="topAvatarFallback" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-extrabold text-amber-400 border border-slate-700">AI</div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span id="topName" class="text-xs font-extrabold text-white">الذكاء الاصطناعي (متوسط)</span>
-              <span id="topBadge" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">AI</span>
-              <span id="topElo" class="text-[10px] font-semibold text-slate-400">1350</span>
-            </div>
-            <div id="topCaptured" class="mt-0.5 flex min-h-[16px] flex-wrap items-center gap-0.5 text-xs text-slate-300"></div>
-          </div>
-        </div>
-        <div id="topClock" class="rounded-lg bg-slate-950 px-3 py-1 font-mono text-sm font-extrabold text-slate-300 border border-slate-800">
-          10:00
-        </div>
-      </div>
-
-      <!-- Chess Board -->
-      <div class="relative rounded-2xl border-4 border-slate-800 bg-slate-900 p-1.5 shadow-2xl">
-        <div id="chessBoard" class="board-grid overflow-hidden rounded-xl" dir="ltr"></div>
-
-        <!-- Promotion Picker Overlay -->
-        <div id="promotionOverlay" class="hidden absolute inset-0 z-20 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm rounded-xl">
-          <div class="rounded-2xl border border-amber-500/40 bg-slate-900 p-4 text-center shadow-xl">
-            <p class="mb-3 text-xs font-extrabold text-amber-400">اختر قطعة الترقية</p>
-            <div id="promotionChoices" class="flex gap-3 text-4xl"></div>
-            <button onclick="cancelPromotion()" class="mt-3 text-xs text-slate-400 hover:text-white">إلغاء</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Player Bar -->
-      <div class="flex w-full max-w-[530px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
-        <div class="flex items-center gap-2.5">
-          <img id="bottomAvatarImg" src="" alt="" class="hidden h-9 w-9 rounded-full object-cover border border-amber-500/50" />
-          <div id="bottomAvatarFallback" class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/20 text-xs font-extrabold text-amber-400 border border-amber-500/40">أنت</div>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span id="bottomName" class="text-xs font-extrabold text-white">زائر</span>
-              <span id="bottomBadge" class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">أبيض</span>
-              <span id="bottomElo" class="text-[10px] font-semibold text-amber-400">1200</span>
-            </div>
-            <div id="bottomCaptured" class="mt-0.5 flex min-h-[16px] flex-wrap items-center gap-0.5 text-xs text-slate-300"></div>
-          </div>
-        </div>
-        <div id="bottomClock" class="rounded-lg bg-slate-950 px-3 py-1 font-mono text-sm font-extrabold text-amber-400 border border-amber-500/40">
-          10:00
-        </div>
-      </div>
-
-      <!-- Game Over Banner -->
-      <div id="gameOverBanner" class="hidden flex w-full max-w-[530px] items-center justify-between rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-3">
+  <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-3 px-3 py-4">
+    <!-- Top Player Bar -->
+    <div class="flex w-full max-w-[545px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
+      <div class="flex items-center gap-2.5">
+        <img id="topAvatarImg" src="" alt="" class="hidden h-9 w-9 rounded-full object-cover border border-slate-700" />
+        <div id="topAvatarFallback" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-extrabold text-amber-400 border border-slate-700">AI</div>
         <div>
-          <p id="gameOverTitle" class="text-sm font-extrabold text-amber-400"></p>
-          <p id="gameOverReason" class="text-xs text-slate-200"></p>
-        </div>
-        <button onclick="openSetupModal()" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">
-          مباراة جديدة
-        </button>
-      </div>
-    </section>
-
-    <!-- Controls, Move History & Live Match Chat Sidebar -->
-    <aside class="flex flex-col gap-3">
-      <div class="grid grid-cols-3 gap-2">
-        <button onclick="flipBoard()" class="flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900 py-2 text-xs font-bold hover:border-amber-500/50">
-          <span>🔄 قلب الرقعة</span>
-        </button>
-        <button id="undoBtn" onclick="undoMove()" class="flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900 py-2 text-xs font-bold hover:border-amber-500/50 disabled:opacity-40">
-          <span>↩️ تراجع</span>
-        </button>
-        <button id="resignBtn" onclick="resignGame()" class="flex items-center justify-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20 disabled:opacity-40">
-          <span>🏳️ انسحاب</span>
-        </button>
-      </div>
-
-      <!-- Move History -->
-      <div class="flex h-44 flex-col rounded-xl border border-slate-800 bg-slate-900">
-        <div class="flex items-center justify-between border-b border-slate-800 px-3 py-2 text-xs font-bold">
-          <span>سجل النقلات</span>
-          <span id="moveCountLabel" class="text-slate-400">0 نقلة</span>
-        </div>
-        <div id="moveHistoryBox" class="flex-1 overflow-y-auto p-2 text-xs" dir="ltr">
-          <p class="py-8 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>
-        </div>
-      </div>
-
-      <!-- Live Match Chat -->
-      <div class="flex h-56 flex-col rounded-xl border border-slate-800 bg-slate-900">
-        <div class="flex items-center justify-between border-b border-slate-800 px-3 py-2 text-xs font-bold">
-          <span class="flex items-center gap-1.5 text-amber-400">💬 محادثة المباراة المباشرة</span>
-          <span id="chatStatusLabel" class="text-[10px] text-slate-400">محلي / أونلاين</span>
-        </div>
-        <div id="chatMessagesBox" class="flex-1 space-y-2 overflow-y-auto p-2.5 text-xs">
-          <div class="rounded-lg bg-slate-800/60 px-2.5 py-1.5 text-center text-[11px] text-slate-400">
-            أرسل رسالة لخصمك أثناء اللعب أو استخدم الردود السريعة
+          <div class="flex items-center gap-1.5">
+            <span id="topName" class="text-xs font-extrabold text-white">الذكاء الاصطناعي (متوسط)</span>
+            <span id="topBadge" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">AI</span>
+            <span id="topElo" class="text-[10px] font-semibold text-slate-400">1350</span>
           </div>
+          <div id="topCaptured" class="mt-0.5 flex min-h-[18px] flex-wrap items-center gap-1 text-xs text-slate-300"></div>
         </div>
-        <!-- Quick Emotes / Phrases -->
-        <div class="flex gap-1 overflow-x-auto border-t border-slate-800/80 px-2 py-1 text-[11px]">
-          <button onclick="sendQuickChat('بالتوفيق! 👋')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">بالتوفيق! 👋</button>
-          <button onclick="sendQuickChat('نقلة رائعة 👏')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">نقلة رائعة 👏</button>
-          <button onclick="sendQuickChat('أفكر... 🤔')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">أفكر... 🤔</button>
-          <button onclick="sendQuickChat('مباراة ممتعة 🔥')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">مباراة ممتعة 🔥</button>
-        </div>
-        <form onsubmit="handleSendChat(event)" class="flex gap-1.5 border-t border-slate-800 p-2">
-          <input id="chatInput" type="text" placeholder="اكتب رسالة لخصمك..." class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
-          <button type="submit" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">إرسال</button>
-        </form>
       </div>
+      <div id="topClock" class="rounded-lg bg-slate-950 px-3 py-1 font-mono text-sm font-extrabold text-slate-300 border border-slate-800">
+        10:00
+      </div>
+    </div>
 
-      <!-- Status Tip -->
-      <div id="statusToast" class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-center text-xs text-slate-300">
+    <!-- Chess Board -->
+    <div id="boardFrame" class="relative rounded-2xl border-4 border-slate-800 bg-slate-900 p-1.5 shadow-2xl">
+      <div id="chessBoard" class="board-grid overflow-hidden rounded-xl" dir="ltr"></div>
+
+      <!-- Promotion Picker Overlay -->
+      <div id="promotionOverlay" class="hidden absolute inset-0 z-20 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm rounded-xl">
+        <div class="rounded-2xl border border-amber-500/40 bg-slate-900 p-4 text-center shadow-xl">
+          <p class="mb-3 text-xs font-extrabold text-amber-400">اختر قطعة الترقية</p>
+          <div id="promotionChoices" class="flex gap-3"></div>
+          <button onclick="cancelPromotion()" class="mt-3 text-xs text-slate-400 hover:text-white">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Player Bar -->
+    <div class="flex w-full max-w-[545px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
+      <div class="flex items-center gap-2.5">
+        <img id="bottomAvatarImg" src="" alt="" class="hidden h-9 w-9 rounded-full object-cover border border-amber-500/50" />
+        <div id="bottomAvatarFallback" class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/20 text-xs font-extrabold text-amber-400 border border-amber-500/40">أنت</div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="bottomName" class="text-xs font-extrabold text-white">زائر</span>
+            <span id="bottomBadge" class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">أبيض</span>
+            <span id="bottomElo" class="text-[10px] font-semibold text-amber-400">1200</span>
+          </div>
+          <div id="bottomCaptured" class="mt-0.5 flex min-h-[18px] flex-wrap items-center gap-1 text-xs text-slate-300"></div>
+        </div>
+      </div>
+      <div id="bottomClock" class="rounded-lg bg-slate-950 px-3 py-1 font-mono text-sm font-extrabold text-amber-400 border border-amber-500/40">
+        10:00
+      </div>
+    </div>
+
+    <!-- Compact Action Bar -->
+    <div class="flex w-full max-w-[545px] flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button onclick="flipBoard()" class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold hover:border-amber-500/50">
+          🔄 قلب الرقعة
+        </button>
+        <button id="undoBtn" onclick="undoMove()" class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold hover:border-amber-500/50 disabled:opacity-40">
+          ↩️ تراجع
+        </button>
+        <button id="resignBtn" onclick="resignGame()" class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20 disabled:opacity-40">
+          🏳️ انسحاب
+        </button>
+      </div>
+      <div id="statusToast" class="flex-1 min-w-[160px] rounded-xl border border-slate-800 bg-slate-900/75 px-3 py-2 text-center text-xs text-slate-300">
         جاهز للعب — دور الأبيض
       </div>
-    </aside>
+    </div>
+
+    <!-- Game Over Banner -->
+    <div id="gameOverBanner" class="hidden flex w-full max-w-[545px] items-center justify-between rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-3">
+      <div>
+        <p id="gameOverTitle" class="text-sm font-extrabold text-amber-400"></p>
+        <p id="gameOverReason" class="text-xs text-slate-200"></p>
+      </div>
+      <button onclick="openSetupModal()" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">
+        مباراة جديدة
+      </button>
+    </div>
   </main>
 
+  <!-- Move History Modal (Opened from History Icon) -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📜</span>
+          <h2 class="text-sm font-extrabold text-white">سجل النقلات</h2>
+          <span id="moveCountLabel" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-400">0 نقلة</span>
+        </div>
+        <button onclick="toggleHistoryModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="moveHistoryBox" class="max-h-72 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-2 text-xs" dir="ltr">
+        <p class="py-12 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messenger-Style Floating Chat Bubble + Pop-up Chat Window -->
+  <div id="messengerBubble" class="messenger-bubble flex flex-col items-end gap-2.5">
+    <!-- Chat Pop-up Window -->
+    <div id="chatPopupWindow" class="hidden w-80 sm:w-88 flex-col overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900 shadow-2xl">
+      <div id="chatPopupHeader" class="flex cursor-move items-center justify-between bg-gradient-to-l from-amber-500 to-orange-500 px-3.5 py-2.5 text-xs font-extrabold text-slate-950">
+        <div class="flex items-center gap-2">
+          <span>💬</span>
+          <span>محادثة المباراة المباشرة</span>
+        </div>
+        <button onclick="toggleChatWindow(false)" class="rounded-md bg-slate-950/20 px-1.5 py-0.5 text-slate-950 hover:bg-slate-950/35">✕</button>
+      </div>
+
+      <div id="chatMessagesBox" class="h-56 flex-1 space-y-2 overflow-y-auto bg-slate-950/80 p-3 text-xs">
+        <div class="rounded-lg bg-slate-800/70 px-2.5 py-1.5 text-center text-[11px] text-slate-400">
+          أرسل رسالة لخصمك أثناء المباراة
+        </div>
+      </div>
+
+      <!-- Quick Emotes -->
+      <div class="flex gap-1 overflow-x-auto border-t border-slate-800 bg-slate-900 px-2 py-1.5 text-[11px]">
+        <button onclick="sendQuickChat('بالتوفيق! 👋')" class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-slate-300 hover:bg-slate-700">بالتوفيق! 👋</button>
+        <button onclick="sendQuickChat('نقلة قوية 👏')" class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-slate-300 hover:bg-slate-700">نقلة قوية 👏</button>
+        <button onclick="sendQuickChat('أفكر... 🤔')" class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-slate-300 hover:bg-slate-700">أفكر... 🤔</button>
+        <button onclick="sendQuickChat('ممتعة جداً 🔥')" class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-slate-300 hover:bg-slate-700">ممتعة جداً 🔥</button>
+      </div>
+
+      <form onsubmit="handleSendChat(event)" class="flex gap-1.5 border-t border-slate-800 bg-slate-900 p-2">
+        <input id="chatInput" type="text" placeholder="اكتب رسالتك للخصم..." class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        <button type="submit" class="rounded-xl bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">إرسال</button>
+      </form>
+    </div>
+
+    <!-- Floating Circular Bubble (Messenger Style) -->
+    <button id="chatBubbleBtn" onclick="handleBubbleClick()" title="محادثة المباراة (اسحب للتحريك)" class="relative flex h-14 w-14 cursor-grab active:cursor-grabbing items-center justify-center rounded-full border-2 border-amber-300 bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-2xl text-slate-950 shadow-2xl hover:scale-105 transition-transform">
+      <span>💬</span>
+      <span id="unreadChatBadge" class="hidden absolute -top-1 -left-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white shadow">1</span>
+    </button>
+  </div>
+
   <!-- Floating Draggable & Resizable MY Camera -->
-  <div id="myCamBox" class="cam-box hidden bottom-4 left-4 w-48 h-36 rounded-2xl border-2 border-amber-500 bg-slate-950 overflow-hidden flex flex-col">
+  <div id="myCamBox" class="cam-box hidden bottom-24 left-4 w-48 h-36 rounded-2xl border-2 border-amber-500 bg-slate-950 overflow-hidden flex flex-col">
     <div id="myCamHeader" class="flex cursor-move items-center justify-between bg-slate-900 px-2.5 py-1 text-[10px] font-extrabold text-amber-400 shrink-0">
-      <span>📹 كاميرتي (تظهر للخصم)</span>
+      <span>📹 كاميرتي</span>
       <div class="flex items-center gap-1">
         <button onclick="resizeCam('myCamBox', -40, -30)" title="تصغير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">-</button>
         <button onclick="resizeCam('myCamBox', 40, 30)" title="تكبير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">+</button>
@@ -257,7 +307,7 @@
   <!-- Floating Draggable & Resizable OPPONENT Camera -->
   <div id="oppCamBox" class="cam-box hidden top-20 left-4 w-52 h-40 rounded-2xl border-2 border-emerald-500 bg-slate-950 overflow-hidden flex flex-col">
     <div id="oppCamHeader" class="flex cursor-move items-center justify-between bg-slate-900 px-2.5 py-1 text-[10px] font-extrabold text-emerald-400 shrink-0">
-      <span id="oppCamTitle">🎥 كاميرا الخصم المباشرة</span>
+      <span id="oppCamTitle">🎥 كاميرا الخصم</span>
       <div class="flex items-center gap-1">
         <button onclick="resizeCam('oppCamBox', -40, -30)" title="تصغير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">-</button>
         <button onclick="resizeCam('oppCamBox', 40, 30)" title="تكبير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">+</button>
@@ -269,7 +319,7 @@
     </div>
   </div>
 
-  <!-- New Game Setup Modal (AI / Offline / Online Random / Invite Friend by Name or Code) -->
+  <!-- New Game Setup Modal -->
   <div id="setupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="mb-4 flex items-center justify-between">
@@ -277,7 +327,6 @@
         <button onclick="closeSetupModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <!-- Mode Tabs -->
       <div class="grid grid-cols-3 gap-2 text-xs mb-4">
         <button type="button" id="tabAi" onclick="switchSetupTab('ai')" class="rounded-xl border border-amber-500 bg-amber-500/20 py-2.5 font-extrabold text-amber-400">
           🤖 الذكاء الاصطناعي
@@ -290,7 +339,6 @@
         </button>
       </div>
 
-      <!-- Time Control (Shared) -->
       <div class="mb-4 text-xs">
         <label class="mb-1.5 block font-bold text-slate-300">وقت المباراة لكل لاعب</label>
         <div class="grid grid-cols-4 gap-2">
@@ -301,7 +349,6 @@
         </div>
       </div>
 
-      <!-- AI Panel -->
       <div id="panelAi" class="space-y-4 text-xs">
         <div>
           <label class="mb-1.5 block font-bold text-slate-300">مستوى الذكاء الاصطناعي</label>
@@ -323,7 +370,6 @@
         </button>
       </div>
 
-      <!-- Online / Friends Panel -->
       <div id="panelOnline" class="hidden space-y-4 text-xs">
         <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2.5">
           <p class="font-extrabold text-amber-400">1. إنشاء غرفة أونلاين ودعوة صديق</p>
@@ -354,7 +400,6 @@
         </div>
       </div>
 
-      <!-- Offline Panel -->
       <div id="panelOffline" class="hidden space-y-4 text-xs">
         <p class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-slate-300">
           العب مع صديقك وجهاً لوجه على نفس الجهاز بالتناوب (الأبيض أولاً ثم الأسود) مع ساعة توقيت لكل لاعب.
@@ -366,7 +411,7 @@
     </div>
   </div>
 
-  <!-- Profile, Cloud Sync & OAuth Modal (Google / Facebook + Edit Name & Avatar + Match History) -->
+  <!-- Profile Modal -->
   <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="mb-4 flex items-center justify-between">
@@ -374,7 +419,6 @@
         <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <!-- Social Sign Up / Login Section -->
       <div id="authSection" class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold text-amber-400">تسجيل الدخول / إنشاء حساب سحابي</span>
@@ -396,7 +440,6 @@
         </button>
       </div>
 
-      <!-- Edit Name & Avatar (Pulled from Email or Customized Anytime) -->
       <div class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-3 text-xs">
         <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
         <div class="flex items-center gap-3">
@@ -419,7 +462,6 @@
         </div>
       </div>
 
-      <!-- Stats & Saved Match Records -->
       <div class="space-y-2 text-xs">
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="rounded-xl border border-slate-800 bg-slate-950 p-2">
@@ -443,7 +485,7 @@
         <div class="pt-2">
           <div class="mb-1.5 flex items-center justify-between font-bold text-slate-300">
             <span>سجل المباريات المحفوظة</span>
-            <span id="recordsStorageBadge" class="text-[10px] text-slate-400">محفوظ محلياً وسحابياً</span>
+            <span class="text-[10px] text-slate-400">محفوظ محلياً وسحابياً</span>
           </div>
           <div id="matchRecordsList" class="max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-2">
             <p class="py-4 text-center text-slate-500">لا توجد مباريات مسجلة بعد</p>
@@ -453,10 +495,233 @@
     </div>
   </div>
 
-  <!-- Supabase Cloud Configuration Modal (Optional if user connects their project) -->
   <script>
     // =========================================================================
-    // 1. CLOUD BACKEND CONFIG (Supabase OAuth + Realtime Rooms + Cloud Records)
+    // 1. ATTRACTIVE CHESS PIECE STYLES (Royal 3D SVG, Staunton Classic, Neo)
+    // =========================================================================
+    const PIECE_STYLES = ['royal3d', 'staunton', 'neo'];
+    const PIECE_STYLE_NAMES = {
+      royal3d: 'ملكي 3D',
+      staunton: 'كلاسيكي فاخر',
+      neo: 'نيو عصري'
+    };
+    const PIECE_UNICODE = {
+      w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
+      b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+    };
+
+    function renderPieceHtml(piece, sizeClass = 'text-3xl sm:text-5xl') {
+      const styleMode = PIECE_STYLES[pieceStyleIndex];
+      const isWhite = piece.color === 'w';
+
+      if (styleMode === 'staunton') {
+        return `<span class="piece-wrap ${sizeClass} font-serif leading-none" style="color:${isWhite ? '#fffbeb' : '#0f172a'}; text-shadow:${isWhite ? '0 2px 4px rgba(0,0,0,0.75), 0 0 1px #000' : '0 2px 4px rgba(0,0,0,0.65), 0 0 1px rgba(255,255,255,0.45)'}">${PIECE_UNICODE[piece.color][piece.type]}</span>`;
+      }
+
+      if (styleMode === 'neo') {
+        const bgGrad = isWhite
+          ? 'linear-gradient(145deg, #ffffff, #e2e8f0)'
+          : 'linear-gradient(145deg, #334155, #090d16)';
+        const borderCol = isWhite ? '#f59e0b' : '#38bdf8';
+        const glyphCol = isWhite ? '#0f172a' : '#f8fafc';
+        return `<div class="piece-wrap"><div class="flex h-[78%] w-[78%] items-center justify-center rounded-2xl shadow-lg" style="background:${bgGrad}; border:2px solid ${borderCol}; color:${glyphCol}; box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.5);"><span class="text-2xl sm:text-4xl font-black leading-none">${PIECE_UNICODE[piece.color][piece.type]}</span></div></div>`;
+      }
+
+      // Default: 'royal3d' sculpted SVG pieces with metallic/ivory shading & drop base
+      const fillTop = isWhite ? '#fffdf7' : '#334155';
+      const fillBot = isWhite ? '#cbd5e1' : '#090d16';
+      const strokeCol = isWhite ? '#1e293b' : '#f59e0b';
+      const highlight = isWhite ? '#ffffff' : '#64748b';
+      const gradId = `g-${piece.color}-${piece.type}`;
+
+      const paths = {
+        p: `<circle cx="32" cy="20" r="8" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>
+            <path d="M22 46 C23 35, 27 31, 32 31 C37 31, 41 35, 42 46 Z" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>
+            <rect x="17" y="46" width="30" height="7" rx="3" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>`,
+        r: `<path d="M19 15 H25 V20 H29 V15 H35 V20 H39 V15 H45 V25 L41 29 V46 H23 V29 L19 25 Z" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="17" y="46" width="30" height="7" rx="3" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>`,
+        n: `<path d="M21 46 C21 35, 25 29, 31 25 L25 22 L28 14 C35 13, 44 19, 44 30 C44 37, 41 42, 42 46 Z" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="33" cy="20" r="2" fill="${strokeCol}"/>
+            <rect x="17" y="46" width="30" height="7" rx="3" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>`,
+        b: `<path d="M32 11 C36 16, 41 22, 41 29 C41 35, 37 39, 36 46 H28 C27 39, 23 35, 23 29 C23 22, 28 16, 32 11 Z" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M28 26 L36 32 M36 26 L28 32" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="17" y="46" width="30" height="7" rx="3" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>`,
+        q: `<path d="M16 21 L23 33 L32 15 L41 33 L48 21 L44 46 H20 Z" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="16" cy="18" r="2.8" fill="#f59e0b" stroke="${strokeCol}" stroke-width="1.8"/>
+            <circle cx="32" cy="12" r="3" fill="#f59e0b" stroke="${strokeCol}" stroke-width="1.8"/>
+            <circle cx="48" cy="18" r="2.8" fill="#f59e0b" stroke="${strokeCol}" stroke-width="1.8"/>
+            <rect x="17" y="46" width="30" height="7" rx="3" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>`,
+        k: `<path d="M32 10 V20 M27 15 H37" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 46 L19 28 C19 23, 25 21, 32 23 C39 21, 45 23, 45 28 L42 46 Z" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="17" y="46" width="30" height="7" rx="3" fill="url(#${gradId})" stroke="${strokeCol}" stroke-width="2.6"/>`
+      };
+
+      return `<div class="piece-wrap">
+        <svg viewBox="0 0 64 60" class="h-[88%] w-[88%] overflow-visible" style="filter: drop-shadow(0 4px 4px rgba(0,0,0,0.55));">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${highlight}" />
+              <stop offset="45%" stop-color="${fillTop}" />
+              <stop offset="100%" stop-color="${fillBot}" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="32" cy="54" rx="16" ry="3.5" fill="rgba(0,0,0,0.35)" />
+          ${paths[piece.type] || paths.p}
+        </svg>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 2. STRONG SYNTHESIZED SOUNDS (Domino Clack Turn Start, Move, Explosion)
+    // =========================================================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Domino pieces clacking against each other when a chess turn starts
+    function playDominoTurnSound() {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const offsets = [0, 0.065, 0.125];
+      const freqs = [1350, 1620, 1180];
+
+      offsets.forEach((dt, idx) => {
+        // Sharp ivory/resin domino tap transient
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqs[idx], now + dt);
+        osc.frequency.exponentialRampToValueAtTime(240, now + dt + 0.045);
+
+        gain.gain.setValueAtTime(0.45, now + dt);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + dt);
+        osc.stop(now + dt + 0.055);
+
+        // Short click noise burst for domino body collision
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1900 + idx * 250, now + dt);
+        filter.Q.setValueAtTime(3.2, now + dt);
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.55, now + dt);
+        nGain.gain.exponentialRampToValueAtTime(0.01, now + dt + 0.025);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now + dt);
+      });
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (type === 'turn') {
+        playDominoTurnSound();
+        return;
+      }
+
+      if (type === 'move') {
+        // Strong wooden piece thud + crisp snap
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.12);
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.04);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.3));
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(900, now);
+        const snapGain = audioCtx.createGain();
+        snapGain.gain.setValueAtTime(0.45, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+        src.connect(hp);
+        hp.connect(snapGain);
+        snapGain.connect(audioCtx.destination);
+        src.start(now);
+      } else if (type === 'capture') {
+        // Heavy bass boom + explosive blast noise
+        const sub = audioCtx.createOscillator();
+        const subGain = audioCtx.createGain();
+        sub.type = 'sawtooth';
+        sub.frequency.setValueAtTime(160, now);
+        sub.frequency.exponentialRampToValueAtTime(32, now + 0.38);
+        subGain.gain.setValueAtTime(0.75, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        sub.connect(subGain);
+        subGain.connect(audioCtx.destination);
+        sub.start(now);
+        sub.stop(now + 0.42);
+
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.36);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.42));
+        const blast = audioCtx.createBufferSource();
+        blast.buffer = buf;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2400, now);
+        lp.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+        const blastGain = audioCtx.createGain();
+        blastGain.gain.setValueAtTime(0.85, now);
+        blastGain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
+        blast.connect(lp);
+        lp.connect(blastGain);
+        blastGain.connect(audioCtx.destination);
+        blast.start(now);
+      } else if (type === 'check') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.setValueAtTime(980, now + 0.1);
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'end') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554, now + 0.12);
+        osc.frequency.setValueAtTime(659, now + 0.24);
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+    }
+
+    // =========================================================================
+    // 3. CLOUD BACKEND & PROFILE STATE
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "";
@@ -464,17 +729,14 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    // =========================================================================
-    // 2. USER PROFILE & CLOUD/LOCAL STORAGE STATE
-    // =========================================================================
-    const STORAGE_KEY = "elite_chess_profile_v2";
+    const STORAGE_KEY = "elite_chess_profile_v3";
     let userProfile = {
       id: "guest-" + Math.random().toString(36).slice(2, 10),
       displayName: "لاعب الشطرنج",
       email: "",
       avatarUrl: "",
       originalEmailAvatar: "",
-      provider: "guest", // 'guest' | 'google' | 'facebook'
+      provider: "guest",
       elo: 1200,
       wins: 0,
       losses: 0,
@@ -485,21 +747,14 @@
     function loadLocalProfile() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          userProfile = { ...userProfile, ...parsed };
-        }
+        if (raw) userProfile = { ...userProfile, ...JSON.parse(raw) };
       } catch {}
       syncProfileUI();
     }
 
     async function persistProfile() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile));
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile)); } catch {}
       syncProfileUI();
-
-      // Cloud Sync if authenticated with Supabase
       if (sb && userProfile.provider !== "guest") {
         try {
           await sb.from("chess_profiles").upsert({
@@ -521,13 +776,9 @@
     async function initCloudAuth() {
       if (!sb) return;
       const { data } = await sb.auth.getSession();
-      if (data?.session?.user) {
-        await applyAuthenticatedUser(data.session.user);
-      }
+      if (data?.session?.user) await applyAuthenticatedUser(data.session.user);
       sb.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user) {
-          await applyAuthenticatedUser(session.user);
-        }
+        if (session?.user) await applyAuthenticatedUser(session.user);
       });
     }
 
@@ -542,7 +793,6 @@
       userProfile.provider = provider;
       userProfile.originalEmailAvatar = pulledAvatar;
 
-      // Try loading saved cloud profile first
       const { data: cloudRow } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
       if (cloudRow) {
         userProfile.displayName = cloudRow.display_name || pulledName;
@@ -553,7 +803,6 @@
         userProfile.draws = cloudRow.draws ?? 0;
         userProfile.records = Array.isArray(cloudRow.records) ? cloudRow.records : [];
       } else {
-        // First time Sign Up: automatically pull Name & Photo from Google/Facebook email
         userProfile.displayName = pulledName;
         userProfile.avatarUrl = pulledAvatar;
         await persistProfile();
@@ -571,7 +820,6 @@
         if (error) showStatus("تعذر بدء تسجيل الدخول: " + error.message);
         return;
       }
-      // Fallback instant profile simulation if Supabase keys are not yet attached
       const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
       const email = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
       if (!email) return;
@@ -628,57 +876,41 @@
       const total = userProfile.wins + userProfile.losses + userProfile.draws;
       const winRate = total > 0 ? Math.round((userProfile.wins / total) * 100) : 0;
 
-      // Header
       document.getElementById("headerUserName").textContent = userProfile.displayName;
       document.getElementById("headerUserStats").textContent = `ELO ${userProfile.elo} · ${winRate}%`;
       const hImg = document.getElementById("headerAvatarImg");
       const hFb = document.getElementById("headerAvatarFallback");
       if (userProfile.avatarUrl) {
-        hImg.src = userProfile.avatarUrl;
-        hImg.classList.remove("hidden");
-        hFb.classList.add("hidden");
+        hImg.src = userProfile.avatarUrl; hImg.classList.remove("hidden"); hFb.classList.add("hidden");
       } else {
-        hImg.classList.add("hidden");
-        hFb.classList.remove("hidden");
+        hImg.classList.add("hidden"); hFb.classList.remove("hidden");
       }
 
-      // Profile Modal
       document.getElementById("profileNameInput").value = userProfile.displayName;
       document.getElementById("profileEmailText").textContent = userProfile.email
-        ? `مرتبط بـ: ${userProfile.email}`
-        : "غير مرتبط ببريد إلكتروني بعد";
+        ? `مرتبط بـ: ${userProfile.email}` : "غير مرتبط ببريد إلكتروني بعد";
 
       const pImg = document.getElementById("profilePreviewImg");
       const pFb = document.getElementById("profilePreviewFallback");
       if (userProfile.avatarUrl) {
-        pImg.src = userProfile.avatarUrl;
-        pImg.classList.remove("hidden");
-        pFb.classList.add("hidden");
+        pImg.src = userProfile.avatarUrl; pImg.classList.remove("hidden"); pFb.classList.add("hidden");
       } else {
-        pImg.classList.add("hidden");
-        pFb.classList.remove("hidden");
+        pImg.classList.add("hidden"); pFb.classList.remove("hidden");
       }
 
       const restoreBtn = document.getElementById("restoreEmailAvatarBtn");
-      if (userProfile.originalEmailAvatar && userProfile.avatarUrl !== userProfile.originalEmailAvatar) {
-        restoreBtn.classList.remove("hidden");
-      } else {
-        restoreBtn.classList.add("hidden");
-      }
+      restoreBtn.classList.toggle("hidden", !(userProfile.originalEmailAvatar && userProfile.avatarUrl !== userProfile.originalEmailAvatar));
 
       const isLoggedIn = userProfile.provider !== "guest";
       document.getElementById("authProviderBadge").textContent = isLoggedIn
-        ? (userProfile.provider === "google" ? "Google متصل ✓" : "Facebook متصل ✓")
-        : "وضع محلي";
+        ? (userProfile.provider === "google" ? "Google متصل ✓" : "Facebook متصل ✓") : "وضع محلي";
       document.getElementById("logoutBtn").classList.toggle("hidden", !isLoggedIn);
 
-      // Stats
       document.getElementById("statElo").textContent = userProfile.elo;
       document.getElementById("statWins").textContent = userProfile.wins;
       document.getElementById("statLosses").textContent = userProfile.losses;
       document.getElementById("statWinRate").textContent = winRate + "%";
 
-      // Records List
       const listEl = document.getElementById("matchRecordsList");
       if (!userProfile.records || userProfile.records.length === 0) {
         listEl.innerHTML = '<p class="py-4 text-center text-slate-500">لا توجد مباريات مسجلة بعد</p>';
@@ -720,12 +952,8 @@
     }
 
     // =========================================================================
-    // 3. CHESS ENGINE & BOARD STATE
+    // 4. CHESS ENGINE & STATE
     // =========================================================================
-    const PIECE_UNICODE = {
-      w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
-      b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
-    };
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     const BOARD_THEMES = [
       { name: 'خشب الجوز', light: '#ecd9b9', dark: '#ae8258' },
@@ -735,7 +963,7 @@
     ];
 
     let chess = new Chess();
-    let mode = 'ai'; // 'ai' | 'offline' | 'online'
+    let mode = 'ai';
     let aiDifficulty = 'medium';
     let playerColor = 'w';
     let orientation = 'w';
@@ -746,9 +974,11 @@
     let pendingPromotion = null;
     let gameOver = null;
     let themeIndex = 0;
+    let pieceStyleIndex = 0;
     let showCoordinates = true;
     let soundEnabled = true;
     let isAiThinking = false;
+    let unreadChatCount = 0;
 
     let timeControlSec = 600;
     let whiteTimeMs = 600000;
@@ -759,59 +989,13 @@
     let setupColor = 'w';
     let setupTime = 600;
 
-    // Online Room & PeerJS Video/Data State
-    let onlineRoom = null; // { code, myColor, opponentName, opponentAvatar, opponentElo, status }
+    let onlineRoom = null;
     let peer = null;
     let dataConn = null;
     let mediaCall = null;
     let myStream = null;
 
-    // Sound Synthesizer
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSound(type) {
-      if (!soundEnabled) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-
-      if (type === 'move') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-        osc.start(now); osc.stop(now + 0.09);
-      } else if (type === 'capture') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        osc.start(now); osc.stop(now + 0.19);
-      } else if (type === 'check') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, now);
-        osc.frequency.setValueAtTime(880, now + 0.09);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-        osc.start(now); osc.stop(now + 0.23);
-      } else if (type === 'end') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(554, now + 0.12);
-        osc.frequency.setValueAtTime(659, now + 0.24);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-        osc.start(now); osc.stop(now + 0.46);
-      }
-    }
-
-    function showStatus(msg) {
-      document.getElementById('statusToast').textContent = msg;
-    }
+    function showStatus(msg) { document.getElementById('statusToast').textContent = msg; }
 
     function formatClock(ms) {
       if (timeControlSec === 0) return '∞';
@@ -840,9 +1024,7 @@
 
     function getArabicGameOver() {
       if (!chess.game_over()) return null;
-      if (chess.in_checkmate()) {
-        return { winner: chess.turn() === 'w' ? 'b' : 'w', reason: 'كش مات!' };
-      }
+      if (chess.in_checkmate()) return { winner: chess.turn() === 'w' ? 'b' : 'w', reason: 'كش مات!' };
       if (chess.in_stalemate()) return { winner: 'draw', reason: 'تعادل بالملك المخنوق' };
       if (chess.in_threefold_repetition()) return { winner: 'draw', reason: 'تعادل بتكرار الوضعية ثلاث مرات' };
       if (chess.insufficient_material()) return { winner: 'draw', reason: 'تعادل لعدم كفاية القطع' };
@@ -853,8 +1035,7 @@
       if (gameOver) return;
       gameOver = { winner, reason };
       playSound('end');
-      const banner = document.getElementById('gameOverBanner');
-      banner.classList.remove('hidden');
+      document.getElementById('gameOverBanner').classList.remove('hidden');
       document.getElementById('gameOverTitle').textContent =
         winner === 'draw' ? 'انتهت المباراة بالتعادل' : (winner === 'w' ? 'فاز اللاعب الأبيض!' : 'فاز اللاعب الأسود!');
       document.getElementById('gameOverReason').textContent = reason;
@@ -863,9 +1044,7 @@
       void recordCompletedMatch(winner, reason);
     }
 
-    // =========================================================================
-    // 4. AI ENGINE (Minimax + Alpha-Beta)
-    // =========================================================================
+    // AI Engine
     function evaluateBoard(game) {
       const board = game.board();
       let total = 0;
@@ -947,9 +1126,6 @@
       }, 360);
     }
 
-    // =========================================================================
-    // 5. MOVE EXECUTION & ONLINE P2P / CLOUD SYNC
-    // =========================================================================
     function executeMove(from, to, promotion, isRemote = false) {
       const mv = chess.move({ from, to, promotion });
       if (!mv) return false;
@@ -961,9 +1137,13 @@
       if (mv.captured) {
         explosionSquare = mv.to;
         playSound('capture');
+        const frame = document.getElementById('boardFrame');
+        frame.classList.remove('board-shake');
+        void frame.offsetWidth;
+        frame.classList.add('board-shake');
         setTimeout(() => {
           if (explosionSquare === mv.to) { explosionSquare = null; renderBoard(); }
-        }, 480);
+        }, 550);
       } else if (chess.in_check()) {
         playSound('check');
       } else {
@@ -980,7 +1160,6 @@
 
       renderAll();
 
-      // Send move to online opponent
       if (!isRemote && mode === 'online' && dataConn && dataConn.open) {
         dataConn.send({
           type: 'move',
@@ -1041,8 +1220,8 @@
       box.innerHTML = '';
       ['q', 'r', 'b', 'n'].forEach(p => {
         const btn = document.createElement('button');
-        btn.className = 'flex h-14 w-14 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 hover:border-amber-500 hover:bg-slate-700';
-        btn.textContent = PIECE_UNICODE[color][p];
+        btn.className = 'flex h-16 w-16 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 hover:border-amber-500 hover:bg-slate-700';
+        btn.innerHTML = renderPieceHtml({ color, type: p }, 'text-3xl');
         btn.onclick = () => {
           overlay.classList.add('hidden');
           const { from, to } = pendingPromotion;
@@ -1060,7 +1239,7 @@
     }
 
     // =========================================================================
-    // 6. ONLINE ROOMS (Invite by Code or Friend Name) + P2P VIDEO & CHAT
+    // 5. ONLINE P2P ROOMS, VIDEO & CHAT
     // =========================================================================
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1079,7 +1258,6 @@
     function setupDataConnection(conn) {
       dataConn = conn;
       conn.on('open', () => {
-        // Exchange profile info
         conn.send({
           type: 'hello',
           name: userProfile.displayName,
@@ -1087,7 +1265,6 @@
           elo: userProfile.elo,
           timeControlSec
         });
-        // If my camera is already open, call opponent immediately
         if (myStream && peer) {
           const call = peer.call(conn.peer, myStream);
           attachOpponentStream(call);
@@ -1109,6 +1286,7 @@
           document.getElementById('oppCamTitle').textContent = `🎥 كاميرا ${onlineRoom.opponentName}`;
           closeSetupModal();
           startClock();
+          playSound('turn');
           renderAll();
           appendChatMessage(onlineRoom.opponentName, 'انضم إلى المباراة! 👋', false);
           showStatus(`بدأت المباراة أونلاين مع ${onlineRoom.opponentName}`);
@@ -1126,16 +1304,13 @@
         }
       });
 
-      conn.on('close', () => {
-        showStatus('انقطع اتصال الخصم');
-      });
+      conn.on('close', () => { showStatus('انقطع اتصال الخصم'); });
     }
 
     function attachOpponentStream(call) {
       mediaCall = call;
       call.on('stream', (remoteStream) => {
-        const oppVideo = document.getElementById('oppCamVideo');
-        oppVideo.srcObject = remoteStream;
+        document.getElementById('oppCamVideo').srcObject = remoteStream;
         document.getElementById('oppCamBox').classList.remove('hidden');
       });
     }
@@ -1166,7 +1341,6 @@
       document.getElementById('modeSubtitle').textContent = `غرفة أونلاين (${code})`;
       renderAll();
 
-      // Save room directory entry if Supabase is connected (allows friend search by name)
       if (sb) {
         try {
           await sb.from('chess_rooms').upsert({
@@ -1181,24 +1355,14 @@
       }
 
       peer = new Peer(peerId);
-      peer.on('open', () => {
-        showStatus(`الغرفة ${code} جاهزة — شارك الرابط أو الكود مع صديقك`);
-      });
-      peer.on('connection', (conn) => {
-        setupDataConnection(conn);
-      });
-      peer.on('call', (call) => {
-        call.answer(myStream || undefined);
-        attachOpponentStream(call);
-      });
+      peer.on('open', () => showStatus(`الغرفة ${code} جاهزة — شارك الرابط أو الكود مع صديقك`));
+      peer.on('connection', (conn) => setupDataConnection(conn));
+      peer.on('call', (call) => { call.answer(myStream || undefined); attachOpponentStream(call); });
     }
 
     function joinRoomByCode(explicitCode) {
       const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
-      if (!code || code.length < 4) {
-        showStatus('يرجى إدخال كود غرفة صحيح');
-        return;
-      }
+      if (!code || code.length < 4) { showStatus('يرجى إدخال كود غرفة صحيح'); return; }
       cleanupPeer();
       mode = 'online';
       playerColor = 'b';
@@ -1224,39 +1388,24 @@
         const conn = peer.connect(`elite-chess-room-${code}`, { reliable: true });
         setupDataConnection(conn);
       });
-      peer.on('call', (call) => {
-        call.answer(myStream || undefined);
-        attachOpponentStream(call);
-      });
-      peer.on('error', () => {
-        showStatus('تعذر العثور على الغرفة — تأكد أن صديقك أنشأها أولاً');
-      });
+      peer.on('call', (call) => { call.answer(myStream || undefined); attachOpponentStream(call); });
+      peer.on('error', () => showStatus('تعذر العثور على الغرفة — تأكد أن صديقك أنشأها أولاً'));
     }
 
     async function searchFriendRooms() {
       const query = document.getElementById('searchFriendInput').value.trim();
       const box = document.getElementById('friendSearchResults');
       if (!query) return;
-
       if (!sb) {
-        box.innerHTML = `<div class="rounded-lg bg-slate-900 p-2 text-[11px] text-slate-400">
-          للبحث الفوري بالاسم، أنشئ الغرفة وأرسل الكود لصديقك أو اربط قاعدة بيانات Supabase.
-        </div>`;
+        box.innerHTML = `<div class="rounded-lg bg-slate-900 p-2 text-[11px] text-slate-400">للبحث الفوري بالاسم، أنشئ الغرفة وأرسل الكود لصديقك أو اربط قاعدة بيانات Supabase.</div>`;
         return;
       }
-
-      const { data } = await sb
-        .from('chess_rooms')
-        .select('*')
-        .eq('status', 'waiting')
-        .or(`host_name.ilike.%${query}%,host_email.ilike.%${query}%`)
-        .limit(5);
-
+      const { data } = await sb.from('chess_rooms').select('*').eq('status', 'waiting')
+        .or(`host_name.ilike.%${query}%,host_email.ilike.%${query}%`).limit(5);
       if (!data || data.length === 0) {
         box.innerHTML = '<p class="text-[11px] text-slate-400">لا توجد غرف مفتوحة مطابقة لهذا الاسم حالياً</p>';
         return;
       }
-
       box.innerHTML = data.map(r => `
         <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5">
           <div>
@@ -1275,9 +1424,25 @@
       showStatus(`تم نسخ رابط الدعوة المباشر (${onlineRoom.code})`);
     }
 
-    // =========================================================================
-    // 7. LIVE MATCH CHAT (Direct Messages Between Opponents)
-    // =========================================================================
+    // Messenger-style Floating Chat
+    let wasBubbleDragged = false;
+    function toggleChatWindow(forceState) {
+      const win = document.getElementById('chatPopupWindow');
+      const nextOpen = typeof forceState === 'boolean' ? forceState : win.classList.contains('hidden');
+      win.classList.toggle('hidden', !nextOpen);
+      win.classList.toggle('flex', nextOpen);
+      if (nextOpen) {
+        unreadChatCount = 0;
+        document.getElementById('unreadChatBadge').classList.add('hidden');
+        document.getElementById('chatMessagesBox').scrollTop = document.getElementById('chatMessagesBox').scrollHeight;
+      }
+    }
+
+    function handleBubbleClick() {
+      if (wasBubbleDragged) { wasBubbleDragged = false; return; }
+      toggleChatWindow();
+    }
+
     function appendChatMessage(sender, text, isMe) {
       const box = document.getElementById('chatMessagesBox');
       const wrap = document.createElement('div');
@@ -1294,6 +1459,14 @@
       `;
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
+
+      const win = document.getElementById('chatPopupWindow');
+      if (!isMe && win.classList.contains('hidden')) {
+        unreadChatCount++;
+        const badge = document.getElementById('unreadChatBadge');
+        badge.textContent = String(unreadChatCount);
+        badge.classList.remove('hidden');
+      }
     }
 
     function escapeHtml(str) {
@@ -1321,9 +1494,34 @@
       }
     }
 
-    // =========================================================================
-    // 8. FREE DRAGGABLE & RESIZABLE CAMERAS (My Camera + Opponent Camera)
-    // =========================================================================
+    // Free Drag for Messenger Bubble + Cameras
+    function enableFreeDrag(boxEl, handleEl, markDragged = false) {
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      handleEl.addEventListener('pointerdown', (e) => {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
+        dragging = true;
+        if (markDragged) wasBubbleDragged = false;
+        const rect = boxEl.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        boxEl.style.bottom = 'auto';
+        boxEl.style.right = 'auto';
+        boxEl.style.left = origLeft + 'px';
+        boxEl.style.top = origTop + 'px';
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (markDragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) wasBubbleDragged = true;
+        boxEl.style.left = Math.max(6, Math.min(window.innerWidth - boxEl.offsetWidth - 6, origLeft + dx)) + 'px';
+        boxEl.style.top = Math.max(6, Math.min(window.innerHeight - boxEl.offsetHeight - 6, origTop + dy)) + 'px';
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+    }
+
     async function toggleMyCamera() {
       const box = document.getElementById('myCamBox');
       const video = document.getElementById('myCamVideo');
@@ -1345,8 +1543,6 @@
         video.srcObject = myStream;
         box.classList.remove('hidden');
         btn.classList.add('border-amber-500', 'text-amber-400');
-
-        // Stream directly to online opponent if connected
         if (peer && dataConn && dataConn.open) {
           const call = peer.call(dataConn.peer, myStream);
           attachOpponentStream(call);
@@ -1358,43 +1554,10 @@
 
     function resizeCam(boxId, deltaW, deltaH) {
       const box = document.getElementById(boxId);
-      const newW = Math.max(150, Math.min(440, box.offsetWidth + deltaW));
-      const newH = Math.max(115, Math.min(340, box.offsetHeight + deltaH));
-      box.style.width = newW + 'px';
-      box.style.height = newH + 'px';
+      box.style.width = Math.max(150, Math.min(440, box.offsetWidth + deltaW)) + 'px';
+      box.style.height = Math.max(115, Math.min(340, box.offsetHeight + deltaH)) + 'px';
     }
 
-    function initFreeCameraControls(boxId, headerId) {
-      const box = document.getElementById(boxId);
-      const header = document.getElementById(headerId);
-      let isDragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-
-      header.addEventListener('pointerdown', (e) => {
-        if (e.target.tagName === 'BUTTON') return;
-        isDragging = true;
-        const rect = box.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        box.style.bottom = 'auto';
-        box.style.right = 'auto';
-        box.style.left = origLeft + 'px';
-        box.style.top = origTop + 'px';
-      });
-
-      window.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const nextLeft = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, origLeft + (e.clientX - startX)));
-        const nextTop = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, origTop + (e.clientY - startY)));
-        box.style.left = nextLeft + 'px';
-        box.style.top = nextTop + 'px';
-      });
-
-      window.addEventListener('pointerup', () => { isDragging = false; });
-    }
-
-    // Corner Grip Free Resize
     document.querySelectorAll('.resize-grip').forEach(grip => {
       let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startLeft = 0;
       grip.addEventListener('pointerdown', (e) => {
@@ -1402,20 +1565,14 @@
         resizing = true;
         const box = document.getElementById(grip.dataset.target);
         const rect = box.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        startW = rect.width;
-        startH = rect.height;
-        startLeft = rect.left;
-        box.style.bottom = 'auto';
-        box.style.right = 'auto';
-        box.style.left = startLeft + 'px';
-        box.style.top = rect.top + 'px';
+        startX = e.clientX; startY = e.clientY; startW = rect.width; startH = rect.height; startLeft = rect.left;
+        box.style.bottom = 'auto'; box.style.right = 'auto';
+        box.style.left = startLeft + 'px'; box.style.top = rect.top + 'px';
       });
       window.addEventListener('pointermove', (e) => {
         if (!resizing) return;
         const box = document.getElementById(grip.dataset.target);
-        const dx = startX - e.clientX; // bottom-left corner drags leftward to widen
+        const dx = startX - e.clientX;
         const dy = e.clientY - startY;
         const newW = Math.max(150, Math.min(460, startW + dx));
         const newH = Math.max(115, Math.min(360, startH + dy));
@@ -1427,7 +1584,7 @@
     });
 
     // =========================================================================
-    // 9. RENDERING & UI CONTROLS
+    // 6. BOARD, HISTORY MODAL, PIECE STYLES & GAME STARTUP
     // =========================================================================
     function renderBoard() {
       const boardEl = document.getElementById('chessBoard');
@@ -1479,11 +1636,10 @@
           }
 
           if (piece) {
-            const pSpan = document.createElement('span');
-            pSpan.className = 'piece-shadow text-3xl sm:text-5xl leading-none';
-            pSpan.style.color = piece.color === 'w' ? '#ffffff' : '#111827';
-            pSpan.textContent = PIECE_UNICODE[piece.color][piece.type];
-            cell.appendChild(pSpan);
+            const pContainer = document.createElement('div');
+            pContainer.className = 'h-full w-full pointer-events-none';
+            pContainer.innerHTML = renderPieceHtml(piece);
+            cell.appendChild(pContainer);
           }
 
           if (legalTargets.has(sq)) {
@@ -1515,8 +1671,12 @@
       }
       const byWhite = [], byBlack = [];
       for (const type of ['q','r','b','n','p']) {
-        for (let i = 0; i < Math.max(0, initial[type] - current.b[type]); i++) byWhite.push(PIECE_UNICODE.b[type]);
-        for (let i = 0; i < Math.max(0, initial[type] - current.w[type]); i++) byBlack.push(PIECE_UNICODE.w[type]);
+        for (let i = 0; i < Math.max(0, initial[type] - current.b[type]); i++) {
+          byWhite.push(`<span class="inline-block h-4 w-4">${renderPieceHtml({ color: 'b', type }, 'text-sm')}</span>`);
+        }
+        for (let i = 0; i < Math.max(0, initial[type] - current.w[type]); i++) {
+          byBlack.push(`<span class="inline-block h-4 w-4">${renderPieceHtml({ color: 'w', type }, 'text-sm')}</span>`);
+        }
       }
       return { byWhite, byBlack };
     }
@@ -1529,14 +1689,11 @@
       const diffLabel = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
       const oppName = mode === 'ai'
         ? `الذكاء الاصطناعي (${diffLabel})`
-        : mode === 'offline'
-          ? 'اللاعب الثاني'
-          : (onlineRoom?.opponentName || 'الخصم');
+        : mode === 'offline' ? 'اللاعب الثاني' : (onlineRoom?.opponentName || 'الخصم');
       const oppElo = mode === 'ai'
         ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750)
         : (onlineRoom?.opponentElo || 1200);
 
-      // Top Bar
       document.getElementById('topName').textContent = isBottomMe ? oppName : userProfile.displayName;
       document.getElementById('topBadge').textContent = isBottomMe
         ? (mode === 'ai' ? 'AI' : mode === 'offline' ? 'محلي' : 'أونلاين')
@@ -1546,33 +1703,23 @@
       const topAvatarUrl = isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl;
       const topImg = document.getElementById('topAvatarImg');
       const topFb = document.getElementById('topAvatarFallback');
-      if (topAvatarUrl) {
-        topImg.src = topAvatarUrl; topImg.classList.remove('hidden'); topFb.classList.add('hidden');
-      } else {
-        topImg.classList.add('hidden'); topFb.classList.remove('hidden');
-        topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت';
-      }
+      if (topAvatarUrl) { topImg.src = topAvatarUrl; topImg.classList.remove("hidden"); topFb.classList.add("hidden"); }
+      else { topImg.classList.add("hidden"); topFb.classList.remove("hidden"); topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت'; }
 
-      // Bottom Bar
       document.getElementById('bottomName').textContent = isBottomMe
-        ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName)
-        : oppName;
+        ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName) : oppName;
       document.getElementById('bottomBadge').textContent = bottomColor === 'w' ? 'أبيض' : 'أسود';
       document.getElementById('bottomElo').textContent = isBottomMe ? userProfile.elo : oppElo;
 
       const bottomAvatarUrl = isBottomMe ? userProfile.avatarUrl : onlineRoom?.opponentAvatar;
       const botImg = document.getElementById('bottomAvatarImg');
       const botFb = document.getElementById('bottomAvatarFallback');
-      if (bottomAvatarUrl) {
-        botImg.src = bottomAvatarUrl; botImg.classList.remove('hidden'); botFb.classList.add('hidden');
-      } else {
-        botImg.classList.add('hidden'); botFb.classList.remove('hidden');
-        botFb.textContent = isBottomMe ? 'أنت' : 'AI';
-      }
+      if (bottomAvatarUrl) { botImg.src = bottomAvatarUrl; botImg.classList.remove("hidden"); botFb.classList.add("hidden"); }
+      else { botImg.classList.add("hidden"); botFb.classList.remove("hidden"); botFb.textContent = isBottomMe ? 'أنت' : 'AI'; }
 
       const captured = computeCaptured();
-      document.getElementById('topCaptured').textContent = (topColor === 'w' ? captured.byWhite : captured.byBlack).join(' ');
-      document.getElementById('bottomCaptured').textContent = (bottomColor === 'w' ? captured.byWhite : captured.byBlack).join(' ');
+      document.getElementById('topCaptured').innerHTML = (topColor === 'w' ? captured.byWhite : captured.byBlack).join('');
+      document.getElementById('bottomCaptured').innerHTML = (bottomColor === 'w' ? captured.byWhite : captured.byBlack).join('');
 
       const topClock = document.getElementById('topClock');
       const bottomClock = document.getElementById('bottomClock');
@@ -1588,9 +1735,10 @@
     function renderHistory() {
       const history = chess.history();
       document.getElementById('moveCountLabel').textContent = `${history.length} نقلة`;
+      document.getElementById('headerMoveBadge').textContent = String(history.length);
       const box = document.getElementById('moveHistoryBox');
       if (history.length === 0) {
-        box.innerHTML = '<p class="py-8 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>';
+        box.innerHTML = '<p class="py-12 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>';
         return;
       }
       let html = '<div class="space-y-1 font-mono">';
@@ -1620,6 +1768,18 @@
       updateControls();
     }
 
+    function toggleHistoryModal() {
+      document.getElementById('historyModal').classList.toggle('hidden');
+    }
+
+    function cyclePieceStyle() {
+      pieceStyleIndex = (pieceStyleIndex + 1) % PIECE_STYLES.length;
+      const modeName = PIECE_STYLE_NAMES[PIECE_STYLES[pieceStyleIndex]];
+      document.getElementById('pieceStyleLabel').textContent = modeName;
+      showStatus(`شكل القطع: ${modeName}`);
+      renderAll();
+    }
+
     function flipBoard() { orientation = orientation === 'w' ? 'b' : 'w'; renderAll(); }
 
     function undoMove() {
@@ -1636,9 +1796,7 @@
       if (gameOver) return;
       const resigning = mode === 'offline' ? chess.turn() : playerColor;
       const winner = resigning === 'w' ? 'b' : 'w';
-      if (mode === 'online' && dataConn && dataConn.open) {
-        dataConn.send({ type: 'resign' });
-      }
+      if (mode === 'online' && dataConn && dataConn.open) dataConn.send({ type: 'resign' });
       endGame(winner, 'انسحاب');
     }
 
@@ -1661,9 +1819,6 @@
       document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
     }
 
-    // =========================================================================
-    // 10. MODALS & GAME STARTUP HELPERS
-    // =========================================================================
     function openSetupModal() { document.getElementById('setupModal').classList.remove('hidden'); }
     function closeSetupModal() { document.getElementById('setupModal').classList.add('hidden'); }
     function openProfileModal() { syncProfileUI(); document.getElementById('profileModal').classList.remove('hidden'); }
@@ -1716,13 +1871,8 @@
       whiteTimeMs = setupTime * 1000;
       blackTimeMs = setupTime * 1000;
       chess = new Chess();
-      selectedSquare = null;
-      legalMoves = [];
-      lastMove = null;
-      explosionSquare = null;
-      pendingPromotion = null;
-      gameOver = null;
-      isAiThinking = false;
+      selectedSquare = null; legalMoves = []; lastMove = null; explosionSquare = null;
+      pendingPromotion = null; gameOver = null; isAiThinking = false;
       document.getElementById('gameOverBanner').classList.add('hidden');
     }
 
@@ -1739,8 +1889,9 @@
       document.getElementById('modeSubtitle').textContent = `ضد الذكاء الاصطناعي (${diffName})`;
       closeSetupModal();
       startClock();
+      playSound('turn');
       renderAll();
-      showStatus('بدأت المباراة ضد الذكاء الاصطناعي');
+      showStatus('بدأت المباراة — صوت بداية الدور');
       if (playerColor === 'b') triggerAIMove();
     }
 
@@ -1755,6 +1906,7 @@
       document.getElementById('modeSubtitle').textContent = 'لعب محلي (لاعبان على نفس الجهاز)';
       closeSetupModal();
       startClock();
+      playSound('turn');
       renderAll();
       showStatus('بدأت المباراة المحلية — دور الأبيض');
     }
@@ -1762,12 +1914,13 @@
     // Boot
     loadLocalProfile();
     void initCloudAuth();
-    initFreeCameraControls('myCamBox', 'myCamHeader');
-    initFreeCameraControls('oppCamBox', 'oppCamHeader');
+    enableFreeDrag(document.getElementById('myCamBox'), document.getElementById('myCamHeader'));
+    enableFreeDrag(document.getElementById('oppCamBox'), document.getElementById('oppCamHeader'));
+    enableFreeDrag(document.getElementById('messengerBubble'), document.getElementById('chatBubbleBtn'), true);
+    enableFreeDrag(document.getElementById('messengerBubble'), document.getElementById('chatPopupHeader'), false);
     startClock();
     renderAll();
 
-    // Auto-join if URL has ?room=CODE
     const urlParams = new URLSearchParams(window.location.search);
     const inviteParam = urlParams.get('room');
     if (inviteParam) {
