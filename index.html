@@ -4,14 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شطرنج النخبة — ساحة الشطرنج الاحترافية</title>
-  <meta name="description" content="العب الشطرنج أونلاين مع الأصدقاء أو ضد الذكاء الاصطناعي بقواعد الشطرنج الدولية الكاملة ومؤثرات بصرية وصوتية وكاميرا عائمة." />
+  <meta name="description" content="العب الشطرنج أونلاين مع الأصدقاء أو ضد الذكاء الاصطناعي بقواعد الشطرنج الدولية الكاملة ومحادثة مباشرة وكاميرا مزدوجة عائمة قابلة للتحكم." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap');
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #0b0f19;
+      background-color: #090d16;
       color: #f8fafc;
       user-select: none;
     }
@@ -20,11 +22,11 @@
       grid-template-columns: repeat(8, minmax(0, 1fr));
       grid-template-rows: repeat(8, minmax(0, 1fr));
       aspect-ratio: 1 / 1;
-      width: min(92vw, 540px);
+      width: min(92vw, 530px);
     }
     .piece-shadow {
-      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
-      transition: transform 0.15s ease;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.58));
+      transition: transform 0.14s ease;
     }
     .square-cell:hover .piece-shadow {
       transform: scale(1.06);
@@ -37,6 +39,22 @@
     .explosion-ring {
       animation: boom 0.48s ease-out forwards;
       background: radial-gradient(circle, #fde047 0%, #f97316 55%, rgba(239,68,68,0) 75%);
+    }
+    .cam-box {
+      position: fixed;
+      z-index: 45;
+      touch-action: none;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .resize-grip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      background: linear-gradient(135deg, transparent 50%, #f59e0b 50%);
+      border-bottom-left-radius: 0.75rem;
     }
   </style>
 </head>
@@ -55,7 +73,13 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- Room Code Copy Badge -->
+        <button id="roomCodeBadge" onclick="copyInviteLink()" class="hidden items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-extrabold text-amber-400 hover:bg-amber-500/25">
+          <span>📋 رمز الغرفة:</span>
+          <span id="roomCodeText" class="font-mono tracking-wider"></span>
+        </button>
+
         <button onclick="openSetupModal()" class="flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
           <span>+ مباراة جديدة</span>
         </button>
@@ -72,26 +96,38 @@
           🔊
         </button>
 
-        <button onclick="toggleCamera()" id="camBtn" title="الكاميرا الأمامية العائمة" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-700">
-          📷
+        <button onclick="toggleMyCamera()" id="camBtn" title="فتح/إغلاق الكاميرا المباشرة أمام الخصم" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-700">
+          📷 الكاميرا
+        </button>
+
+        <!-- Profile / Login Button -->
+        <button onclick="openProfileModal()" class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1 hover:border-amber-500/60 transition">
+          <img id="headerAvatarImg" src="" alt="" class="hidden h-7 w-7 rounded-full object-cover border border-amber-500/50" />
+          <div id="headerAvatarFallback" class="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/20 text-xs font-extrabold text-amber-400">👤</div>
+          <div class="hidden text-right sm:block">
+            <div id="headerUserName" class="max-w-28 truncate text-xs font-bold leading-none text-white">زائر</div>
+            <div id="headerUserStats" class="mt-0.5 text-[10px] font-semibold text-amber-400">ELO 1200 · 0%</div>
+          </div>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Arena -->
-  <main class="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-5 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-5">
+  <main class="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-5 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-5">
     
     <!-- Board Column -->
     <section class="flex flex-col items-center gap-2.5">
       <!-- Top Player Bar -->
-      <div id="topPlayerBar" class="flex w-full max-w-[540px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
+      <div class="flex w-full max-w-[530px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
         <div class="flex items-center gap-2.5">
-          <div id="topAvatar" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-sm font-extrabold text-amber-400 border border-slate-700">AI</div>
+          <img id="topAvatarImg" src="" alt="" class="hidden h-9 w-9 rounded-full object-cover border border-slate-700" />
+          <div id="topAvatarFallback" class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-extrabold text-amber-400 border border-slate-700">AI</div>
           <div>
             <div class="flex items-center gap-1.5">
               <span id="topName" class="text-xs font-extrabold text-white">الذكاء الاصطناعي (متوسط)</span>
               <span id="topBadge" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">AI</span>
+              <span id="topElo" class="text-[10px] font-semibold text-slate-400">1350</span>
             </div>
             <div id="topCaptured" class="mt-0.5 flex min-h-[16px] flex-wrap items-center gap-0.5 text-xs text-slate-300"></div>
           </div>
@@ -116,13 +152,15 @@
       </div>
 
       <!-- Bottom Player Bar -->
-      <div id="bottomPlayerBar" class="flex w-full max-w-[540px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
+      <div class="flex w-full max-w-[530px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
         <div class="flex items-center gap-2.5">
-          <div id="bottomAvatar" class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/20 text-sm font-extrabold text-amber-400 border border-amber-500/40">أنت</div>
+          <img id="bottomAvatarImg" src="" alt="" class="hidden h-9 w-9 rounded-full object-cover border border-amber-500/50" />
+          <div id="bottomAvatarFallback" class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/20 text-xs font-extrabold text-amber-400 border border-amber-500/40">أنت</div>
           <div>
             <div class="flex items-center gap-1.5">
-              <span id="bottomName" class="text-xs font-extrabold text-white">اللاعب</span>
+              <span id="bottomName" class="text-xs font-extrabold text-white">زائر</span>
               <span id="bottomBadge" class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">أبيض</span>
+              <span id="bottomElo" class="text-[10px] font-semibold text-amber-400">1200</span>
             </div>
             <div id="bottomCaptured" class="mt-0.5 flex min-h-[16px] flex-wrap items-center gap-0.5 text-xs text-slate-300"></div>
           </div>
@@ -133,7 +171,7 @@
       </div>
 
       <!-- Game Over Banner -->
-      <div id="gameOverBanner" class="hidden flex w-full max-w-[540px] items-center justify-between rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-3">
+      <div id="gameOverBanner" class="hidden flex w-full max-w-[530px] items-center justify-between rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-3">
         <div>
           <p id="gameOverTitle" class="text-sm font-extrabold text-amber-400"></p>
           <p id="gameOverReason" class="text-xs text-slate-200"></p>
@@ -144,109 +182,551 @@
       </div>
     </section>
 
-    <!-- Controls & Move History Sidebar -->
+    <!-- Controls, Move History & Live Match Chat Sidebar -->
     <aside class="flex flex-col gap-3">
       <div class="grid grid-cols-3 gap-2">
-        <button onclick="flipBoard()" class="flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900 py-2.5 text-xs font-bold hover:border-amber-500/50">
+        <button onclick="flipBoard()" class="flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900 py-2 text-xs font-bold hover:border-amber-500/50">
           <span>🔄 قلب الرقعة</span>
         </button>
-        <button id="undoBtn" onclick="undoMove()" class="flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900 py-2.5 text-xs font-bold hover:border-amber-500/50 disabled:opacity-40">
+        <button id="undoBtn" onclick="undoMove()" class="flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-900 py-2 text-xs font-bold hover:border-amber-500/50 disabled:opacity-40">
           <span>↩️ تراجع</span>
         </button>
-        <button id="resignBtn" onclick="resignGame()" class="flex items-center justify-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/10 py-2.5 text-xs font-bold text-rose-400 hover:bg-rose-500/20 disabled:opacity-40">
+        <button id="resignBtn" onclick="resignGame()" class="flex items-center justify-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20 disabled:opacity-40">
           <span>🏳️ انسحاب</span>
         </button>
       </div>
 
       <!-- Move History -->
-      <div class="flex h-72 flex-col rounded-xl border border-slate-800 bg-slate-900">
+      <div class="flex h-44 flex-col rounded-xl border border-slate-800 bg-slate-900">
         <div class="flex items-center justify-between border-b border-slate-800 px-3 py-2 text-xs font-bold">
           <span>سجل النقلات</span>
           <span id="moveCountLabel" class="text-slate-400">0 نقلة</span>
         </div>
         <div id="moveHistoryBox" class="flex-1 overflow-y-auto p-2 text-xs" dir="ltr">
-          <p class="py-12 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>
+          <p class="py-8 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>
         </div>
       </div>
 
+      <!-- Live Match Chat -->
+      <div class="flex h-56 flex-col rounded-xl border border-slate-800 bg-slate-900">
+        <div class="flex items-center justify-between border-b border-slate-800 px-3 py-2 text-xs font-bold">
+          <span class="flex items-center gap-1.5 text-amber-400">💬 محادثة المباراة المباشرة</span>
+          <span id="chatStatusLabel" class="text-[10px] text-slate-400">محلي / أونلاين</span>
+        </div>
+        <div id="chatMessagesBox" class="flex-1 space-y-2 overflow-y-auto p-2.5 text-xs">
+          <div class="rounded-lg bg-slate-800/60 px-2.5 py-1.5 text-center text-[11px] text-slate-400">
+            أرسل رسالة لخصمك أثناء اللعب أو استخدم الردود السريعة
+          </div>
+        </div>
+        <!-- Quick Emotes / Phrases -->
+        <div class="flex gap-1 overflow-x-auto border-t border-slate-800/80 px-2 py-1 text-[11px]">
+          <button onclick="sendQuickChat('بالتوفيق! 👋')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">بالتوفيق! 👋</button>
+          <button onclick="sendQuickChat('نقلة رائعة 👏')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">نقلة رائعة 👏</button>
+          <button onclick="sendQuickChat('أفكر... 🤔')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">أفكر... 🤔</button>
+          <button onclick="sendQuickChat('مباراة ممتعة 🔥')" class="shrink-0 rounded bg-slate-800 px-2 py-0.5 text-slate-300 hover:bg-slate-700">مباراة ممتعة 🔥</button>
+        </div>
+        <form onsubmit="handleSendChat(event)" class="flex gap-1.5 border-t border-slate-800 p-2">
+          <input id="chatInput" type="text" placeholder="اكتب رسالة لخصمك..." class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+          <button type="submit" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">إرسال</button>
+        </form>
+      </div>
+
       <!-- Status Tip -->
-      <div id="statusToast" class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5 text-center text-xs text-slate-300">
+      <div id="statusToast" class="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-center text-xs text-slate-300">
         جاهز للعب — دور الأبيض
       </div>
     </aside>
   </main>
 
-  <!-- Floating Draggable Front Camera -->
-  <div id="floatingCam" class="hidden fixed bottom-4 left-4 z-40 w-44 overflow-hidden rounded-2xl border-2 border-amber-500/60 bg-slate-950 shadow-2xl">
-    <div id="camDragHandle" class="flex cursor-move items-center justify-between bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-amber-400">
-      <span>الكاميرا المباشرة</span>
-      <button onclick="toggleCamera()" class="text-slate-400 hover:text-white">✕</button>
+  <!-- Floating Draggable & Resizable MY Camera -->
+  <div id="myCamBox" class="cam-box hidden bottom-4 left-4 w-48 h-36 rounded-2xl border-2 border-amber-500 bg-slate-950 overflow-hidden flex flex-col">
+    <div id="myCamHeader" class="flex cursor-move items-center justify-between bg-slate-900 px-2.5 py-1 text-[10px] font-extrabold text-amber-400 shrink-0">
+      <span>📹 كاميرتي (تظهر للخصم)</span>
+      <div class="flex items-center gap-1">
+        <button onclick="resizeCam('myCamBox', -40, -30)" title="تصغير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">-</button>
+        <button onclick="resizeCam('myCamBox', 40, 30)" title="تكبير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">+</button>
+        <button onclick="toggleMyCamera()" title="إغلاق" class="text-rose-400 hover:text-rose-300 mr-1">✕</button>
+      </div>
     </div>
-    <video id="camVideo" autoplay playsinline muted class="h-32 w-full object-cover scale-x-[-1]"></video>
+    <div class="relative flex-1 bg-black overflow-hidden">
+      <video id="myCamVideo" autoplay playsinline muted class="h-full w-full object-cover scale-x-[-1]"></video>
+      <div class="resize-grip" data-target="myCamBox" title="اسحب لتغيير الحجم"></div>
+    </div>
   </div>
 
-  <!-- New Game Setup Modal -->
+  <!-- Floating Draggable & Resizable OPPONENT Camera -->
+  <div id="oppCamBox" class="cam-box hidden top-20 left-4 w-52 h-40 rounded-2xl border-2 border-emerald-500 bg-slate-950 overflow-hidden flex flex-col">
+    <div id="oppCamHeader" class="flex cursor-move items-center justify-between bg-slate-900 px-2.5 py-1 text-[10px] font-extrabold text-emerald-400 shrink-0">
+      <span id="oppCamTitle">🎥 كاميرا الخصم المباشرة</span>
+      <div class="flex items-center gap-1">
+        <button onclick="resizeCam('oppCamBox', -40, -30)" title="تصغير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">-</button>
+        <button onclick="resizeCam('oppCamBox', 40, 30)" title="تكبير" class="rounded bg-slate-800 px-1.5 text-slate-200 hover:bg-slate-700">+</button>
+      </div>
+    </div>
+    <div class="relative flex-1 bg-black overflow-hidden">
+      <video id="oppCamVideo" autoplay playsinline class="h-full w-full object-cover"></video>
+      <div class="resize-grip" data-target="oppCamBox" title="اسحب لتغيير الحجم"></div>
+    </div>
+  </div>
+
+  <!-- New Game Setup Modal (AI / Offline / Online Random / Invite Friend by Name or Code) -->
   <div id="setupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-base font-extrabold text-white">إعداد مباراة جديدة</h2>
         <button onclick="closeSetupModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <div class="space-y-4 text-xs">
-        <div>
-          <label class="mb-1.5 block font-bold text-slate-300">وضع اللعب</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="optModeAi" onclick="selectSetupMode('ai')" class="rounded-xl border border-amber-500 bg-amber-500/20 py-2.5 font-extrabold text-amber-400">
-              🤖 ضد الذكاء الاصطناعي
-            </button>
-            <button type="button" id="optModeOffline" onclick="selectSetupMode('offline')" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 font-bold text-slate-300">
-              👥 لاعبان (نفس الجهاز)
-            </button>
-          </div>
-        </div>
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-3 gap-2 text-xs mb-4">
+        <button type="button" id="tabAi" onclick="switchSetupTab('ai')" class="rounded-xl border border-amber-500 bg-amber-500/20 py-2.5 font-extrabold text-amber-400">
+          🤖 الذكاء الاصطناعي
+        </button>
+        <button type="button" id="tabOnline" onclick="switchSetupTab('online')" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 font-bold text-slate-300">
+          🌐 أونلاين / صديق
+        </button>
+        <button type="button" id="tabOffline" onclick="switchSetupTab('offline')" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 font-bold text-slate-300">
+          👥 أوف لاين (جهاز واحد)
+        </button>
+      </div>
 
-        <div id="aiOptionsGroup">
+      <!-- Time Control (Shared) -->
+      <div class="mb-4 text-xs">
+        <label class="mb-1.5 block font-bold text-slate-300">وقت المباراة لكل لاعب</label>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-time="180" onclick="selectTime(180)" class="time-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">3 دقائق</button>
+          <button type="button" data-time="300" onclick="selectTime(300)" class="time-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">5 دقائق</button>
+          <button type="button" data-time="600" onclick="selectTime(600)" class="time-btn rounded-xl border border-amber-500 bg-amber-500/20 py-2 font-extrabold text-amber-400">10 دقائق</button>
+          <button type="button" data-time="0" onclick="selectTime(0)" class="time-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">مفتوح</button>
+        </div>
+      </div>
+
+      <!-- AI Panel -->
+      <div id="panelAi" class="space-y-4 text-xs">
+        <div>
           <label class="mb-1.5 block font-bold text-slate-300">مستوى الذكاء الاصطناعي</label>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" data-diff="easy" onclick="selectDiff('easy')" class="diff-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">سهل</button>
             <button type="button" data-diff="medium" onclick="selectDiff('medium')" class="diff-btn rounded-xl border border-amber-500 bg-amber-500/20 py-2 font-extrabold text-amber-400">متوسط</button>
             <button type="button" data-diff="hard" onclick="selectDiff('hard')" class="diff-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">صعب</button>
           </div>
-
-          <label class="mt-3 mb-1.5 block font-bold text-slate-300">اختر لونك</label>
+        </div>
+        <div>
+          <label class="mb-1.5 block font-bold text-slate-300">اختر لون قطعك</label>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="optColorW" onclick="selectPlayerColor('w')" class="rounded-xl border border-amber-500 bg-amber-500/20 py-2 font-extrabold text-amber-400">♔ الأبيض</button>
             <button type="button" id="optColorB" onclick="selectPlayerColor('b')" class="rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">♚ الأسود</button>
           </div>
         </div>
+        <button onclick="startAiGame()" class="w-full rounded-xl bg-amber-500 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition">
+          ابدأ اللعب ضد الذكاء الاصطناعي
+        </button>
+      </div>
 
-        <div>
-          <label class="mb-1.5 block font-bold text-slate-300">الوقت لكل لاعب</label>
-          <div class="grid grid-cols-4 gap-2">
-            <button type="button" data-time="180" onclick="selectTime(180)" class="time-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">3 د</button>
-            <button type="button" data-time="300" onclick="selectTime(300)" class="time-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">5 د</button>
-            <button type="button" data-time="600" onclick="selectTime(600)" class="time-btn rounded-xl border border-amber-500 bg-amber-500/20 py-2 font-extrabold text-amber-400">10 د</button>
-            <button type="button" data-time="0" onclick="selectTime(0)" class="time-btn rounded-xl border border-slate-700 bg-slate-800 py-2 font-bold text-slate-300">بلا وقت</button>
+      <!-- Online / Friends Panel -->
+      <div id="panelOnline" class="hidden space-y-4 text-xs">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2.5">
+          <p class="font-extrabold text-amber-400">1. إنشاء غرفة أونلاين ودعوة صديق</p>
+          <p class="text-[11px] text-slate-400">أنشئ غرفة واحصل على كود ورابط دعوة لإرساله لصديقك، أو دعه يبحث عن اسمك.</p>
+          <button onclick="createOnlineRoom()" class="w-full rounded-xl bg-amber-500 py-2.5 font-extrabold text-slate-950 hover:bg-amber-400">
+            إنشاء غرفة جديدة الآن
+          </button>
+          <div id="createdRoomResult" class="hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-2.5 text-center space-y-1.5">
+            <p class="text-[11px] text-emerald-300">تم إنشاء الغرفة! شارك الكود أو الرابط مع صديقك:</p>
+            <div class="flex items-center justify-center gap-2">
+              <span id="generatedRoomCode" class="font-mono text-base font-black tracking-widest text-white"></span>
+              <button onclick="copyInviteLink()" class="rounded bg-emerald-500 px-2.5 py-1 text-[11px] font-extrabold text-slate-950">نسخ الرابط</button>
+            </div>
           </div>
         </div>
 
-        <button onclick="startNewConfiguredGame()" class="w-full rounded-xl bg-amber-500 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition">
-          بدء المباراة الآن
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2.5">
+          <p class="font-extrabold text-sky-400">2. الانضمام بالكود أو البحث بالاسم</p>
+          <div class="flex gap-2">
+            <input id="joinCodeInput" type="text" maxlength="6" placeholder="أدخل كود الغرفة (مثال: A7K9P2)" class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono uppercase text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+            <button onclick="joinRoomByCode()" class="rounded-lg bg-sky-500 px-4 py-2 font-extrabold text-slate-950 hover:bg-sky-400">انضمام</button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input id="searchFriendInput" type="text" placeholder="ابحث باسم صديقك أو بريده..." class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+            <button onclick="searchFriendRooms()" class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 font-bold text-amber-400 hover:bg-amber-500/25">بحث</button>
+          </div>
+          <div id="friendSearchResults" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Offline Panel -->
+      <div id="panelOffline" class="hidden space-y-4 text-xs">
+        <p class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-slate-300">
+          العب مع صديقك وجهاً لوجه على نفس الجهاز بالتناوب (الأبيض أولاً ثم الأسود) مع ساعة توقيت لكل لاعب.
+        </p>
+        <button onclick="startOfflineGame()" class="w-full rounded-xl bg-amber-500 py-3 text-sm font-black text-slate-950 hover:bg-amber-400 transition">
+          بدء مباراة محلية (أوف لاين)
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Profile, Cloud Sync & OAuth Modal (Google / Facebook + Edit Name & Avatar + Match History) -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">الملف الشخصي والحساب السحابي</h2>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Social Sign Up / Login Section -->
+      <div id="authSection" class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-amber-400">تسجيل الدخول / إنشاء حساب سحابي</span>
+          <span id="authProviderBadge" class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">وضع محلي</span>
+        </div>
+        <p class="text-[11px] text-slate-400">سجّل الدخول بحساب Google أو Facebook لسحب اسمك وصورتك تلقائياً وحفظ سجل مبارياتك وتقييمك سحابياً.</p>
+        <div id="oauthButtonsRow" class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="signInWithProvider('google')" class="flex items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-xs font-extrabold text-slate-900 hover:bg-slate-100 transition">
+            <span>G</span>
+            <span>متابعة عبر Google</span>
+          </button>
+          <button onclick="signInWithProvider('facebook')" class="flex items-center justify-center gap-2 rounded-xl bg-[#1877F2] py-2.5 text-xs font-extrabold text-white hover:opacity-95 transition">
+            <span>f</span>
+            <span>متابعة عبر Facebook</span>
+          </button>
+        </div>
+        <button id="logoutBtn" onclick="signOutUser()" class="hidden w-full rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20">
+          تسجيل الخروج من الحساب السحابي
+        </button>
+      </div>
+
+      <!-- Edit Name & Avatar (Pulled from Email or Customized Anytime) -->
+      <div class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-3 text-xs">
+        <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
+        <div class="flex items-center gap-3">
+          <img id="profilePreviewImg" src="" alt="" class="hidden h-14 w-14 rounded-full object-cover border-2 border-amber-500" />
+          <div id="profilePreviewFallback" class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/20 text-xl font-black text-amber-400 border border-amber-500/40">👤</div>
+          <div class="flex-1 space-y-1.5">
+            <label class="inline-block cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-bold text-slate-200 hover:bg-slate-700">
+              <span>📷 رفع صورة جديدة</span>
+              <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
+            </label>
+            <button id="restoreEmailAvatarBtn" onclick="restoreOriginalAvatar()" class="hidden mr-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-bold text-amber-400">
+              استعادة صورة البريد
+            </button>
+            <p id="profileEmailText" class="text-[11px] text-slate-400">غير مرتبط ببريد إلكتروني بعد</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="profileNameInput" type="text" placeholder="اكتب اسمك الظاهر للاعبين..." class="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white focus:border-amber-500 focus:outline-none" />
+          <button onclick="saveProfileChanges()" class="rounded-lg bg-amber-500 px-4 py-2 font-extrabold text-slate-950 hover:bg-amber-400">حفظ</button>
+        </div>
+      </div>
+
+      <!-- Stats & Saved Match Records -->
+      <div class="space-y-2 text-xs">
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-2">
+            <div class="text-[10px] text-slate-400">التقييم ELO</div>
+            <div id="statElo" class="text-sm font-black text-amber-400">1200</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-2">
+            <div class="text-[10px] text-slate-400">فوز</div>
+            <div id="statWins" class="text-sm font-black text-emerald-400">0</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-2">
+            <div class="text-[10px] text-slate-400">خسارة</div>
+            <div id="statLosses" class="text-sm font-black text-rose-400">0</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-2">
+            <div class="text-[10px] text-slate-400">نسبة الفوز</div>
+            <div id="statWinRate" class="text-sm font-black text-sky-400">0%</div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <div class="mb-1.5 flex items-center justify-between font-bold text-slate-300">
+            <span>سجل المباريات المحفوظة</span>
+            <span id="recordsStorageBadge" class="text-[10px] text-slate-400">محفوظ محلياً وسحابياً</span>
+          </div>
+          <div id="matchRecordsList" class="max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-2">
+            <p class="py-4 text-center text-slate-500">لا توجد مباريات مسجلة بعد</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Configuration Modal (Optional if user connects their project) -->
   <script>
-    // Unicode Chess Pieces
+    // =========================================================================
+    // 1. CLOUD BACKEND CONFIG (Supabase OAuth + Realtime Rooms + Cloud Records)
+    // =========================================================================
+    const SUPABASE_URL = window.CHESS_SUPABASE_URL || "";
+    const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "";
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // =========================================================================
+    // 2. USER PROFILE & CLOUD/LOCAL STORAGE STATE
+    // =========================================================================
+    const STORAGE_KEY = "elite_chess_profile_v2";
+    let userProfile = {
+      id: "guest-" + Math.random().toString(36).slice(2, 10),
+      displayName: "لاعب الشطرنج",
+      email: "",
+      avatarUrl: "",
+      originalEmailAvatar: "",
+      provider: "guest", // 'guest' | 'google' | 'facebook'
+      elo: 1200,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      records: []
+    };
+
+    function loadLocalProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userProfile = { ...userProfile, ...parsed };
+        }
+      } catch {}
+      syncProfileUI();
+    }
+
+    async function persistProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile));
+      } catch {}
+      syncProfileUI();
+
+      // Cloud Sync if authenticated with Supabase
+      if (sb && userProfile.provider !== "guest") {
+        try {
+          await sb.from("chess_profiles").upsert({
+            id: userProfile.id,
+            display_name: userProfile.displayName,
+            email: userProfile.email,
+            avatar_url: userProfile.avatarUrl,
+            elo: userProfile.elo,
+            wins: userProfile.wins,
+            losses: userProfile.losses,
+            draws: userProfile.draws,
+            records: userProfile.records,
+            updated_at: new Date().toISOString()
+          });
+        } catch {}
+      }
+    }
+
+    async function initCloudAuth() {
+      if (!sb) return;
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        await applyAuthenticatedUser(data.session.user);
+      }
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) {
+          await applyAuthenticatedUser(session.user);
+        }
+      });
+    }
+
+    async function applyAuthenticatedUser(user) {
+      const meta = user.user_metadata || {};
+      const provider = user.app_metadata?.provider || "google";
+      const pulledName = meta.full_name || meta.name || user.email?.split("@")[0] || "لاعب";
+      const pulledAvatar = meta.avatar_url || meta.picture || "";
+
+      userProfile.id = user.id;
+      userProfile.email = user.email || "";
+      userProfile.provider = provider;
+      userProfile.originalEmailAvatar = pulledAvatar;
+
+      // Try loading saved cloud profile first
+      const { data: cloudRow } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
+      if (cloudRow) {
+        userProfile.displayName = cloudRow.display_name || pulledName;
+        userProfile.avatarUrl = cloudRow.avatar_url || pulledAvatar;
+        userProfile.elo = cloudRow.elo ?? 1200;
+        userProfile.wins = cloudRow.wins ?? 0;
+        userProfile.losses = cloudRow.losses ?? 0;
+        userProfile.draws = cloudRow.draws ?? 0;
+        userProfile.records = Array.isArray(cloudRow.records) ? cloudRow.records : [];
+      } else {
+        // First time Sign Up: automatically pull Name & Photo from Google/Facebook email
+        userProfile.displayName = pulledName;
+        userProfile.avatarUrl = pulledAvatar;
+        await persistProfile();
+      }
+      syncProfileUI();
+      showStatus(`مرحباً ${userProfile.displayName} — تم ربط حسابك السحابي`);
+    }
+
+    async function signInWithProvider(provider) {
+      if (sb) {
+        const { error } = await sb.auth.signInWithOAuth({
+          provider,
+          options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) showStatus("تعذر بدء تسجيل الدخول: " + error.message);
+        return;
+      }
+      // Fallback instant profile simulation if Supabase keys are not yet attached
+      const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
+      const email = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
+      if (!email) return;
+      const derivedName = email.split("@")[0].replace(/[._]/g, " ");
+      const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
+
+      userProfile.provider = provider;
+      userProfile.email = email.trim();
+      userProfile.displayName = derivedName || sampleName;
+      userProfile.avatarUrl = autoAvatar;
+      userProfile.originalEmailAvatar = autoAvatar;
+      await persistProfile();
+      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} وسحب الاسم والصورة`);
+    }
+
+    async function signOutUser() {
+      if (sb) await sb.auth.signOut();
+      userProfile.provider = "guest";
+      userProfile.email = "";
+      await persistProfile();
+      showStatus("تم تسجيل الخروج");
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        userProfile.avatarUrl = reader.result;
+        await persistProfile();
+        showStatus("تم تحديث صورتك الشخصية");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function restoreOriginalAvatar() {
+      if (!userProfile.originalEmailAvatar) return;
+      userProfile.avatarUrl = userProfile.originalEmailAvatar;
+      await persistProfile();
+      showStatus("تمت استعادة صورة البريد الأصلية");
+    }
+
+    async function saveProfileChanges() {
+      const newName = document.getElementById("profileNameInput").value.trim();
+      if (newName) {
+        userProfile.displayName = newName;
+        await persistProfile();
+        renderAll();
+        showStatus("تم حفظ التعديلات على الاسم والصورة");
+      }
+    }
+
+    function syncProfileUI() {
+      const total = userProfile.wins + userProfile.losses + userProfile.draws;
+      const winRate = total > 0 ? Math.round((userProfile.wins / total) * 100) : 0;
+
+      // Header
+      document.getElementById("headerUserName").textContent = userProfile.displayName;
+      document.getElementById("headerUserStats").textContent = `ELO ${userProfile.elo} · ${winRate}%`;
+      const hImg = document.getElementById("headerAvatarImg");
+      const hFb = document.getElementById("headerAvatarFallback");
+      if (userProfile.avatarUrl) {
+        hImg.src = userProfile.avatarUrl;
+        hImg.classList.remove("hidden");
+        hFb.classList.add("hidden");
+      } else {
+        hImg.classList.add("hidden");
+        hFb.classList.remove("hidden");
+      }
+
+      // Profile Modal
+      document.getElementById("profileNameInput").value = userProfile.displayName;
+      document.getElementById("profileEmailText").textContent = userProfile.email
+        ? `مرتبط بـ: ${userProfile.email}`
+        : "غير مرتبط ببريد إلكتروني بعد";
+
+      const pImg = document.getElementById("profilePreviewImg");
+      const pFb = document.getElementById("profilePreviewFallback");
+      if (userProfile.avatarUrl) {
+        pImg.src = userProfile.avatarUrl;
+        pImg.classList.remove("hidden");
+        pFb.classList.add("hidden");
+      } else {
+        pImg.classList.add("hidden");
+        pFb.classList.remove("hidden");
+      }
+
+      const restoreBtn = document.getElementById("restoreEmailAvatarBtn");
+      if (userProfile.originalEmailAvatar && userProfile.avatarUrl !== userProfile.originalEmailAvatar) {
+        restoreBtn.classList.remove("hidden");
+      } else {
+        restoreBtn.classList.add("hidden");
+      }
+
+      const isLoggedIn = userProfile.provider !== "guest";
+      document.getElementById("authProviderBadge").textContent = isLoggedIn
+        ? (userProfile.provider === "google" ? "Google متصل ✓" : "Facebook متصل ✓")
+        : "وضع محلي";
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isLoggedIn);
+
+      // Stats
+      document.getElementById("statElo").textContent = userProfile.elo;
+      document.getElementById("statWins").textContent = userProfile.wins;
+      document.getElementById("statLosses").textContent = userProfile.losses;
+      document.getElementById("statWinRate").textContent = winRate + "%";
+
+      // Records List
+      const listEl = document.getElementById("matchRecordsList");
+      if (!userProfile.records || userProfile.records.length === 0) {
+        listEl.innerHTML = '<p class="py-4 text-center text-slate-500">لا توجد مباريات مسجلة بعد</p>';
+      } else {
+        listEl.innerHTML = userProfile.records.slice(0, 20).map(r => {
+          const badgeColor = r.result === "win" ? "text-emerald-400" : r.result === "loss" ? "text-rose-400" : "text-amber-400";
+          const resLabel = r.result === "win" ? "فوز" : r.result === "loss" ? "خسارة" : "تعادل";
+          return `<div class="flex items-center justify-between rounded-lg bg-slate-900 px-2.5 py-1.5 border border-slate-800/80">
+            <div>
+              <span class="font-extrabold ${badgeColor}">${resLabel}</span>
+              <span class="text-slate-300"> ضد ${r.opponent}</span>
+              <div class="text-[10px] text-slate-500">${r.reason} · ${r.moves} نقلة</div>
+            </div>
+            <span class="text-[10px] text-slate-400">${r.date}</span>
+          </div>`;
+        }).join("");
+      }
+    }
+
+    async function recordCompletedMatch(winner, reason) {
+      if (mode === "offline") return;
+      const myResult = winner === "draw" ? "draw" : (winner === playerColor ? "win" : "loss");
+      if (myResult === "win") { userProfile.wins++; userProfile.elo += 12; }
+      else if (myResult === "loss") { userProfile.losses++; userProfile.elo = Math.max(400, userProfile.elo - 10); }
+      else { userProfile.draws++; }
+
+      const oppName = mode === "ai"
+        ? `الذكاء الاصطناعي (${aiDifficulty === "easy" ? "سهل" : aiDifficulty === "medium" ? "متوسط" : "صعب"})`
+        : (onlineRoom?.opponentName || "خصم أونلاين");
+
+      userProfile.records.unshift({
+        result: myResult,
+        opponent: oppName,
+        reason,
+        moves: chess.history().length,
+        date: new Date().toLocaleDateString("ar-EG")
+      });
+      await persistProfile();
+    }
+
+    // =========================================================================
+    // 3. CHESS ENGINE & BOARD STATE
+    // =========================================================================
     const PIECE_UNICODE = {
       w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
       b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
     };
-
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-
     const BOARD_THEMES = [
       { name: 'خشب الجوز', light: '#ecd9b9', dark: '#ae8258' },
       { name: 'الزمرد', light: '#eeeed2', dark: '#769656' },
@@ -254,9 +734,8 @@
       { name: 'السبج الداكن', light: '#94a3b8', dark: '#334155' }
     ];
 
-    // Game State
     let chess = new Chess();
-    let mode = 'ai'; // 'ai' | 'offline'
+    let mode = 'ai'; // 'ai' | 'offline' | 'online'
     let aiDifficulty = 'medium';
     let playerColor = 'w';
     let orientation = 'w';
@@ -271,19 +750,23 @@
     let soundEnabled = true;
     let isAiThinking = false;
 
-    // Clock State
     let timeControlSec = 600;
     let whiteTimeMs = 600000;
     let blackTimeMs = 600000;
     let clockInterval = null;
 
-    // Setup Modal Temp State
-    let setupMode = 'ai';
     let setupDiff = 'medium';
     let setupColor = 'w';
     let setupTime = 600;
 
-    // Web Audio Synthesizer for Sound Effects
+    // Online Room & PeerJS Video/Data State
+    let onlineRoom = null; // { code, myColor, opponentName, opponentAvatar, opponentElo, status }
+    let peer = null;
+    let dataConn = null;
+    let mediaCall = null;
+    let myStream = null;
+
+    // Sound Synthesizer
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playSound(type) {
       if (!soundEnabled) return;
@@ -300,24 +783,21 @@
         osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
       } else if (type === 'capture') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(180, now);
         osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
         gain.gain.setValueAtTime(0.28, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-        osc.start(now);
-        osc.stop(now + 0.19);
+        osc.start(now); osc.stop(now + 0.19);
       } else if (type === 'check') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(660, now);
         osc.frequency.setValueAtTime(880, now + 0.09);
         gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.23);
+        osc.start(now); osc.stop(now + 0.23);
       } else if (type === 'end') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(440, now);
@@ -325,8 +805,7 @@
         osc.frequency.setValueAtTime(659, now + 0.24);
         gain.gain.setValueAtTime(0.22, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-        osc.start(now);
-        osc.stop(now + 0.46);
+        osc.start(now); osc.stop(now + 0.46);
       }
     }
 
@@ -347,18 +826,13 @@
       if (timeControlSec === 0) return;
       clockInterval = setInterval(() => {
         if (gameOver || chess.history().length === 0) return;
+        if (mode === 'online' && onlineRoom?.status !== 'playing') return;
         if (chess.turn() === 'w') {
           whiteTimeMs -= 200;
-          if (whiteTimeMs <= 0) {
-            whiteTimeMs = 0;
-            endGame('b', 'انتهى وقت اللاعب الأبيض');
-          }
+          if (whiteTimeMs <= 0) { whiteTimeMs = 0; endGame('b', 'انتهى وقت اللاعب الأبيض'); }
         } else {
           blackTimeMs -= 200;
-          if (blackTimeMs <= 0) {
-            blackTimeMs = 0;
-            endGame('w', 'انتهى وقت اللاعب الأسود');
-          }
+          if (blackTimeMs <= 0) { blackTimeMs = 0; endGame('w', 'انتهى وقت اللاعب الأسود'); }
         }
         updatePlayerBars();
       }, 200);
@@ -367,29 +841,31 @@
     function getArabicGameOver() {
       if (!chess.game_over()) return null;
       if (chess.in_checkmate()) {
-        const winner = chess.turn() === 'w' ? 'b' : 'w';
-        return { winner, reason: 'كش مات!' };
+        return { winner: chess.turn() === 'w' ? 'b' : 'w', reason: 'كش مات!' };
       }
-      if (chess.in_stalemate()) return { winner: 'draw', reason: 'تعادل بالملك المخنوق (Stalemate)' };
+      if (chess.in_stalemate()) return { winner: 'draw', reason: 'تعادل بالملك المخنوق' };
       if (chess.in_threefold_repetition()) return { winner: 'draw', reason: 'تعادل بتكرار الوضعية ثلاث مرات' };
-      if (chess.insufficient_material()) return { winner: 'draw', reason: 'تعادل لعدم كفاية القطع للإماتة' };
+      if (chess.insufficient_material()) return { winner: 'draw', reason: 'تعادل لعدم كفاية القطع' };
       return { winner: 'draw', reason: 'انتهت المباراة بالتعادل' };
     }
 
     function endGame(winner, reason) {
+      if (gameOver) return;
       gameOver = { winner, reason };
       playSound('end');
       const banner = document.getElementById('gameOverBanner');
-      const title = document.getElementById('gameOverTitle');
-      const reasonEl = document.getElementById('gameOverReason');
       banner.classList.remove('hidden');
-      title.textContent = winner === 'draw' ? 'انتهت المباراة بالتعادل' : (winner === 'w' ? 'فاز اللاعب الأبيض!' : 'فاز اللاعب الأسود!');
-      reasonEl.textContent = reason;
+      document.getElementById('gameOverTitle').textContent =
+        winner === 'draw' ? 'انتهت المباراة بالتعادل' : (winner === 'w' ? 'فاز اللاعب الأبيض!' : 'فاز اللاعب الأسود!');
+      document.getElementById('gameOverReason').textContent = reason;
       showStatus(reason);
       updateControls();
+      void recordCompletedMatch(winner, reason);
     }
 
-    // Simple Minimax AI with Alpha-Beta Pruning
+    // =========================================================================
+    // 4. AI ENGINE (Minimax + Alpha-Beta)
+    // =========================================================================
     function evaluateBoard(game) {
       const board = game.board();
       let total = 0;
@@ -449,10 +925,7 @@
           return;
         }
         const moves = chess.moves({ verbose: true });
-        if (moves.length === 0) {
-          isAiThinking = false;
-          return;
-        }
+        if (moves.length === 0) { isAiThinking = false; return; }
 
         let chosen = moves[Math.floor(Math.random() * moves.length)];
         if (aiDifficulty !== 'easy') {
@@ -469,13 +942,15 @@
             }
           }
         }
-
         isAiThinking = false;
-        executeMove(chosen.from, chosen.to, chosen.promotion || 'q');
+        executeMove(chosen.from, chosen.to, chosen.promotion || 'q', false);
       }, 360);
     }
 
-    function executeMove(from, to, promotion) {
+    // =========================================================================
+    // 5. MOVE EXECUTION & ONLINE P2P / CLOUD SYNC
+    // =========================================================================
+    function executeMove(from, to, promotion, isRemote = false) {
       const mv = chess.move({ from, to, promotion });
       if (!mv) return false;
 
@@ -487,10 +962,7 @@
         explosionSquare = mv.to;
         playSound('capture');
         setTimeout(() => {
-          if (explosionSquare === mv.to) {
-            explosionSquare = null;
-            renderBoard();
-          }
+          if (explosionSquare === mv.to) { explosionSquare = null; renderBoard(); }
         }, 480);
       } else if (chess.in_check()) {
         playSound('check');
@@ -508,6 +980,18 @@
 
       renderAll();
 
+      // Send move to online opponent
+      if (!isRemote && mode === 'online' && dataConn && dataConn.open) {
+        dataConn.send({
+          type: 'move',
+          from: mv.from,
+          to: mv.to,
+          promotion: mv.promotion,
+          whiteTimeMs,
+          blackTimeMs
+        });
+      }
+
       if (!gameOver && mode === 'ai' && chess.turn() !== playerColor) {
         triggerAIMove();
       }
@@ -517,6 +1001,13 @@
     function handleSquareClick(sq) {
       if (gameOver || isAiThinking) return;
       if (mode === 'ai' && chess.turn() !== playerColor) return;
+      if (mode === 'online') {
+        if (!onlineRoom || onlineRoom.status !== 'playing') {
+          showStatus('بانتظار انضمام خصمك إلى الغرفة...');
+          return;
+        }
+        if (chess.turn() !== onlineRoom.myColor) return;
+      }
 
       if (selectedSquare) {
         const target = legalMoves.find(m => m.to === sq);
@@ -528,7 +1019,7 @@
             showPromotionPicker(piece.color);
             return;
           }
-          executeMove(selectedSquare, sq);
+          executeMove(selectedSquare, sq, 'q', false);
           return;
         }
       }
@@ -556,7 +1047,7 @@
           overlay.classList.add('hidden');
           const { from, to } = pendingPromotion;
           pendingPromotion = null;
-          executeMove(from, to, p);
+          executeMove(from, to, p, false);
         };
         box.appendChild(btn);
       });
@@ -568,6 +1059,376 @@
       document.getElementById('promotionOverlay').classList.add('hidden');
     }
 
+    // =========================================================================
+    // 6. ONLINE ROOMS (Invite by Code or Friend Name) + P2P VIDEO & CHAT
+    // =========================================================================
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function cleanupPeer() {
+      if (mediaCall) { try { mediaCall.close(); } catch {} mediaCall = null; }
+      if (dataConn) { try { dataConn.close(); } catch {} dataConn = null; }
+      if (peer) { try { peer.destroy(); } catch {} peer = null; }
+      document.getElementById('oppCamBox').classList.add('hidden');
+    }
+
+    function setupDataConnection(conn) {
+      dataConn = conn;
+      conn.on('open', () => {
+        // Exchange profile info
+        conn.send({
+          type: 'hello',
+          name: userProfile.displayName,
+          avatar: userProfile.avatarUrl,
+          elo: userProfile.elo,
+          timeControlSec
+        });
+        // If my camera is already open, call opponent immediately
+        if (myStream && peer) {
+          const call = peer.call(conn.peer, myStream);
+          attachOpponentStream(call);
+        }
+      });
+
+      conn.on('data', (msg) => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'hello') {
+          onlineRoom.opponentName = msg.name || 'صديق أونلاين';
+          onlineRoom.opponentAvatar = msg.avatar || '';
+          onlineRoom.opponentElo = msg.elo || 1200;
+          onlineRoom.status = 'playing';
+          if (typeof msg.timeControlSec === 'number') {
+            timeControlSec = msg.timeControlSec;
+            whiteTimeMs = timeControlSec * 1000;
+            blackTimeMs = timeControlSec * 1000;
+          }
+          document.getElementById('oppCamTitle').textContent = `🎥 كاميرا ${onlineRoom.opponentName}`;
+          closeSetupModal();
+          startClock();
+          renderAll();
+          appendChatMessage(onlineRoom.opponentName, 'انضم إلى المباراة! 👋', false);
+          showStatus(`بدأت المباراة أونلاين مع ${onlineRoom.opponentName}`);
+        } else if (msg.type === 'move') {
+          if (typeof msg.whiteTimeMs === 'number') whiteTimeMs = msg.whiteTimeMs;
+          if (typeof msg.blackTimeMs === 'number') blackTimeMs = msg.blackTimeMs;
+          executeMove(msg.from, msg.to, msg.promotion || 'q', true);
+        } else if (msg.type === 'chat') {
+          appendChatMessage(msg.sender || onlineRoom.opponentName, msg.text, false);
+        } else if (msg.type === 'resign') {
+          endGame(onlineRoom.myColor, `انسحب ${onlineRoom.opponentName}`);
+        } else if (msg.type === 'cam_closed') {
+          document.getElementById('oppCamBox').classList.add('hidden');
+          showStatus(`أغلق ${onlineRoom.opponentName} الكاميرا`);
+        }
+      });
+
+      conn.on('close', () => {
+        showStatus('انقطع اتصال الخصم');
+      });
+    }
+
+    function attachOpponentStream(call) {
+      mediaCall = call;
+      call.on('stream', (remoteStream) => {
+        const oppVideo = document.getElementById('oppCamVideo');
+        oppVideo.srcObject = remoteStream;
+        document.getElementById('oppCamBox').classList.remove('hidden');
+      });
+    }
+
+    async function createOnlineRoom() {
+      cleanupPeer();
+      const code = generateRoomCode();
+      const peerId = `elite-chess-room-${code}`;
+
+      mode = 'online';
+      playerColor = 'w';
+      orientation = 'w';
+      resetMatchBoard();
+      onlineRoom = {
+        code,
+        myColor: 'w',
+        opponentName: 'بانتظار انضمام صديقك...',
+        opponentAvatar: '',
+        opponentElo: 1200,
+        status: 'waiting'
+      };
+
+      document.getElementById('generatedRoomCode').textContent = code;
+      document.getElementById('createdRoomResult').classList.remove('hidden');
+      document.getElementById('roomCodeBadge').classList.remove('hidden');
+      document.getElementById('roomCodeBadge').classList.add('flex');
+      document.getElementById('roomCodeText').textContent = code;
+      document.getElementById('modeSubtitle').textContent = `غرفة أونلاين (${code})`;
+      renderAll();
+
+      // Save room directory entry if Supabase is connected (allows friend search by name)
+      if (sb) {
+        try {
+          await sb.from('chess_rooms').upsert({
+            invite_code: code,
+            host_id: userProfile.id,
+            host_name: userProfile.displayName,
+            host_email: userProfile.email,
+            status: 'waiting',
+            created_at: new Date().toISOString()
+          });
+        } catch {}
+      }
+
+      peer = new Peer(peerId);
+      peer.on('open', () => {
+        showStatus(`الغرفة ${code} جاهزة — شارك الرابط أو الكود مع صديقك`);
+      });
+      peer.on('connection', (conn) => {
+        setupDataConnection(conn);
+      });
+      peer.on('call', (call) => {
+        call.answer(myStream || undefined);
+        attachOpponentStream(call);
+      });
+    }
+
+    function joinRoomByCode(explicitCode) {
+      const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
+      if (!code || code.length < 4) {
+        showStatus('يرجى إدخال كود غرفة صحيح');
+        return;
+      }
+      cleanupPeer();
+      mode = 'online';
+      playerColor = 'b';
+      orientation = 'b';
+      resetMatchBoard();
+      onlineRoom = {
+        code,
+        myColor: 'b',
+        opponentName: 'جاري الاتصال بالمضيف...',
+        opponentAvatar: '',
+        opponentElo: 1200,
+        status: 'waiting'
+      };
+
+      document.getElementById('roomCodeBadge').classList.remove('hidden');
+      document.getElementById('roomCodeBadge').classList.add('flex');
+      document.getElementById('roomCodeText').textContent = code;
+      document.getElementById('modeSubtitle').textContent = `غرفة أونلاين (${code})`;
+      renderAll();
+
+      peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect(`elite-chess-room-${code}`, { reliable: true });
+        setupDataConnection(conn);
+      });
+      peer.on('call', (call) => {
+        call.answer(myStream || undefined);
+        attachOpponentStream(call);
+      });
+      peer.on('error', () => {
+        showStatus('تعذر العثور على الغرفة — تأكد أن صديقك أنشأها أولاً');
+      });
+    }
+
+    async function searchFriendRooms() {
+      const query = document.getElementById('searchFriendInput').value.trim();
+      const box = document.getElementById('friendSearchResults');
+      if (!query) return;
+
+      if (!sb) {
+        box.innerHTML = `<div class="rounded-lg bg-slate-900 p-2 text-[11px] text-slate-400">
+          للبحث الفوري بالاسم، أنشئ الغرفة وأرسل الكود لصديقك أو اربط قاعدة بيانات Supabase.
+        </div>`;
+        return;
+      }
+
+      const { data } = await sb
+        .from('chess_rooms')
+        .select('*')
+        .eq('status', 'waiting')
+        .or(`host_name.ilike.%${query}%,host_email.ilike.%${query}%`)
+        .limit(5);
+
+      if (!data || data.length === 0) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400">لا توجد غرف مفتوحة مطابقة لهذا الاسم حالياً</p>';
+        return;
+      }
+
+      box.innerHTML = data.map(r => `
+        <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5">
+          <div>
+            <div class="font-bold text-white">${r.host_name}</div>
+            <div class="text-[10px] text-slate-400">كود: ${r.invite_code}</div>
+          </div>
+          <button onclick="joinRoomByCode('${r.invite_code}')" class="rounded bg-amber-500 px-2.5 py-1 font-extrabold text-slate-950">انضمام</button>
+        </div>
+      `).join('');
+    }
+
+    function copyInviteLink() {
+      if (!onlineRoom?.code) return;
+      const url = `${window.location.origin}${window.location.pathname}?room=${onlineRoom.code}`;
+      navigator.clipboard?.writeText(url);
+      showStatus(`تم نسخ رابط الدعوة المباشر (${onlineRoom.code})`);
+    }
+
+    // =========================================================================
+    // 7. LIVE MATCH CHAT (Direct Messages Between Opponents)
+    // =========================================================================
+    function appendChatMessage(sender, text, isMe) {
+      const box = document.getElementById('chatMessagesBox');
+      const wrap = document.createElement('div');
+      wrap.className = `flex flex-col ${isMe ? 'items-start' : 'items-end'}`;
+      const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      wrap.innerHTML = `
+        <div class="max-w-[85%] rounded-xl px-2.5 py-1.5 ${isMe ? 'bg-amber-500/20 border border-amber-500/40 text-amber-100' : 'bg-slate-800 border border-slate-700 text-slate-100'}">
+          <div class="flex items-center justify-between gap-2 text-[10px] font-bold ${isMe ? 'text-amber-400' : 'text-emerald-400'}">
+            <span>${sender}</span>
+            <span class="text-slate-500 font-normal">${time}</span>
+          </div>
+          <p class="mt-0.5 break-words leading-relaxed">${escapeHtml(text)}</p>
+        </div>
+      `;
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function handleSendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendQuickChat(text);
+    }
+
+    function sendQuickChat(text) {
+      appendChatMessage(userProfile.displayName, text, true);
+      if (mode === 'online' && dataConn && dataConn.open) {
+        dataConn.send({ type: 'chat', sender: userProfile.displayName, text });
+      } else if (mode === 'ai') {
+        setTimeout(() => {
+          const replies = ['نقلة مثيرة للاهتمام! 🤖', 'أركز في الخطة القادمة...', 'حظاً موفقاً في هذه الجولة! ♟️'];
+          appendChatMessage('الذكاء الاصطناعي', replies[Math.floor(Math.random() * replies.length)], false);
+        }, 500);
+      }
+    }
+
+    // =========================================================================
+    // 8. FREE DRAGGABLE & RESIZABLE CAMERAS (My Camera + Opponent Camera)
+    // =========================================================================
+    async function toggleMyCamera() {
+      const box = document.getElementById('myCamBox');
+      const video = document.getElementById('myCamVideo');
+      const btn = document.getElementById('camBtn');
+
+      if (myStream) {
+        myStream.getTracks().forEach(t => t.stop());
+        myStream = null;
+        video.srcObject = null;
+        box.classList.add('hidden');
+        btn.classList.remove('border-amber-500', 'text-amber-400');
+        if (mediaCall) { try { mediaCall.close(); } catch {} mediaCall = null; }
+        if (dataConn && dataConn.open) dataConn.send({ type: 'cam_closed' });
+        return;
+      }
+
+      try {
+        myStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+        video.srcObject = myStream;
+        box.classList.remove('hidden');
+        btn.classList.add('border-amber-500', 'text-amber-400');
+
+        // Stream directly to online opponent if connected
+        if (peer && dataConn && dataConn.open) {
+          const call = peer.call(dataConn.peer, myStream);
+          attachOpponentStream(call);
+        }
+      } catch {
+        showStatus('تعذر فتح الكاميرا — يرجى السماح بالوصول للكاميرا من المتصفح');
+      }
+    }
+
+    function resizeCam(boxId, deltaW, deltaH) {
+      const box = document.getElementById(boxId);
+      const newW = Math.max(150, Math.min(440, box.offsetWidth + deltaW));
+      const newH = Math.max(115, Math.min(340, box.offsetHeight + deltaH));
+      box.style.width = newW + 'px';
+      box.style.height = newH + 'px';
+    }
+
+    function initFreeCameraControls(boxId, headerId) {
+      const box = document.getElementById(boxId);
+      const header = document.getElementById(headerId);
+      let isDragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      header.addEventListener('pointerdown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        isDragging = true;
+        const rect = box.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        box.style.bottom = 'auto';
+        box.style.right = 'auto';
+        box.style.left = origLeft + 'px';
+        box.style.top = origTop + 'px';
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const nextLeft = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, origLeft + (e.clientX - startX)));
+        const nextTop = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, origTop + (e.clientY - startY)));
+        box.style.left = nextLeft + 'px';
+        box.style.top = nextTop + 'px';
+      });
+
+      window.addEventListener('pointerup', () => { isDragging = false; });
+    }
+
+    // Corner Grip Free Resize
+    document.querySelectorAll('.resize-grip').forEach(grip => {
+      let resizing = false, startX = 0, startY = 0, startW = 0, startH = 0, startLeft = 0;
+      grip.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        resizing = true;
+        const box = document.getElementById(grip.dataset.target);
+        const rect = box.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        startW = rect.width;
+        startH = rect.height;
+        startLeft = rect.left;
+        box.style.bottom = 'auto';
+        box.style.right = 'auto';
+        box.style.left = startLeft + 'px';
+        box.style.top = rect.top + 'px';
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!resizing) return;
+        const box = document.getElementById(grip.dataset.target);
+        const dx = startX - e.clientX; // bottom-left corner drags leftward to widen
+        const dy = e.clientY - startY;
+        const newW = Math.max(150, Math.min(460, startW + dx));
+        const newH = Math.max(115, Math.min(360, startH + dy));
+        box.style.width = newW + 'px';
+        box.style.height = newH + 'px';
+        box.style.left = Math.max(6, startLeft - (newW - startW)) + 'px';
+      });
+      window.addEventListener('pointerup', () => { resizing = false; });
+    });
+
+    // =========================================================================
+    // 9. RENDERING & UI CONTROLS
+    // =========================================================================
     function renderBoard() {
       const boardEl = document.getElementById('chessBoard');
       boardEl.innerHTML = '';
@@ -647,14 +1508,12 @@
     function computeCaptured() {
       const initial = { p: 8, n: 2, b: 2, r: 2, q: 1 };
       const current = { w: { p:0, n:0, b:0, r:0, q:0 }, b: { p:0, n:0, b:0, r:0, q:0 } };
-      const board = chess.board();
-      for (const row of board) {
+      for (const row of chess.board()) {
         for (const cell of row) {
           if (cell && cell.type !== 'k') current[cell.color][cell.type]++;
         }
       }
-      const byWhite = [];
-      const byBlack = [];
+      const byWhite = [], byBlack = [];
       for (const type of ['q','r','b','n','p']) {
         for (let i = 0; i < Math.max(0, initial[type] - current.b[type]); i++) byWhite.push(PIECE_UNICODE.b[type]);
         for (let i = 0; i < Math.max(0, initial[type] - current.w[type]); i++) byBlack.push(PIECE_UNICODE.w[type]);
@@ -668,19 +1527,48 @@
       const isBottomMe = bottomColor === playerColor || mode === 'offline';
 
       const diffLabel = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
-      const aiTitle = `الذكاء الاصطناعي (${diffLabel})`;
+      const oppName = mode === 'ai'
+        ? `الذكاء الاصطناعي (${diffLabel})`
+        : mode === 'offline'
+          ? 'اللاعب الثاني'
+          : (onlineRoom?.opponentName || 'الخصم');
+      const oppElo = mode === 'ai'
+        ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750)
+        : (onlineRoom?.opponentElo || 1200);
 
-      document.getElementById('topName').textContent = isBottomMe
-        ? (mode === 'ai' ? aiTitle : 'اللاعب الثاني')
-        : 'أنت';
-      document.getElementById('topBadge').textContent = isBottomMe ? (mode === 'ai' ? 'AI' : 'محلي') : (topColor === 'w' ? 'أبيض' : 'أسود');
-      document.getElementById('topAvatar').textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت';
+      // Top Bar
+      document.getElementById('topName').textContent = isBottomMe ? oppName : userProfile.displayName;
+      document.getElementById('topBadge').textContent = isBottomMe
+        ? (mode === 'ai' ? 'AI' : mode === 'offline' ? 'محلي' : 'أونلاين')
+        : (topColor === 'w' ? 'أبيض' : 'أسود');
+      document.getElementById('topElo').textContent = isBottomMe ? oppElo : userProfile.elo;
 
+      const topAvatarUrl = isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl;
+      const topImg = document.getElementById('topAvatarImg');
+      const topFb = document.getElementById('topAvatarFallback');
+      if (topAvatarUrl) {
+        topImg.src = topAvatarUrl; topImg.classList.remove('hidden'); topFb.classList.add('hidden');
+      } else {
+        topImg.classList.add('hidden'); topFb.classList.remove('hidden');
+        topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت';
+      }
+
+      // Bottom Bar
       document.getElementById('bottomName').textContent = isBottomMe
-        ? (mode === 'offline' ? 'اللاعب الأول' : 'أنت')
-        : aiTitle;
+        ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName)
+        : oppName;
       document.getElementById('bottomBadge').textContent = bottomColor === 'w' ? 'أبيض' : 'أسود';
-      document.getElementById('bottomAvatar').textContent = isBottomMe ? '1' : 'AI';
+      document.getElementById('bottomElo').textContent = isBottomMe ? userProfile.elo : oppElo;
+
+      const bottomAvatarUrl = isBottomMe ? userProfile.avatarUrl : onlineRoom?.opponentAvatar;
+      const botImg = document.getElementById('bottomAvatarImg');
+      const botFb = document.getElementById('bottomAvatarFallback');
+      if (bottomAvatarUrl) {
+        botImg.src = bottomAvatarUrl; botImg.classList.remove('hidden'); botFb.classList.add('hidden');
+      } else {
+        botImg.classList.add('hidden'); botFb.classList.remove('hidden');
+        botFb.textContent = isBottomMe ? 'أنت' : 'AI';
+      }
 
       const captured = computeCaptured();
       document.getElementById('topCaptured').textContent = (topColor === 'w' ? captured.byWhite : captured.byBlack).join(' ');
@@ -702,18 +1590,16 @@
       document.getElementById('moveCountLabel').textContent = `${history.length} نقلة`;
       const box = document.getElementById('moveHistoryBox');
       if (history.length === 0) {
-        box.innerHTML = '<p class="py-12 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>';
+        box.innerHTML = '<p class="py-8 text-center text-slate-500" dir="rtl">ابدأ بتحريك قطعة لعرض سجل النقلات</p>';
         return;
       }
       let html = '<div class="space-y-1 font-mono">';
       for (let i = 0; i < history.length; i += 2) {
         const num = i / 2 + 1;
-        const w = history[i] || '';
-        const b = history[i + 1] || '';
         html += `<div class="grid grid-cols-[32px_1fr_1fr] rounded px-2 py-1 odd:bg-slate-800/50">
           <span class="text-slate-500">${num}.</span>
-          <span class="font-bold text-white">${w}</span>
-          <span class="font-bold text-slate-300">${b}</span>
+          <span class="font-bold text-white">${history[i] || ''}</span>
+          <span class="font-bold text-slate-300">${history[i + 1] || ''}</span>
         </div>`;
       }
       html += '</div>';
@@ -723,7 +1609,7 @@
 
     function updateControls() {
       const historyLen = chess.history().length;
-      document.getElementById('undoBtn').disabled = historyLen === 0 || isAiThinking;
+      document.getElementById('undoBtn').disabled = mode === 'online' || historyLen === 0 || isAiThinking;
       document.getElementById('resignBtn').disabled = Boolean(gameOver);
     }
 
@@ -734,24 +1620,13 @@
       updateControls();
     }
 
-    // Toolbar Actions
-    function flipBoard() {
-      orientation = orientation === 'w' ? 'b' : 'w';
-      renderAll();
-    }
+    function flipBoard() { orientation = orientation === 'w' ? 'b' : 'w'; renderAll(); }
 
     function undoMove() {
-      if (isAiThinking || chess.history().length === 0) return;
-      if (mode === 'ai' && chess.history().length >= 2) {
-        chess.undo();
-        chess.undo();
-      } else {
-        chess.undo();
-      }
-      selectedSquare = null;
-      legalMoves = [];
-      lastMove = null;
-      gameOver = null;
+      if (mode === 'online' || isAiThinking || chess.history().length === 0) return;
+      if (mode === 'ai' && chess.history().length >= 2) { chess.undo(); chess.undo(); }
+      else { chess.undo(); }
+      selectedSquare = null; legalMoves = []; lastMove = null; gameOver = null;
       document.getElementById('gameOverBanner').classList.add('hidden');
       showStatus('تم التراجع عن النقلة');
       renderAll();
@@ -761,6 +1636,9 @@
       if (gameOver) return;
       const resigning = mode === 'offline' ? chess.turn() : playerColor;
       const winner = resigning === 'w' ? 'b' : 'w';
+      if (mode === 'online' && dataConn && dataConn.open) {
+        dataConn.send({ type: 'resign' });
+      }
       endGame(winner, 'انسحاب');
     }
 
@@ -772,8 +1650,7 @@
 
     function toggleCoordinates() {
       showCoordinates = !showCoordinates;
-      const btn = document.getElementById('coordBtn');
-      btn.className = showCoordinates
+      document.getElementById('coordBtn').className = showCoordinates
         ? 'rounded-lg border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-xs font-bold text-amber-400'
         : 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-400';
       renderBoard();
@@ -784,62 +1661,24 @@
       document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
     }
 
-    // Floating Camera + Drag Support
-    let camStream = null;
-    async function toggleCamera() {
-      const container = document.getElementById('floatingCam');
-      const video = document.getElementById('camVideo');
-      const btn = document.getElementById('camBtn');
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-        video.srcObject = null;
-        container.classList.add('hidden');
-        btn.classList.remove('border-amber-500', 'text-amber-400');
-        return;
-      }
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        video.srcObject = camStream;
-        container.classList.remove('hidden');
-        btn.classList.add('border-amber-500', 'text-amber-400');
-      } catch {
-        showStatus('تعذر الوصول إلى الكاميرا — تأكد من منح الإذن');
-      }
-    }
-
-    (function enableCamDrag() {
-      const box = document.getElementById('floatingCam');
-      const handle = document.getElementById('camDragHandle');
-      let dragging = false, offsetX = 0, offsetY = 0;
-      handle.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        const rect = box.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, e.clientX - offsetX)) + 'px';
-        box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, e.clientY - offsetY)) + 'px';
-        box.style.bottom = 'auto';
-      });
-      window.addEventListener('pointerup', () => { dragging = false; });
-    })();
-
-    // Setup Modal Logic
+    // =========================================================================
+    // 10. MODALS & GAME STARTUP HELPERS
+    // =========================================================================
     function openSetupModal() { document.getElementById('setupModal').classList.remove('hidden'); }
     function closeSetupModal() { document.getElementById('setupModal').classList.add('hidden'); }
+    function openProfileModal() { syncProfileUI(); document.getElementById('profileModal').classList.remove('hidden'); }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
 
-    function selectSetupMode(m) {
-      setupMode = m;
-      document.getElementById('optModeAi').className = m === 'ai'
-        ? 'rounded-xl border border-amber-500 bg-amber-500/20 py-2.5 font-extrabold text-amber-400'
-        : 'rounded-xl border border-slate-700 bg-slate-800 py-2.5 font-bold text-slate-300';
-      document.getElementById('optModeOffline').className = m === 'offline'
-        ? 'rounded-xl border border-amber-500 bg-amber-500/20 py-2.5 font-extrabold text-amber-400'
-        : 'rounded-xl border border-slate-700 bg-slate-800 py-2.5 font-bold text-slate-300';
-      document.getElementById('aiOptionsGroup').style.display = m === 'ai' ? 'block' : 'none';
+    function switchSetupTab(tab) {
+      ['ai', 'online', 'offline'].forEach(t => {
+        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
+        const active = t === tab;
+        btn.className = active
+          ? 'rounded-xl border border-amber-500 bg-amber-500/20 py-2.5 font-extrabold text-amber-400'
+          : 'rounded-xl border border-slate-700 bg-slate-800 py-2.5 font-bold text-slate-300';
+        panel.classList.toggle('hidden', !active);
+      });
     }
 
     function selectDiff(d) {
@@ -872,15 +1711,10 @@
       });
     }
 
-    function startNewConfiguredGame() {
-      mode = setupMode;
-      aiDifficulty = setupDiff;
-      playerColor = mode === 'offline' ? 'w' : setupColor;
-      orientation = playerColor;
+    function resetMatchBoard() {
       timeControlSec = setupTime;
       whiteTimeMs = setupTime * 1000;
       blackTimeMs = setupTime * 1000;
-
       chess = new Chess();
       selectedSquare = null;
       legalMoves = [];
@@ -889,26 +1723,57 @@
       pendingPromotion = null;
       gameOver = null;
       isAiThinking = false;
-
       document.getElementById('gameOverBanner').classList.add('hidden');
-      const diffName = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
-      document.getElementById('modeSubtitle').textContent = mode === 'ai'
-        ? `ضد الذكاء الاصطناعي (${diffName})`
-        : 'لعب محلي (لاعبان على نفس الجهاز)';
+    }
 
+    function startAiGame() {
+      cleanupPeer();
+      onlineRoom = null;
+      document.getElementById('roomCodeBadge').classList.add('hidden');
+      mode = 'ai';
+      aiDifficulty = setupDiff;
+      playerColor = setupColor;
+      orientation = playerColor;
+      resetMatchBoard();
+      const diffName = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
+      document.getElementById('modeSubtitle').textContent = `ضد الذكاء الاصطناعي (${diffName})`;
       closeSetupModal();
       startClock();
       renderAll();
-      showStatus('بدأت المباراة — دور الأبيض');
-
-      if (mode === 'ai' && playerColor === 'b') {
-        triggerAIMove();
-      }
+      showStatus('بدأت المباراة ضد الذكاء الاصطناعي');
+      if (playerColor === 'b') triggerAIMove();
     }
 
-    // Initialize on load
+    function startOfflineGame() {
+      cleanupPeer();
+      onlineRoom = null;
+      document.getElementById('roomCodeBadge').classList.add('hidden');
+      mode = 'offline';
+      playerColor = 'w';
+      orientation = 'w';
+      resetMatchBoard();
+      document.getElementById('modeSubtitle').textContent = 'لعب محلي (لاعبان على نفس الجهاز)';
+      closeSetupModal();
+      startClock();
+      renderAll();
+      showStatus('بدأت المباراة المحلية — دور الأبيض');
+    }
+
+    // Boot
+    loadLocalProfile();
+    void initCloudAuth();
+    initFreeCameraControls('myCamBox', 'myCamHeader');
+    initFreeCameraControls('oppCamBox', 'oppCamHeader');
     startClock();
     renderAll();
+
+    // Auto-join if URL has ?room=CODE
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteParam = urlParams.get('room');
+    if (inviteParam) {
+      window.history.replaceState({}, '', window.location.pathname);
+      joinRoomByCode(inviteParam);
+    }
   </script>
 </body>
 </html>
