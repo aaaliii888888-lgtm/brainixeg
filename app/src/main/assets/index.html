@@ -72,13 +72,75 @@
       background: linear-gradient(135deg, transparent 50%, #f59e0b 50%);
       border-bottom-left-radius: 0.75rem;
     }
-    /* Messenger-style floating chat bubble */
     .messenger-bubble {
       position: fixed;
       bottom: 22px;
       right: 22px;
       z-index: 46;
       touch-action: none;
+    }
+
+    @keyframes slideInRight {
+      0% { transform: translateX(90px) scale(0.8); opacity: 0; }
+      70% { transform: translateX(-8px) scale(1.04); opacity: 1; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      0% { transform: translateX(-90px) scale(0.8); opacity: 0; }
+      70% { transform: translateX(8px) scale(1.04); opacity: 1; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes vsSlam {
+      0% { transform: scale(3.2) rotate(-14deg); opacity: 0; filter: brightness(2.5); }
+      65% { transform: scale(0.9) rotate(4deg); opacity: 1; filter: brightness(1.3); }
+      82% { transform: scale(1.08) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+    }
+    @keyframes firePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.14) rotate(6deg); opacity: 1; }
+    }
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.05); }
+    }
+    @keyframes winnerGlow {
+      0%, 100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.75), 0 0 45px rgba(59, 130, 246, 0.65); }
+      50% { box-shadow: 0 0 36px rgba(250, 204, 21, 1), 0 0 65px rgba(59, 130, 246, 0.95); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(480px) rotate(720deg); opacity: 0; }
+    }
+    .anim-slide-right { animation: slideInRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-slide-left { animation: slideInLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-vs-slam { animation: vsSlam 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+    .anim-fire-pulse { animation: firePulse 1.6s ease-in-out infinite; }
+    .anim-trophy { animation: trophyFloat 2.2s ease-in-out infinite; }
+    .anim-winner-ring { animation: winnerGlow 1.8s ease-in-out infinite; }
+
+    .text-stroke-dark {
+      text-shadow: 0 2px 0 #090d16, 0 -2px 0 #090d16, 2px 0 0 #090d16, -2px 0 0 #090d16, 0 5px 12px rgba(0,0,0,0.85);
+    }
+    .vs-gold-text {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 38%, #f59e0b 75%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #78350f) drop-shadow(0 0 22px rgba(245, 158, 11, 0.95));
+    }
+    .loser-silver-text {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 45%, #94a3b8 85%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #0f172a) drop-shadow(0 4px 10px rgba(0,0,0,0.85));
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
     }
   </style>
 </head>
@@ -98,7 +160,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5">
-        <!-- Room Code Copy Badge -->
         <button id="roomCodeBadge" onclick="copyInviteLink()" class="hidden items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-extrabold text-amber-400 hover:bg-amber-500/25">
           <span>📋 رمز الغرفة:</span>
           <span id="roomCodeText" class="font-mono tracking-wider"></span>
@@ -108,12 +169,10 @@
           <span>+ مباراة جديدة</span>
         </button>
 
-        <!-- Cycle Piece Style -->
         <button onclick="cyclePieceStyle()" id="pieceStyleBtn" title="تغيير شكل قطع الشطرنج" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-extrabold text-amber-300 hover:bg-amber-500/20">
           ♟️ <span id="pieceStyleLabel" class="hidden md:inline">ملكي 3D</span>
         </button>
 
-        <!-- Move History Drawer Button -->
         <button onclick="toggleHistoryModal()" id="historyBtn" title="سجل النقلات" class="relative rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:border-amber-500/60 hover:text-amber-400">
           <span>📜</span>
           <span id="headerMoveBadge" class="ml-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[10px] font-black text-amber-400">0</span>
@@ -135,7 +194,6 @@
           📷 الكاميرا
         </button>
 
-        <!-- Profile / Login Button -->
         <button onclick="openProfileModal()" class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1 hover:border-amber-500/60 transition">
           <img id="headerAvatarImg" src="" alt="" class="hidden h-7 w-7 rounded-full object-cover border border-amber-500/50" />
           <div id="headerAvatarFallback" class="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/20 text-xs font-extrabold text-amber-400">👤</div>
@@ -169,7 +227,7 @@
       </div>
     </div>
 
-    <!-- Chess Board -->
+    <!-- Chess Board + Cinematic VS & Game Over Overlays -->
     <div id="boardFrame" class="relative rounded-2xl border-4 border-slate-800 bg-slate-900 p-1.5 shadow-2xl">
       <div id="chessBoard" class="board-grid overflow-hidden rounded-xl" dir="ltr"></div>
 
@@ -179,6 +237,143 @@
           <p class="mb-3 text-xs font-extrabold text-amber-400">اختر قطعة الترقية</p>
           <div id="promotionChoices" class="flex gap-3"></div>
           <button onclick="cancelPromotion()" class="mt-3 text-xs text-slate-400 hover:text-white">إلغاء</button>
+        </div>
+      </div>
+
+      <!-- CINEMATIC VS INTRO OVERLAY -->
+      <div id="vsIntroOverlay" onclick="hideVsIntro()" class="hidden absolute inset-1.5 z-30 flex flex-col items-center justify-between overflow-hidden rounded-xl bg-slate-950/55 backdrop-blur-[2px] p-3 sm:p-5 cursor-pointer select-none">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_50%,rgba(59,130,246,0.42),transparent_48%),radial-gradient(circle_at_22%_50%,rgba(239,68,68,0.45),transparent_48%)]"></div>
+
+        <div class="relative z-10 flex flex-col items-center pt-1 anim-trophy">
+          <div class="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-amber-300 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 text-2xl sm:text-3xl shadow-[0_0_25px_rgba(245,158,11,0.9)]">
+            🏆
+          </div>
+        </div>
+
+        <div class="relative z-10 flex w-full items-center justify-between gap-1 sm:gap-2 px-1">
+          <div class="anim-slide-right flex flex-1 flex-col items-center text-center">
+            <div class="relative">
+              <div class="anim-fire-pulse absolute -inset-2 rounded-full bg-gradient-to-tr from-blue-600 via-cyan-400 to-sky-300 blur-md opacity-90"></div>
+              <img id="vsP1Img" src="" alt="" class="hidden relative h-20 w-20 sm:h-28 sm:w-28 rounded-full border-4 border-sky-300 object-cover shadow-2xl" />
+              <div id="vsP1Fallback" class="relative flex h-20 w-20 sm:h-28 sm:w-28 items-center justify-center rounded-full border-4 border-sky-300 bg-gradient-to-br from-blue-700 to-slate-900 text-3xl sm:text-4xl font-black text-white shadow-2xl">
+                ♔
+              </div>
+              <span id="vsP1ColorBadge" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-sky-300 bg-blue-950 px-2 py-0.5 text-[10px] font-extrabold text-sky-200 shadow">
+                أبيض
+              </span>
+            </div>
+            <div class="mt-2.5 w-full max-w-[140px] -skew-x-6 rounded-lg border-2 border-sky-300 bg-gradient-to-r from-blue-800 via-blue-600 to-cyan-600 px-2 py-1 shadow-[0_6px_16px_rgba(37,99,235,0.75)]">
+              <p id="vsP1Name" class="skew-x-6 truncate text-xs sm:text-sm font-black text-white text-stroke-dark">اللاعب الأول</p>
+            </div>
+          </div>
+
+          <div class="anim-vs-slam relative flex flex-col items-center justify-center px-1">
+            <div class="pointer-events-none absolute h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-gradient-to-r from-blue-500 via-amber-500 to-red-600 opacity-65 blur-xl"></div>
+            <span class="relative font-black italic text-5xl sm:text-7xl tracking-tighter vs-gold-text leading-none" dir="ltr">VS</span>
+          </div>
+
+          <div class="anim-slide-left flex flex-1 flex-col items-center text-center">
+            <div class="relative">
+              <div class="anim-fire-pulse absolute -inset-2 rounded-full bg-gradient-to-tr from-red-700 via-orange-500 to-amber-400 blur-md opacity-90"></div>
+              <img id="vsP2Img" src="" alt="" class="hidden relative h-20 w-20 sm:h-28 sm:w-28 rounded-full border-4 border-rose-300 object-cover shadow-2xl" />
+              <div id="vsP2Fallback" class="relative flex h-20 w-20 sm:h-28 sm:w-28 items-center justify-center rounded-full border-4 border-rose-300 bg-gradient-to-br from-rose-800 to-slate-900 text-3xl sm:text-4xl font-black text-white shadow-2xl">
+                ♚
+              </div>
+              <span id="vsP2ColorBadge" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-rose-300 bg-rose-950 px-2 py-0.5 text-[10px] font-extrabold text-rose-200 shadow">
+                أسود
+              </span>
+            </div>
+            <div class="mt-2.5 w-full max-w-[140px] -skew-x-6 rounded-lg border-2 border-rose-300 bg-gradient-to-r from-red-800 via-red-600 to-orange-600 px-2 py-1 shadow-[0_6px_16px_rgba(220,38,38,0.75)]">
+              <p id="vsP2Name" class="skew-x-6 truncate text-xs sm:text-sm font-black text-white text-stroke-dark">اللاعب الثاني</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center gap-1 pb-1">
+          <div class="-skew-x-6 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-red-800 via-red-600 to-orange-600 px-5 py-1 shadow-[0_6px_20px_rgba(239,68,68,0.85)]">
+            <span class="block skew-x-6 text-sm sm:text-base font-black text-white text-stroke-dark">🔥 مواجهة نارية 🔥</span>
+          </div>
+          <div class="rounded-full border border-amber-400/80 bg-slate-950/90 px-4 py-0.5 text-[11px] sm:text-xs font-extrabold text-amber-300 shadow">
+            ★ تحدي جديد ★
+          </div>
+        </div>
+      </div>
+
+      <!-- CINEMATIC GAME OVER OVERLAY -->
+      <div id="gameOverOverlay" class="hidden absolute inset-1.5 z-30 flex flex-col items-center justify-between overflow-hidden rounded-xl bg-slate-950/60 backdrop-blur-[2px] p-2.5 sm:p-4 select-none">
+        <div id="confettiContainer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl drop-shadow-[0_2px_8px_rgba(250,204,21,0.9)] -mb-2 z-10">👑</span>
+          <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-red-600 via-red-700 to-red-900 px-5 py-1 shadow-[0_6px_22px_rgba(220,38,38,0.85)]">
+            <span dir="ltr" class="font-black text-lg sm:text-2xl tracking-wide text-white text-stroke-dark">Game Over</span>
+          </div>
+          <p id="overlayReasonText" class="mt-1 rounded-full bg-slate-950/85 px-3 py-0.5 text-[11px] font-extrabold text-amber-300 border border-amber-500/40">
+            كش مات!
+          </p>
+        </div>
+
+        <div class="relative z-10 flex w-full items-center justify-between gap-1 sm:gap-2 my-auto">
+          <div class="anim-slide-right flex flex-1 flex-col items-center text-center">
+            <div class="relative">
+              <span id="winnerCrownIcon" class="absolute -top-6 left-1/2 -translate-x-1/2 text-2xl sm:text-3xl drop-shadow-[0_3px_8px_rgba(250,204,21,1)] z-20">👑</span>
+              <div class="anim-winner-ring relative rounded-full border-4 border-amber-300 bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-500 p-1">
+                <img id="winnerAvatarImg" src="" alt="" class="hidden h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover bg-slate-900" />
+                <div id="winnerAvatarFallback" class="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-700 to-slate-950 text-2xl sm:text-3xl font-black text-amber-300">
+                  ♔
+                </div>
+              </div>
+              <span class="absolute -bottom-1 -right-2 text-base sm:text-xl">🌿</span>
+              <span class="absolute -bottom-1 -left-2 text-base sm:text-xl scale-x-[-1]">🌿</span>
+            </div>
+
+            <div class="mt-2 w-full max-w-[140px] rounded-lg border-2 border-amber-300 bg-gradient-to-r from-blue-800 via-blue-600 to-blue-800 px-2 py-0.5 shadow-lg">
+              <p id="winnerNameText" class="truncate text-xs sm:text-sm font-black text-white text-stroke-dark">الفائز</p>
+            </div>
+
+            <div class="mt-0.5 flex flex-col items-center">
+              <span id="winnerStatusLabel" dir="ltr" class="font-black text-xl sm:text-2xl tracking-wider vs-gold-text leading-tight">WINNER 🏆</span>
+              <div id="winnerStarsRow" class="flex items-center gap-0.5 text-xs sm:text-sm drop-shadow">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="anim-trophy hidden xs:flex sm:flex flex-col items-center justify-center px-1">
+            <div class="flex h-14 w-14 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-500 to-amber-800 text-3xl sm:text-4xl shadow-[0_0_30px_rgba(250,204,21,0.9)]">
+              🏆
+            </div>
+          </div>
+
+          <div class="anim-slide-left flex flex-1 flex-col items-center text-center">
+            <div class="relative">
+              <span id="loserCrownIcon" class="absolute -top-6 left-1/2 -translate-x-1/2 text-xl sm:text-2xl grayscale brightness-125 drop-shadow z-20">👑</span>
+              <div class="relative rounded-full border-4 border-slate-300 bg-gradient-to-tr from-slate-500 via-slate-200 to-slate-500 p-1 shadow-[0_0_18px_rgba(148,163,184,0.6)]">
+                <img id="loserAvatarImg" src="" alt="" class="hidden h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover grayscale-[35%] bg-slate-900" />
+                <div id="loserAvatarFallback" class="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-2xl sm:text-3xl font-black text-slate-300">
+                  ♚
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-2 w-full max-w-[140px] rounded-lg border-2 border-slate-300 bg-gradient-to-r from-red-800 via-red-600 to-red-800 px-2 py-0.5 shadow-lg">
+              <p id="loserNameText" class="truncate text-xs sm:text-sm font-black text-white text-stroke-dark">الخاسر</p>
+            </div>
+
+            <div class="mt-0.5 flex flex-col items-center">
+              <span id="loserStatusLabel" dir="ltr" class="font-black text-xl sm:text-2xl tracking-wider loser-silver-text leading-tight">LOSER</span>
+              <span class="text-xs opacity-80">💔♟️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center gap-2 pt-1">
+          <button onclick="openSetupModal()" class="rounded-xl border-2 border-amber-200 bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-1.5 text-xs sm:text-sm font-black text-slate-950 shadow-lg hover:scale-105 transition">
+            🔄 مباراة جديدة
+          </button>
+          <button onclick="dismissGameOverOverlay()" class="rounded-xl border border-slate-600 bg-slate-900/90 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-800 transition">
+            معاينة الرقعة
+          </button>
         </div>
       </div>
     </div>
@@ -226,13 +421,18 @@
         <p id="gameOverTitle" class="text-sm font-extrabold text-amber-400"></p>
         <p id="gameOverReason" class="text-xs text-slate-200"></p>
       </div>
-      <button onclick="openSetupModal()" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">
-        مباراة جديدة
-      </button>
+      <div class="flex gap-2">
+        <button onclick="reopenGameOverOverlay()" class="rounded-lg border border-amber-400/60 bg-slate-900 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-slate-800">
+          بطاقة النتيجة
+        </button>
+        <button onclick="openSetupModal()" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400">
+          مباراة جديدة
+        </button>
+      </div>
     </div>
   </main>
 
-  <!-- Move History Modal (Opened from History Icon) -->
+  <!-- Move History Modal -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-2xl">
       <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-2.5">
@@ -251,7 +451,6 @@
 
   <!-- Messenger-Style Floating Chat Bubble + Pop-up Chat Window -->
   <div id="messengerBubble" class="messenger-bubble flex flex-col items-end gap-2.5">
-    <!-- Chat Pop-up Window -->
     <div id="chatPopupWindow" class="hidden w-80 sm:w-88 flex-col overflow-hidden rounded-2xl border border-amber-500/40 bg-slate-900 shadow-2xl">
       <div id="chatPopupHeader" class="flex cursor-move items-center justify-between bg-gradient-to-l from-amber-500 to-orange-500 px-3.5 py-2.5 text-xs font-extrabold text-slate-950">
         <div class="flex items-center gap-2">
@@ -267,7 +466,6 @@
         </div>
       </div>
 
-      <!-- Quick Emotes -->
       <div class="flex gap-1 overflow-x-auto border-t border-slate-800 bg-slate-900 px-2 py-1.5 text-[11px]">
         <button onclick="sendQuickChat('بالتوفيق! 👋')" class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-slate-300 hover:bg-slate-700">بالتوفيق! 👋</button>
         <button onclick="sendQuickChat('نقلة قوية 👏')" class="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-slate-300 hover:bg-slate-700">نقلة قوية 👏</button>
@@ -281,7 +479,6 @@
       </form>
     </div>
 
-    <!-- Floating Circular Bubble (Messenger Style) -->
     <button id="chatBubbleBtn" onclick="handleBubbleClick()" title="محادثة المباراة (اسحب للتحريك)" class="relative flex h-14 w-14 cursor-grab active:cursor-grabbing items-center justify-center rounded-full border-2 border-amber-300 bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-2xl text-slate-950 shadow-2xl hover:scale-105 transition-transform">
       <span>💬</span>
       <span id="unreadChatBadge" class="hidden absolute -top-1 -left-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white shadow">1</span>
@@ -441,7 +638,10 @@
       </div>
 
       <div class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-3 text-xs">
-        <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
+          <span id="cloudSyncStatusBadge" class="text-[10px] font-bold text-slate-400"></span>
+        </div>
         <div class="flex items-center gap-3">
           <img id="profilePreviewImg" src="" alt="" class="hidden h-14 w-14 rounded-full object-cover border-2 border-amber-500" />
           <div id="profilePreviewFallback" class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/20 text-xl font-black text-amber-400 border border-amber-500/40">👤</div>
@@ -496,15 +696,8 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. ATTRACTIVE CHESS PIECE STYLES (Royal 3D SVG, Staunton Classic, Neo)
-    // =========================================================================
     const PIECE_STYLES = ['royal3d', 'staunton', 'neo'];
-    const PIECE_STYLE_NAMES = {
-      royal3d: 'ملكي 3D',
-      staunton: 'كلاسيكي فاخر',
-      neo: 'نيو عصري'
-    };
+    const PIECE_STYLE_NAMES = { royal3d: 'ملكي 3D', staunton: 'كلاسيكي فاخر', neo: 'نيو عصري' };
     const PIECE_UNICODE = {
       w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
       b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
@@ -519,15 +712,12 @@
       }
 
       if (styleMode === 'neo') {
-        const bgGrad = isWhite
-          ? 'linear-gradient(145deg, #ffffff, #e2e8f0)'
-          : 'linear-gradient(145deg, #334155, #090d16)';
+        const bgGrad = isWhite ? 'linear-gradient(145deg, #ffffff, #e2e8f0)' : 'linear-gradient(145deg, #334155, #090d16)';
         const borderCol = isWhite ? '#f59e0b' : '#38bdf8';
         const glyphCol = isWhite ? '#0f172a' : '#f8fafc';
         return `<div class="piece-wrap"><div class="flex h-[78%] w-[78%] items-center justify-center rounded-2xl shadow-lg" style="background:${bgGrad}; border:2px solid ${borderCol}; color:${glyphCol}; box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.5);"><span class="text-2xl sm:text-4xl font-black leading-none">${PIECE_UNICODE[piece.color][piece.type]}</span></div></div>`;
       }
 
-      // Default: 'royal3d' sculpted SVG pieces with metallic/ivory shading & drop base
       const fillTop = isWhite ? '#fffdf7' : '#334155';
       const fillBot = isWhite ? '#cbd5e1' : '#090d16';
       const strokeCol = isWhite ? '#1e293b' : '#f59e0b';
@@ -571,53 +761,46 @@
       </div>`;
     }
 
-    // =========================================================================
-    // 2. STRONG SYNTHESIZED SOUNDS (Domino Clack Turn Start, Move, Explosion)
-    // =========================================================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    // Domino pieces clacking against each other when a chess turn starts
-    function playDominoTurnSound() {
+    function playVsClashSound() {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const offsets = [0, 0.065, 0.125];
-      const freqs = [1350, 1620, 1180];
+      const sub = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      sub.type = 'sawtooth';
+      sub.frequency.setValueAtTime(140, now + 0.12);
+      sub.frequency.exponentialRampToValueAtTime(34, now + 0.78);
+      subGain.gain.setValueAtTime(0.01, now);
+      subGain.gain.linearRampToValueAtTime(0.85, now + 0.15);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+      sub.connect(subGain);
+      subGain.connect(audioCtx.destination);
+      sub.start(now + 0.1);
+      sub.stop(now + 0.88);
+    }
 
-      offsets.forEach((dt, idx) => {
-        // Sharp ivory/resin domino tap transient
+    function playVictoryFanfare(isDraw = false) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = isDraw ? [392.0, 440.0, 392.0, 523.25] : [523.25, 659.25, 783.99, 1046.5];
+      const times = [0, 0.14, 0.28, 0.44];
+      const durations = [0.16, 0.16, 0.18, 0.65];
+
+      notes.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const g = audioCtx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freqs[idx], now + dt);
-        osc.frequency.exponentialRampToValueAtTime(240, now + dt + 0.045);
-
-        gain.gain.setValueAtTime(0.45, now + dt);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.05);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + dt);
-        osc.stop(now + dt + 0.055);
-
-        // Short click noise burst for domino body collision
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buf;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1900 + idx * 250, now + dt);
-        filter.Q.setValueAtTime(3.2, now + dt);
-        const nGain = audioCtx.createGain();
-        nGain.gain.setValueAtTime(0.55, now + dt);
-        nGain.gain.exponentialRampToValueAtTime(0.01, now + dt + 0.025);
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(audioCtx.destination);
-        noise.start(now + dt);
+        osc.frequency.setValueAtTime(freq, now + times[idx]);
+        g.gain.setValueAtTime(0.001, now + times[idx]);
+        g.gain.linearRampToValueAtTime(0.32, now + times[idx] + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, now + times[idx] + durations[idx]);
+        osc.connect(g);
+        osc.connect(audioCtx.destination);
+        osc.start(now + times[idx]);
+        osc.stop(now + times[idx] + durations[idx] + 0.02);
       });
     }
 
@@ -625,103 +808,141 @@
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
+      if (type === 'vs') { playVsClashSound(); return; }
+      if (type === 'end') { playVictoryFanfare(false); return; }
 
-      if (type === 'turn') {
-        playDominoTurnSound();
-        return;
-      }
-
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       if (type === 'move') {
-        // Strong wooden piece thud + crisp snap
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(360, now);
         osc.frequency.exponentialRampToValueAtTime(95, now + 0.12);
         gain.gain.setValueAtTime(0.55, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.14);
-
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.04);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.3));
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(900, now);
-        const snapGain = audioCtx.createGain();
-        snapGain.gain.setValueAtTime(0.45, now);
-        snapGain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
-        src.connect(hp);
-        hp.connect(snapGain);
-        snapGain.connect(audioCtx.destination);
-        src.start(now);
       } else if (type === 'capture') {
-        // Heavy bass boom + explosive blast noise
-        const sub = audioCtx.createOscillator();
-        const subGain = audioCtx.createGain();
-        sub.type = 'sawtooth';
-        sub.frequency.setValueAtTime(160, now);
-        sub.frequency.exponentialRampToValueAtTime(32, now + 0.38);
-        subGain.gain.setValueAtTime(0.75, now);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        sub.connect(subGain);
-        subGain.connect(audioCtx.destination);
-        sub.start(now);
-        sub.stop(now + 0.42);
-
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.36);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.42));
-        const blast = audioCtx.createBufferSource();
-        blast.buffer = buf;
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(2400, now);
-        lp.frequency.exponentialRampToValueAtTime(220, now + 0.35);
-        const blastGain = audioCtx.createGain();
-        blastGain.gain.setValueAtTime(0.85, now);
-        blastGain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
-        blast.connect(lp);
-        lp.connect(blastGain);
-        blastGain.connect(audioCtx.destination);
-        blast.start(now);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+        gain.gain.setValueAtTime(0.7, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       } else if (type === 'check') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(740, now);
         osc.frequency.setValueAtTime(980, now + 0.1);
         gain.gain.setValueAtTime(0.45, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      } else if (type === 'end') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(554, now + 0.12);
-        osc.frequency.setValueAtTime(659, now + 0.24);
-        gain.gain.setValueAtTime(0.45, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.5);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    }
+
+    let vsIntroTimer = null;
+
+    function getMatchParticipants() {
+      const diffLabel = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
+      const myName = mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName;
+      const myAvatar = userProfile.avatarUrl || '';
+      const myCol = mode === 'offline' ? 'w' : playerColor;
+
+      const oppName = mode === 'ai'
+        ? `الذكاء الاصطناعي (${diffLabel})`
+        : mode === 'offline' ? 'اللاعب الثاني (2)' : (onlineRoom?.opponentName || 'الخصم');
+      const oppAvatar = mode === 'online' ? (onlineRoom?.opponentAvatar || '') : '';
+      const oppCol = myCol === 'w' ? 'b' : 'w';
+
+      return {
+        p1: { name: myName, avatar: myAvatar, color: myCol, fallbackIcon: myCol === 'w' ? '♔' : '♚' },
+        p2: { name: oppName, avatar: oppAvatar, color: oppCol, fallbackIcon: mode === 'ai' ? '🤖' : (oppCol === 'w' ? '♔' : '♚') }
+      };
+    }
+
+    function showVsIntro() {
+      if (vsIntroTimer) clearTimeout(vsIntroTimer);
+      hideGameOverOverlay();
+      const { p1, p2 } = getMatchParticipants();
+      document.getElementById('vsP1Name').textContent = p1.name;
+      document.getElementById('vsP1ColorBadge').textContent = p1.color === 'w' ? '♔ الأبيض' : '♚ الأسود';
+      const p1Img = document.getElementById('vsP1Img');
+      const p1Fb = document.getElementById('vsP1Fallback');
+      if (p1.avatar) { p1Img.src = p1.avatar; p1Img.classList.remove('hidden'); p1Fb.classList.add('hidden'); }
+      else { p1Img.classList.add('hidden'); p1Fb.classList.remove('hidden'); p1Fb.textContent = p1.fallbackIcon; }
+
+      document.getElementById('vsP2Name').textContent = p2.name;
+      document.getElementById('vsP2ColorBadge').textContent = p2.color === 'w' ? '♔ الأبيض' : '♚ الأسود';
+      const p2Img = document.getElementById('vsP2Img');
+      const p2Fb = document.getElementById('vsP2Fallback');
+      if (p2.avatar) { p2Img.src = p2.avatar; p2Img.classList.remove('hidden'); p2Fb.classList.add('hidden'); }
+      else { p2Img.classList.add('hidden'); p2Fb.classList.remove('hidden'); p2Fb.textContent = p2.fallbackIcon; }
+
+      document.getElementById('vsIntroOverlay').classList.remove('hidden');
+      playSound('vs');
+      vsIntroTimer = setTimeout(() => hideVsIntro(), 2700);
+    }
+
+    function hideVsIntro() {
+      if (vsIntroTimer) { clearTimeout(vsIntroTimer); vsIntroTimer = null; }
+      document.getElementById('vsIntroOverlay').classList.add('hidden');
+    }
+
+    function spawnConfetti() {
+      const container = document.getElementById('confettiContainer');
+      container.innerHTML = '';
+      const colors = ['#facc15', '#f59e0b', '#38bdf8', '#34d399', '#f43f5e', '#ffffff'];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDuration = (1.6 + Math.random() * 1.8) + 's';
+        el.style.animationDelay = (Math.random() * 0.5) + 's';
+        container.appendChild(el);
       }
     }
 
+    function showGameOverOverlay(winner, reason) {
+      hideVsIntro();
+      const { p1, p2 } = getMatchParticipants();
+      const isDraw = winner === 'draw';
+      let winPlayer = p1, losePlayer = p2;
+      if (!isDraw && p1.color !== winner) { winPlayer = p2; losePlayer = p1; }
+
+      document.getElementById('overlayReasonText').textContent = reason;
+      document.getElementById('winnerNameText').textContent = winPlayer.name;
+      const wImg = document.getElementById('winnerAvatarImg');
+      const wFb = document.getElementById('winnerAvatarFallback');
+      if (winPlayer.avatar) { wImg.src = winPlayer.avatar; wImg.classList.remove('hidden'); wFb.classList.add('hidden'); }
+      else { wImg.classList.add('hidden'); wFb.classList.remove('hidden'); wFb.textContent = winPlayer.fallbackIcon; }
+
+      document.getElementById('loserNameText').textContent = losePlayer.name;
+      const lImg = document.getElementById('loserAvatarImg');
+      const lFb = document.getElementById('loserAvatarFallback');
+      if (losePlayer.avatar) { lImg.src = losePlayer.avatar; lImg.classList.remove('hidden'); lFb.classList.add('hidden'); }
+      else { lImg.classList.add('hidden'); lFb.classList.remove('hidden'); lFb.textContent = losePlayer.fallbackIcon; }
+
+      if (isDraw) {
+        document.getElementById('winnerStatusLabel').textContent = 'DRAW 🤝';
+        document.getElementById('loserStatusLabel').textContent = 'DRAW 🤝';
+        playVictoryFanfare(true);
+      } else {
+        document.getElementById('winnerStatusLabel').textContent = 'WINNER 🏆';
+        document.getElementById('loserStatusLabel').textContent = 'LOSER';
+        spawnConfetti();
+        playVictoryFanfare(false);
+      }
+      document.getElementById('gameOverOverlay').classList.remove('hidden');
+    }
+
+    function dismissGameOverOverlay() { document.getElementById('gameOverOverlay').classList.add('hidden'); }
+    function reopenGameOverOverlay() { document.getElementById('gameOverOverlay').classList.remove('hidden'); }
+    function hideGameOverOverlay() {
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('confettiContainer').innerHTML = '';
+    }
+
     // =========================================================================
-    // 3. CLOUD BACKEND & PROFILE STATE
+    // CLOUD BACKEND & CROSS-BROWSER PROFILE SYNC (FIXED FOR ANY BROWSER)
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
@@ -730,11 +951,15 @@
       : null;
 
     const STORAGE_KEY = "elite_chess_profile_v3";
+    const CUSTOM_OVERRIDE_KEY = "elite_chess_custom_identity_v1";
+
     let userProfile = {
       id: "guest-" + Math.random().toString(36).slice(2, 10),
       displayName: "لاعب الشطرنج",
+      customName: "",
       email: "",
       avatarUrl: "",
+      customAvatar: "",
       originalEmailAvatar: "",
       provider: "guest",
       elo: 1200,
@@ -744,33 +969,154 @@
       records: []
     };
 
+    function getCustomOverridesMap() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_OVERRIDE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function setCustomOverrideForAccount(key, patch) {
+      if (!key) return;
+      try {
+        const map = getCustomOverridesMap();
+        map[key] = { ...(map[key] || {}), ...patch };
+        localStorage.setItem(CUSTOM_OVERRIDE_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function getAccountOverrideKey(email, id) {
+      const e = (email || "").trim().toLowerCase();
+      if (e) return "email:" + e;
+      if (id) return "id:" + id;
+      return "";
+    }
+
+    function setCloudSyncBadge(text, isError = false) {
+      const el = document.getElementById("cloudSyncStatusBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError ? "text-[10px] font-bold text-rose-400" : "text-[10px] font-bold text-emerald-400";
+    }
+
     function loadLocalProfile() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) userProfile = { ...userProfile, ...JSON.parse(raw) };
+        const key = getAccountOverrideKey(userProfile.email, userProfile.id);
+        const ov = key ? getCustomOverridesMap()[key] : null;
+        if (ov) {
+          if (ov.displayName) { userProfile.displayName = ov.displayName; userProfile.customName = ov.displayName; }
+          if (ov.avatarUrl) { userProfile.avatarUrl = ov.avatarUrl; userProfile.customAvatar = ov.avatarUrl; }
+        }
       } catch {}
       syncProfileUI();
     }
 
+    function mergeRecordsUnique(localRecs = [], cloudRecs = []) {
+      const seen = new Set();
+      const merged = [];
+      for (const item of [...cloudRecs, ...localRecs]) {
+        if (!item) continue;
+        const sig = `${item.date || ""}|${item.opponent || ""}|${item.result || ""}|${item.moves || 0}|${item.reason || ""}`;
+        if (!seen.has(sig)) {
+          seen.add(sig);
+          merged.push(item);
+        }
+      }
+      return merged.slice(0, 50);
+    }
+
     async function persistProfile() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile)); } catch {}
-      syncProfileUI();
-      if (sb && userProfile.provider !== "guest") {
-        try {
-          await sb.from("chess_profiles").upsert({
-            id: userProfile.id,
-            display_name: userProfile.displayName,
-            email: userProfile.email,
-            avatar_url: userProfile.avatarUrl,
-            elo: userProfile.elo,
-            wins: userProfile.wins,
-            losses: userProfile.losses,
-            draws: userProfile.draws,
-            records: userProfile.records,
-            updated_at: new Date().toISOString()
-          });
-        } catch {}
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      if (ovKey && (userProfile.customName || userProfile.customAvatar)) {
+        setCustomOverrideForAccount(ovKey, {
+          displayName: userProfile.customName || userProfile.displayName,
+          avatarUrl: userProfile.customAvatar || userProfile.avatarUrl
+        });
       }
+      syncProfileUI();
+
+      if (!sb || userProfile.provider === "guest") return;
+
+      const cleanEmail = (userProfile.email || "").trim().toLowerCase();
+      let targetId = userProfile.id;
+
+      // If an existing cloud profile has the same email under another id, update that row too
+      if (cleanEmail) {
+        const { data: existingByEmail } = await sb
+          .from("chess_profiles")
+          .select("id")
+          .ilike("email", cleanEmail)
+          .limit(1)
+          .maybeSingle();
+        if (existingByEmail?.id) {
+          targetId = existingByEmail.id;
+        }
+      }
+
+      const fullPayload = {
+        id: targetId,
+        display_name: userProfile.displayName,
+        custom_name: userProfile.customName || "",
+        email: cleanEmail || userProfile.email,
+        avatar_url: userProfile.avatarUrl,
+        custom_avatar: userProfile.customAvatar || "",
+        elo: userProfile.elo,
+        wins: userProfile.wins,
+        losses: userProfile.losses,
+        draws: userProfile.draws,
+        records: userProfile.records,
+        updated_at: new Date().toISOString()
+      };
+
+      let res = await sb.from("chess_profiles").upsert(fullPayload, { onConflict: "id" });
+      if (res.error) {
+        const fallbackPayload = {
+          id: targetId,
+          display_name: userProfile.displayName,
+          email: cleanEmail || userProfile.email,
+          avatar_url: userProfile.avatarUrl,
+          elo: userProfile.elo,
+          wins: userProfile.wins,
+          losses: userProfile.losses,
+          draws: userProfile.draws,
+          records: userProfile.records,
+          updated_at: new Date().toISOString()
+        };
+        res = await sb.from("chess_profiles").upsert(fallbackPayload, { onConflict: "id" });
+      }
+
+      if (res.error) {
+        setCloudSyncBadge("خطأ حفظ السحابة: " + res.error.message, true);
+      } else {
+        setCloudSyncBadge("تم الحفظ في السحابة ✓", false);
+      }
+    }
+
+    async function loadCloudProfileByEmailOrId(email, authId) {
+      if (!sb) return null;
+      const cleanEmail = (email || "").trim().toLowerCase();
+      if (cleanEmail) {
+        const { data, error } = await sb
+          .from("chess_profiles")
+          .select("*")
+          .ilike("email", cleanEmail)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (error) setCloudSyncBadge("خطأ قراءة السحابة: " + error.message, true);
+        if (data) return data;
+      }
+      if (authId) {
+        const { data, error } = await sb
+          .from("chess_profiles")
+          .select("*")
+          .eq("id", authId)
+          .maybeSingle();
+        if (error) setCloudSyncBadge("خطأ قراءة السحابة: " + error.message, true);
+        if (data) return data;
+      }
+      return null;
     }
 
     async function initCloudAuth() {
@@ -785,30 +1131,60 @@
     async function applyAuthenticatedUser(user) {
       const meta = user.user_metadata || {};
       const provider = user.app_metadata?.provider || "google";
-      const pulledName = meta.full_name || meta.name || user.email?.split("@")[0] || "لاعب";
+      const cleanEmail = (user.email || "").trim().toLowerCase();
+      const pulledName = meta.full_name || meta.name || (cleanEmail ? cleanEmail.split("@")[0] : "لاعب");
       const pulledAvatar = meta.avatar_url || meta.picture || "";
 
+      const prevLocalRecords = Array.isArray(userProfile.records) ? [...userProfile.records] : [];
+      const prevWins = userProfile.wins || 0;
+      const prevLosses = userProfile.losses || 0;
+      const prevDraws = userProfile.draws || 0;
+      const prevElo = userProfile.elo || 1200;
+
       userProfile.id = user.id;
-      userProfile.email = user.email || "";
+      userProfile.email = cleanEmail;
       userProfile.provider = provider;
       userProfile.originalEmailAvatar = pulledAvatar;
 
-      const { data: cloudRow } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
+      const cloudRow = await loadCloudProfileByEmailOrId(cleanEmail, user.id);
+
       if (cloudRow) {
-        userProfile.displayName = cloudRow.display_name || pulledName;
-        userProfile.avatarUrl = cloudRow.avatar_url || pulledAvatar;
-        userProfile.elo = cloudRow.elo ?? 1200;
-        userProfile.wins = cloudRow.wins ?? 0;
-        userProfile.losses = cloudRow.losses ?? 0;
-        userProfile.draws = cloudRow.draws ?? 0;
-        userProfile.records = Array.isArray(cloudRow.records) ? cloudRow.records : [];
+        const cloudCustomName = cloudRow.custom_name || "";
+        const cloudCustomAvatar = cloudRow.custom_avatar || "";
+
+        // Prefer cloud custom name/avatar across browsers, falling back to local override if present
+        userProfile.customName = cloudCustomName || ov?.displayName || "";
+        userProfile.customAvatar = cloudCustomAvatar || ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || cloudRow.display_name || pulledName;
+        userProfile.avatarUrl = userProfile.customAvatar || cloudRow.avatar_url || pulledAvatar;
+
+        const cloudRecs = Array.isArray(cloudRow.records) ? cloudRow.records : [];
+        userProfile.records = mergeRecordsUnique(prevLocalRecords, cloudRecs);
+
+        const cWins = cloudRow.wins ?? 0;
+        const cLosses = cloudRow.losses ?? 0;
+        const cDraws = cloudRow.draws ?? 0;
+        userProfile.wins = Math.max(cWins, prevWins);
+        userProfile.losses = Math.max(cLosses, prevLosses);
+        userProfile.draws = Math.max(cDraws, prevDraws);
+        userProfile.elo = (cWins + cLosses + cDraws) >= (prevWins + prevLosses + prevDraws)
+          ? (cloudRow.elo ?? 1200)
+          : prevElo;
+
+        await persistProfile();
       } else {
-        userProfile.displayName = pulledName;
-        userProfile.avatarUrl = pulledAvatar;
+        userProfile.customName = ov?.displayName || "";
+        userProfile.customAvatar = ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || pulledName;
+        userProfile.avatarUrl = userProfile.customAvatar || pulledAvatar;
+        userProfile.records = prevLocalRecords;
         await persistProfile();
       }
-      syncProfileUI();
-      showStatus(`مرحباً ${userProfile.displayName} — تم ربط حسابك السحابي`);
+
+      renderAll();
+      showStatus(`مرحباً ${userProfile.displayName} — تمت مزامنة حسابك وبياناتك`);
     }
 
     async function signInWithProvider(provider) {
@@ -821,18 +1197,41 @@
         return;
       }
       const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
-      const email = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
-      if (!email) return;
-      const derivedName = email.split("@")[0].replace(/[._]/g, " ");
+      const rawEmail = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
+      if (!rawEmail) return;
+      const cleanEmail = rawEmail.trim().toLowerCase();
+      const derivedName = cleanEmail.split("@")[0].replace(/[._]/g, " ");
       const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
 
       userProfile.provider = provider;
-      userProfile.email = email.trim();
-      userProfile.displayName = derivedName || sampleName;
-      userProfile.avatarUrl = autoAvatar;
+      userProfile.email = cleanEmail;
       userProfile.originalEmailAvatar = autoAvatar;
+
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
+      const cloudRow = await loadCloudProfileByEmailOrId(cleanEmail, userProfile.id);
+
+      if (cloudRow) {
+        userProfile.id = cloudRow.id || userProfile.id;
+        userProfile.customName = cloudRow.custom_name || ov?.displayName || "";
+        userProfile.customAvatar = cloudRow.custom_avatar || ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || cloudRow.display_name || derivedName || sampleName;
+        userProfile.avatarUrl = userProfile.customAvatar || cloudRow.avatar_url || autoAvatar;
+        userProfile.elo = cloudRow.elo ?? 1200;
+        userProfile.wins = cloudRow.wins ?? 0;
+        userProfile.losses = cloudRow.losses ?? 0;
+        userProfile.draws = cloudRow.draws ?? 0;
+        userProfile.records = mergeRecordsUnique(userProfile.records || [], Array.isArray(cloudRow.records) ? cloudRow.records : []);
+      } else {
+        userProfile.customName = ov?.displayName || "";
+        userProfile.customAvatar = ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || derivedName || sampleName;
+        userProfile.avatarUrl = userProfile.customAvatar || autoAvatar;
+      }
+
       await persistProfile();
-      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} وسحب الاسم والصورة`);
+      renderAll();
+      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} ومزامنة البيانات`);
     }
 
     async function signOutUser() {
@@ -843,14 +1242,40 @@
       showStatus("تم تسجيل الخروج");
     }
 
+    function compressAvatarDataUrl(rawUrl, maxSize = 220, quality = 0.8) {
+      return new Promise((resolve) => {
+        if (!rawUrl || typeof rawUrl !== "string") return resolve(rawUrl);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h) { if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; } }
+            else { if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; } }
+            canvas.width = Math.max(1, w);
+            canvas.height = Math.max(1, h);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch {
+            resolve(rawUrl);
+          }
+        };
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
+      });
+    }
+
     function handleAvatarUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        userProfile.avatarUrl = reader.result;
+        const finalAvatar = await compressAvatarDataUrl(reader.result);
+        userProfile.avatarUrl = finalAvatar;
+        userProfile.customAvatar = finalAvatar;
         await persistProfile();
-        showStatus("تم تحديث صورتك الشخصية");
+        renderAll();
+        showStatus("تم تحديث صورتك الشخصية وحفظها محلياً وسحابياً");
       };
       reader.readAsDataURL(file);
     }
@@ -858,7 +1283,11 @@
     async function restoreOriginalAvatar() {
       if (!userProfile.originalEmailAvatar) return;
       userProfile.avatarUrl = userProfile.originalEmailAvatar;
+      userProfile.customAvatar = "";
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      if (ovKey) setCustomOverrideForAccount(ovKey, { avatarUrl: "" });
       await persistProfile();
+      renderAll();
       showStatus("تمت استعادة صورة البريد الأصلية");
     }
 
@@ -866,6 +1295,7 @@
       const newName = document.getElementById("profileNameInput").value.trim();
       if (newName) {
         userProfile.displayName = newName;
+        userProfile.customName = newName;
         await persistProfile();
         renderAll();
         showStatus("تم حفظ التعديلات على الاسم والصورة");
@@ -951,9 +1381,6 @@
       await persistProfile();
     }
 
-    // =========================================================================
-    // 4. CHESS ENGINE & STATE
-    // =========================================================================
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     const BOARD_THEMES = [
       { name: 'خشب الجوز', light: '#ecd9b9', dark: '#ae8258' },
@@ -1034,17 +1461,16 @@
     function endGame(winner, reason) {
       if (gameOver) return;
       gameOver = { winner, reason };
-      playSound('end');
       document.getElementById('gameOverBanner').classList.remove('hidden');
       document.getElementById('gameOverTitle').textContent =
         winner === 'draw' ? 'انتهت المباراة بالتعادل' : (winner === 'w' ? 'فاز اللاعب الأبيض!' : 'فاز اللاعب الأسود!');
       document.getElementById('gameOverReason').textContent = reason;
       showStatus(reason);
       updateControls();
+      showGameOverOverlay(winner, reason);
       void recordCompletedMatch(winner, reason);
     }
 
-    // AI Engine
     function evaluateBoard(game) {
       const board = game.board();
       let total = 0;
@@ -1092,17 +1518,13 @@
     }
 
     function triggerAIMove() {
-      if (mode !== 'ai' || gameOver || chess.turn() === playerColor) return;
+      if (mode !== 'ai' || gameOver || chess.turn() !== playerColor) return;
       isAiThinking = true;
       updateControls();
       showStatus('الذكاء الاصطناعي يفكر...');
 
       setTimeout(() => {
-        if (gameOver || chess.turn() === playerColor) {
-          isAiThinking = false;
-          updateControls();
-          return;
-        }
+        if (gameOver || chess.turn() !== playerColor) { isAiThinking = false; updateControls(); return; }
         const moves = chess.moves({ verbose: true });
         if (moves.length === 0) { isAiThinking = false; return; }
 
@@ -1115,10 +1537,7 @@
             chess.move(mv);
             const val = minimax(chess, depth, -Infinity, Infinity, !isMax);
             chess.undo();
-            if ((isMax && val > bestVal) || (!isMax && val < bestVal)) {
-              bestVal = val;
-              chosen = mv;
-            }
+            if ((isMax && val > bestVal) || (!isMax && val < bestVal)) { bestVal = val; chosen = mv; }
           }
         }
         isAiThinking = false;
@@ -1127,6 +1546,7 @@
     }
 
     function executeMove(from, to, promotion, isRemote = false) {
+      hideVsIntro();
       const mv = chess.move({ from, to, promotion });
       if (!mv) return false;
 
@@ -1137,13 +1557,7 @@
       if (mv.captured) {
         explosionSquare = mv.to;
         playSound('capture');
-        const frame = document.getElementById('boardFrame');
-        frame.classList.remove('board-shake');
-        void frame.offsetWidth;
-        frame.classList.add('board-shake');
-        setTimeout(() => {
-          if (explosionSquare === mv.to) { explosionSquare = null; renderBoard(); }
-        }, 550);
+        setTimeout(() => { if (explosionSquare === mv.to) { explosionSquare = null; renderBoard(); } }, 550);
       } else if (chess.in_check()) {
         playSound('check');
       } else {
@@ -1161,16 +1575,8 @@
       renderAll();
 
       if (!isRemote && mode === 'online' && dataConn && dataConn.open) {
-        dataConn.send({
-          type: 'move',
-          from: mv.from,
-          to: mv.to,
-          promotion: mv.promotion,
-          whiteTimeMs,
-          blackTimeMs
-        });
+        dataConn.send({ type: 'move', from: mv.from, to: mv.to, promotion: mv.promotion, whiteTimeMs, blackTimeMs });
       }
-
       if (!gameOver && mode === 'ai' && chess.turn() !== playerColor) {
         triggerAIMove();
       }
@@ -1181,10 +1587,7 @@
       if (gameOver || isAiThinking) return;
       if (mode === 'ai' && chess.turn() !== playerColor) return;
       if (mode === 'online') {
-        if (!onlineRoom || onlineRoom.status !== 'playing') {
-          showStatus('بانتظار انضمام خصمك إلى الغرفة...');
-          return;
-        }
+        if (!onlineRoom || onlineRoom.status !== 'playing') { showStatus('بانتظار انضمام خصمك إلى الغرفة...'); return; }
         if (chess.turn() !== onlineRoom.myColor) return;
       }
 
@@ -1238,9 +1641,6 @@
       document.getElementById('promotionOverlay').classList.add('hidden');
     }
 
-    // =========================================================================
-    // 5. ONLINE P2P ROOMS, VIDEO & CHAT
-    // =========================================================================
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -1258,13 +1658,7 @@
     function setupDataConnection(conn) {
       dataConn = conn;
       conn.on('open', () => {
-        conn.send({
-          type: 'hello',
-          name: userProfile.displayName,
-          avatar: userProfile.avatarUrl,
-          elo: userProfile.elo,
-          timeControlSec
-        });
+        conn.send({ type: 'hello', name: userProfile.displayName, avatar: userProfile.avatarUrl, elo: userProfile.elo, timeControlSec });
         if (myStream && peer) {
           const call = peer.call(conn.peer, myStream);
           attachOpponentStream(call);
@@ -1286,8 +1680,8 @@
           document.getElementById('oppCamTitle').textContent = `🎥 كاميرا ${onlineRoom.opponentName}`;
           closeSetupModal();
           startClock();
-          playSound('turn');
           renderAll();
+          showVsIntro();
           appendChatMessage(onlineRoom.opponentName, 'انضم إلى المباراة! 👋', false);
           showStatus(`بدأت المباراة أونلاين مع ${onlineRoom.opponentName}`);
         } else if (msg.type === 'move') {
@@ -1304,7 +1698,7 @@
         }
       });
 
-      conn.on('close', () => { showStatus('انقطع اتصال الخصم'); });
+      conn.on('close', () => showStatus('انقطع اتصال الخصم'));
     }
 
     function attachOpponentStream(call) {
@@ -1319,19 +1713,9 @@
       cleanupPeer();
       const code = generateRoomCode();
       const peerId = `elite-chess-room-${code}`;
-
-      mode = 'online';
-      playerColor = 'w';
-      orientation = 'w';
+      mode = 'online'; playerColor = 'w'; orientation = 'w';
       resetMatchBoard();
-      onlineRoom = {
-        code,
-        myColor: 'w',
-        opponentName: 'بانتظار انضمام صديقك...',
-        opponentAvatar: '',
-        opponentElo: 1200,
-        status: 'waiting'
-      };
+      onlineRoom = { code, myColor: 'w', opponentName: 'بانتظار انضمام صديقك...', opponentAvatar: '', opponentElo: 1200, status: 'waiting' };
 
       document.getElementById('generatedRoomCode').textContent = code;
       document.getElementById('createdRoomResult').classList.remove('hidden');
@@ -1344,12 +1728,8 @@
       if (sb) {
         try {
           await sb.from('chess_rooms').upsert({
-            invite_code: code,
-            host_id: userProfile.id,
-            host_name: userProfile.displayName,
-            host_email: userProfile.email,
-            status: 'waiting',
-            created_at: new Date().toISOString()
+            invite_code: code, host_id: userProfile.id, host_name: userProfile.displayName,
+            host_email: userProfile.email, status: 'waiting', created_at: new Date().toISOString()
           });
         } catch {}
       }
@@ -1364,18 +1744,9 @@
       const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
       if (!code || code.length < 4) { showStatus('يرجى إدخال كود غرفة صحيح'); return; }
       cleanupPeer();
-      mode = 'online';
-      playerColor = 'b';
-      orientation = 'b';
+      mode = 'online'; playerColor = 'b'; orientation = 'b';
       resetMatchBoard();
-      onlineRoom = {
-        code,
-        myColor: 'b',
-        opponentName: 'جاري الاتصال بالمضيف...',
-        opponentAvatar: '',
-        opponentElo: 1200,
-        status: 'waiting'
-      };
+      onlineRoom = { code, myColor: 'b', opponentName: 'جاري الاتصال بالمضيف...', opponentAvatar: '', opponentElo: 1200, status: 'waiting' };
 
       document.getElementById('roomCodeBadge').classList.remove('hidden');
       document.getElementById('roomCodeBadge').classList.add('flex');
@@ -1424,7 +1795,6 @@
       showStatus(`تم نسخ رابط الدعوة المباشر (${onlineRoom.code})`);
     }
 
-    // Messenger-style Floating Chat
     let wasBubbleDragged = false;
     function toggleChatWindow(forceState) {
       const win = document.getElementById('chatPopupWindow');
@@ -1459,7 +1829,6 @@
       `;
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
-
       const win = document.getElementById('chatPopupWindow');
       if (!isMe && win.classList.contains('hidden')) {
         unreadChatCount++;
@@ -1484,17 +1853,9 @@
 
     function sendQuickChat(text) {
       appendChatMessage(userProfile.displayName, text, true);
-      if (mode === 'online' && dataConn && dataConn.open) {
-        dataConn.send({ type: 'chat', sender: userProfile.displayName, text });
-      } else if (mode === 'ai') {
-        setTimeout(() => {
-          const replies = ['نقلة مثيرة للاهتمام! 🤖', 'أركز في الخطة القادمة...', 'حظاً موفقاً في هذه الجولة! ♟️'];
-          appendChatMessage('الذكاء الاصطناعي', replies[Math.floor(Math.random() * replies.length)], false);
-        }, 500);
-      }
+      if (mode === 'online' && dataConn && dataConn.open) dataConn.send({ type: 'chat', sender: userProfile.displayName, text });
     }
 
-    // Free Drag for Messenger Bubble + Cameras
     function enableFreeDrag(boxEl, handleEl, markDragged = false) {
       let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
       handleEl.addEventListener('pointerdown', (e) => {
@@ -1502,19 +1863,13 @@
         dragging = true;
         if (markDragged) wasBubbleDragged = false;
         const rect = boxEl.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        boxEl.style.bottom = 'auto';
-        boxEl.style.right = 'auto';
-        boxEl.style.left = origLeft + 'px';
-        boxEl.style.top = origTop + 'px';
+        startX = e.clientX; startY = e.clientY; origLeft = rect.left; origTop = rect.top;
+        boxEl.style.bottom = 'auto'; boxEl.style.right = 'auto';
+        boxEl.style.left = origLeft + 'px'; boxEl.style.top = origTop + 'px';
       });
       window.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
         if (markDragged && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) wasBubbleDragged = true;
         boxEl.style.left = Math.max(6, Math.min(window.innerWidth - boxEl.offsetWidth - 6, origLeft + dx)) + 'px';
         boxEl.style.top = Math.max(6, Math.min(window.innerHeight - boxEl.offsetHeight - 6, origTop + dy)) + 'px';
@@ -1529,8 +1884,7 @@
 
       if (myStream) {
         myStream.getTracks().forEach(t => t.stop());
-        myStream = null;
-        video.srcObject = null;
+        myStream = null; video.srcObject = null;
         box.classList.add('hidden');
         btn.classList.remove('border-amber-500', 'text-amber-400');
         if (mediaCall) { try { mediaCall.close(); } catch {} mediaCall = null; }
@@ -1572,20 +1926,15 @@
       window.addEventListener('pointermove', (e) => {
         if (!resizing) return;
         const box = document.getElementById(grip.dataset.target);
-        const dx = startX - e.clientX;
-        const dy = e.clientY - startY;
+        const dx = startX - e.clientX, dy = e.clientY - startY;
         const newW = Math.max(150, Math.min(460, startW + dx));
         const newH = Math.max(115, Math.min(360, startH + dy));
-        box.style.width = newW + 'px';
-        box.style.height = newH + 'px';
+        box.style.width = newW + 'px'; box.style.height = newH + 'px';
         box.style.left = Math.max(6, startLeft - (newW - startW)) + 'px';
       });
       window.addEventListener('pointerup', () => { resizing = false; });
     });
 
-    // =========================================================================
-    // 6. BOARD, HISTORY MODAL, PIECE STYLES & GAME STARTUP
-    // =========================================================================
     function renderBoard() {
       const boardEl = document.getElementById('chessBoard');
       boardEl.innerHTML = '';
@@ -1606,12 +1955,8 @@
           cell.style.backgroundColor = isLight ? theme.light : theme.dark;
           cell.onclick = () => handleSquareClick(sq);
 
-          if (lastMove && (lastMove.from === sq || lastMove.to === sq)) {
-            cell.style.boxShadow = 'inset 0 0 0 999px rgba(245, 158, 11, 0.35)';
-          }
-          if (selectedSquare === sq) {
-            cell.style.boxShadow = 'inset 0 0 0 999px rgba(16, 185, 129, 0.48)';
-          }
+          if (lastMove && (lastMove.from === sq || lastMove.to === sq)) cell.style.boxShadow = 'inset 0 0 0 999px rgba(245, 158, 11, 0.35)';
+          if (selectedSquare === sq) cell.style.boxShadow = 'inset 0 0 0 999px rgba(16, 185, 129, 0.48)';
 
           const piece = chess.get(sq);
           if (piece && piece.type === 'k' && piece.color === chess.turn() && chess.in_check()) {
@@ -1687,17 +2032,11 @@
       const isBottomMe = bottomColor === playerColor || mode === 'offline';
 
       const diffLabel = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
-      const oppName = mode === 'ai'
-        ? `الذكاء الاصطناعي (${diffLabel})`
-        : mode === 'offline' ? 'اللاعب الثاني' : (onlineRoom?.opponentName || 'الخصم');
-      const oppElo = mode === 'ai'
-        ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750)
-        : (onlineRoom?.opponentElo || 1200);
+      const oppName = mode === 'ai' ? `الذكاء الاصطناعي (${diffLabel})` : mode === 'offline' ? 'اللاعب الثاني' : (onlineRoom?.opponentName || 'الخصم');
+      const oppElo = mode === 'ai' ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750) : (onlineRoom?.opponentElo || 1200);
 
       document.getElementById('topName').textContent = isBottomMe ? oppName : userProfile.displayName;
-      document.getElementById('topBadge').textContent = isBottomMe
-        ? (mode === 'ai' ? 'AI' : mode === 'offline' ? 'محلي' : 'أونلاين')
-        : (topColor === 'w' ? 'أبيض' : 'أسود');
+      document.getElementById('topBadge').textContent = isBottomMe ? (mode === 'ai' ? 'AI' : mode === 'offline' ? 'محلي' : 'أونلاين') : (topColor === 'w' ? 'أبيض' : 'أسود');
       document.getElementById('topElo').textContent = isBottomMe ? oppElo : userProfile.elo;
 
       const topAvatarUrl = isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl;
@@ -1706,8 +2045,7 @@
       if (topAvatarUrl) { topImg.src = topAvatarUrl; topImg.classList.remove("hidden"); topFb.classList.add("hidden"); }
       else { topImg.classList.add("hidden"); topFb.classList.remove("hidden"); topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت'; }
 
-      document.getElementById('bottomName').textContent = isBottomMe
-        ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName) : oppName;
+      document.getElementById('bottomName').textContent = isBottomMe ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName) : oppName;
       document.getElementById('bottomBadge').textContent = bottomColor === 'w' ? 'أبيض' : 'أسود';
       document.getElementById('bottomElo').textContent = isBottomMe ? userProfile.elo : oppElo;
 
@@ -1768,10 +2106,7 @@
       updateControls();
     }
 
-    function toggleHistoryModal() {
-      document.getElementById('historyModal').classList.toggle('hidden');
-    }
-
+    function toggleHistoryModal() { document.getElementById('historyModal').classList.toggle('hidden'); }
     function cyclePieceStyle() {
       pieceStyleIndex = (pieceStyleIndex + 1) % PIECE_STYLES.length;
       const modeName = PIECE_STYLE_NAMES[PIECE_STYLES[pieceStyleIndex]];
@@ -1779,19 +2114,17 @@
       showStatus(`شكل القطع: ${modeName}`);
       renderAll();
     }
-
     function flipBoard() { orientation = orientation === 'w' ? 'b' : 'w'; renderAll(); }
-
     function undoMove() {
       if (mode === 'online' || isAiThinking || chess.history().length === 0) return;
       if (mode === 'ai' && chess.history().length >= 2) { chess.undo(); chess.undo(); }
       else { chess.undo(); }
       selectedSquare = null; legalMoves = []; lastMove = null; gameOver = null;
+      hideGameOverOverlay();
       document.getElementById('gameOverBanner').classList.add('hidden');
       showStatus('تم التراجع عن النقلة');
       renderAll();
     }
-
     function resignGame() {
       if (gameOver) return;
       const resigning = mode === 'offline' ? chess.turn() : playerColor;
@@ -1799,13 +2132,11 @@
       if (mode === 'online' && dataConn && dataConn.open) dataConn.send({ type: 'resign' });
       endGame(winner, 'انسحاب');
     }
-
     function cycleTheme() {
       themeIndex = (themeIndex + 1) % BOARD_THEMES.length;
       showStatus(`مظهر الرقعة: ${BOARD_THEMES[themeIndex].name}`);
       renderBoard();
     }
-
     function toggleCoordinates() {
       showCoordinates = !showCoordinates;
       document.getElementById('coordBtn').className = showCoordinates
@@ -1813,12 +2144,10 @@
         : 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-400';
       renderBoard();
     }
-
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
     }
-
     function openSetupModal() { document.getElementById('setupModal').classList.remove('hidden'); }
     function closeSetupModal() { document.getElementById('setupModal').classList.add('hidden'); }
     function openProfileModal() { syncProfileUI(); document.getElementById('profileModal').classList.remove('hidden'); }
@@ -1873,45 +2202,30 @@
       chess = new Chess();
       selectedSquare = null; legalMoves = []; lastMove = null; explosionSquare = null;
       pendingPromotion = null; gameOver = null; isAiThinking = false;
+      hideGameOverOverlay();
       document.getElementById('gameOverBanner').classList.add('hidden');
     }
 
     function startAiGame() {
-      cleanupPeer();
-      onlineRoom = null;
+      cleanupPeer(); onlineRoom = null;
       document.getElementById('roomCodeBadge').classList.add('hidden');
-      mode = 'ai';
-      aiDifficulty = setupDiff;
-      playerColor = setupColor;
-      orientation = playerColor;
+      mode = 'ai'; aiDifficulty = setupDiff; playerColor = setupColor; orientation = playerColor;
       resetMatchBoard();
       const diffName = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
       document.getElementById('modeSubtitle').textContent = `ضد الذكاء الاصطناعي (${diffName})`;
-      closeSetupModal();
-      startClock();
-      playSound('turn');
-      renderAll();
-      showStatus('بدأت المباراة — صوت بداية الدور');
-      if (playerColor === 'b') triggerAIMove();
+      closeSetupModal(); startClock(); renderAll(); showVsIntro(); showStatus('بدأت المواجهة النارية!');
+      if (playerColor === 'b') setTimeout(() => triggerAIMove(), 900);
     }
 
     function startOfflineGame() {
-      cleanupPeer();
-      onlineRoom = null;
+      cleanupPeer(); onlineRoom = null;
       document.getElementById('roomCodeBadge').classList.add('hidden');
-      mode = 'offline';
-      playerColor = 'w';
-      orientation = 'w';
+      mode = 'offline'; playerColor = 'w'; orientation = 'w';
       resetMatchBoard();
       document.getElementById('modeSubtitle').textContent = 'لعب محلي (لاعبان على نفس الجهاز)';
-      closeSetupModal();
-      startClock();
-      playSound('turn');
-      renderAll();
-      showStatus('بدأت المباراة المحلية — دور الأبيض');
+      closeSetupModal(); startClock(); renderAll(); showVsIntro(); showStatus('بدأت المواجهة المحلية — دور الأبيض');
     }
 
-    // Boot
     loadLocalProfile();
     void initCloudAuth();
     enableFreeDrag(document.getElementById('myCamBox'), document.getElementById('myCamHeader'));
@@ -1926,6 +2240,8 @@
     if (inviteParam) {
       window.history.replaceState({}, '', window.location.pathname);
       joinRoomByCode(inviteParam);
+    } else {
+      setTimeout(() => showVsIntro(), 250);
     }
   </script>
 </body>
