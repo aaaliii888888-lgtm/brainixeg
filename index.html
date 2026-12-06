@@ -638,7 +638,7 @@
       </div>
 
       <div class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-3 text-xs">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
           <span id="cloudSyncStatusBadge" class="text-[10px] font-bold text-slate-400"></span>
         </div>
@@ -798,7 +798,7 @@
         g.gain.linearRampToValueAtTime(0.32, now + times[idx] + 0.03);
         g.gain.exponentialRampToValueAtTime(0.001, now + times[idx] + durations[idx]);
         osc.connect(g);
-        g.connect(audioCtx.destination);
+        osc.connect(audioCtx.destination);
         osc.start(now + times[idx]);
         osc.stop(now + times[idx] + durations[idx] + 0.02);
       });
@@ -942,7 +942,7 @@
     }
 
     // =========================================================================
-    // CLOUD BACKEND & CROSS-BROWSER PROFILE SYNC
+    // CLOUD BACKEND & CROSS-BROWSER PROFILE SYNC (FIXED FOR ANY BROWSER)
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
@@ -1036,14 +1036,46 @@
       }
       syncProfileUI();
 
-      if (sb && userProfile.provider !== "guest") {
-        const fullPayload = {
-          id: userProfile.id,
+      if (!sb || userProfile.provider === "guest") return;
+
+      const cleanEmail = (userProfile.email || "").trim().toLowerCase();
+      let targetId = userProfile.id;
+
+      // If an existing cloud profile has the same email under another id, update that row too
+      if (cleanEmail) {
+        const { data: existingByEmail } = await sb
+          .from("chess_profiles")
+          .select("id")
+          .ilike("email", cleanEmail)
+          .limit(1)
+          .maybeSingle();
+        if (existingByEmail?.id) {
+          targetId = existingByEmail.id;
+        }
+      }
+
+      const fullPayload = {
+        id: targetId,
+        display_name: userProfile.displayName,
+        custom_name: userProfile.customName || "",
+        email: cleanEmail || userProfile.email,
+        avatar_url: userProfile.avatarUrl,
+        custom_avatar: userProfile.customAvatar || "",
+        elo: userProfile.elo,
+        wins: userProfile.wins,
+        losses: userProfile.losses,
+        draws: userProfile.draws,
+        records: userProfile.records,
+        updated_at: new Date().toISOString()
+      };
+
+      let res = await sb.from("chess_profiles").upsert(fullPayload, { onConflict: "id" });
+      if (res.error) {
+        const fallbackPayload = {
+          id: targetId,
           display_name: userProfile.displayName,
-          custom_name: userProfile.customName || "",
-          email: userProfile.email,
+          email: cleanEmail || userProfile.email,
           avatar_url: userProfile.avatarUrl,
-          custom_avatar: userProfile.customAvatar || "",
           elo: userProfile.elo,
           wins: userProfile.wins,
           losses: userProfile.losses,
@@ -1051,31 +1083,40 @@
           records: userProfile.records,
           updated_at: new Date().toISOString()
         };
-
-        let res = await sb.from("chess_profiles").upsert(fullPayload);
-        if (res.error) {
-          // Fallback if custom_name/custom_avatar columns haven't been added to chess_profiles yet
-          const fallbackPayload = {
-            id: userProfile.id,
-            display_name: userProfile.displayName,
-            email: userProfile.email,
-            avatar_url: userProfile.avatarUrl,
-            elo: userProfile.elo,
-            wins: userProfile.wins,
-            losses: userProfile.losses,
-            draws: userProfile.draws,
-            records: userProfile.records,
-            updated_at: new Date().toISOString()
-          };
-          res = await sb.from("chess_profiles").upsert(fallbackPayload);
-        }
-
-        if (res.error) {
-          setCloudSyncBadge("تعذر المزامنة السحابية: " + res.error.message, true);
-        } else {
-          setCloudSyncBadge("محفوظ سحابياً ✓", false);
-        }
+        res = await sb.from("chess_profiles").upsert(fallbackPayload, { onConflict: "id" });
       }
+
+      if (res.error) {
+        setCloudSyncBadge("خطأ حفظ السحابة: " + res.error.message, true);
+      } else {
+        setCloudSyncBadge("تم الحفظ في السحابة ✓", false);
+      }
+    }
+
+    async function loadCloudProfileByEmailOrId(email, authId) {
+      if (!sb) return null;
+      const cleanEmail = (email || "").trim().toLowerCase();
+      if (cleanEmail) {
+        const { data, error } = await sb
+          .from("chess_profiles")
+          .select("*")
+          .ilike("email", cleanEmail)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (error) setCloudSyncBadge("خطأ قراءة السحابة: " + error.message, true);
+        if (data) return data;
+      }
+      if (authId) {
+        const { data, error } = await sb
+          .from("chess_profiles")
+          .select("*")
+          .eq("id", authId)
+          .maybeSingle();
+        if (error) setCloudSyncBadge("خطأ قراءة السحابة: " + error.message, true);
+        if (data) return data;
+      }
+      return null;
     }
 
     async function initCloudAuth() {
@@ -1090,7 +1131,8 @@
     async function applyAuthenticatedUser(user) {
       const meta = user.user_metadata || {};
       const provider = user.app_metadata?.provider || "google";
-      const pulledName = meta.full_name || meta.name || user.email?.split("@")[0] || "لاعب";
+      const cleanEmail = (user.email || "").trim().toLowerCase();
+      const pulledName = meta.full_name || meta.name || (cleanEmail ? cleanEmail.split("@")[0] : "لاعب");
       const pulledAvatar = meta.avatar_url || meta.picture || "";
 
       const prevLocalRecords = Array.isArray(userProfile.records) ? [...userProfile.records] : [];
@@ -1100,32 +1142,23 @@
       const prevElo = userProfile.elo || 1200;
 
       userProfile.id = user.id;
-      userProfile.email = user.email || "";
+      userProfile.email = cleanEmail;
       userProfile.provider = provider;
       userProfile.originalEmailAvatar = pulledAvatar;
 
       const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
       const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
-
-      const { data: cloudRow, error: fetchErr } = await sb
-        .from("chess_profiles")
-        .select("*")
-        .or(`id.eq.${user.id},email.eq.${userProfile.email}`)
-        .limit(1)
-        .maybeSingle();
-
-      if (fetchErr) {
-        setCloudSyncBadge("خطأ قراءة السحابة: " + fetchErr.message, true);
-      }
+      const cloudRow = await loadCloudProfileByEmailOrId(cleanEmail, user.id);
 
       if (cloudRow) {
-        const cloudCustomName = cloudRow.custom_name || ov?.displayName || "";
-        const cloudCustomAvatar = cloudRow.custom_avatar || ov?.avatarUrl || "";
+        const cloudCustomName = cloudRow.custom_name || "";
+        const cloudCustomAvatar = cloudRow.custom_avatar || "";
 
-        userProfile.customName = cloudCustomName;
-        userProfile.customAvatar = cloudCustomAvatar;
-        userProfile.displayName = cloudCustomName || cloudRow.display_name || pulledName;
-        userProfile.avatarUrl = cloudCustomAvatar || cloudRow.avatar_url || pulledAvatar;
+        // Prefer cloud custom name/avatar across browsers, falling back to local override if present
+        userProfile.customName = cloudCustomName || ov?.displayName || "";
+        userProfile.customAvatar = cloudCustomAvatar || ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || cloudRow.display_name || pulledName;
+        userProfile.avatarUrl = userProfile.customAvatar || cloudRow.avatar_url || pulledAvatar;
 
         const cloudRecs = Array.isArray(cloudRow.records) ? cloudRow.records : [];
         userProfile.records = mergeRecordsUnique(prevLocalRecords, cloudRecs);
@@ -1164,24 +1197,41 @@
         return;
       }
       const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
-      const email = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
-      if (!email) return;
-      const derivedName = email.split("@")[0].replace(/[._]/g, " ");
+      const rawEmail = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
+      if (!rawEmail) return;
+      const cleanEmail = rawEmail.trim().toLowerCase();
+      const derivedName = cleanEmail.split("@")[0].replace(/[._]/g, " ");
       const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
 
       userProfile.provider = provider;
-      userProfile.email = email.trim();
+      userProfile.email = cleanEmail;
       userProfile.originalEmailAvatar = autoAvatar;
 
       const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
       const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
+      const cloudRow = await loadCloudProfileByEmailOrId(cleanEmail, userProfile.id);
 
-      userProfile.customName = ov?.displayName || "";
-      userProfile.customAvatar = ov?.avatarUrl || "";
-      userProfile.displayName = userProfile.customName || derivedName || sampleName;
-      userProfile.avatarUrl = userProfile.customAvatar || autoAvatar;
+      if (cloudRow) {
+        userProfile.id = cloudRow.id || userProfile.id;
+        userProfile.customName = cloudRow.custom_name || ov?.displayName || "";
+        userProfile.customAvatar = cloudRow.custom_avatar || ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || cloudRow.display_name || derivedName || sampleName;
+        userProfile.avatarUrl = userProfile.customAvatar || cloudRow.avatar_url || autoAvatar;
+        userProfile.elo = cloudRow.elo ?? 1200;
+        userProfile.wins = cloudRow.wins ?? 0;
+        userProfile.losses = cloudRow.losses ?? 0;
+        userProfile.draws = cloudRow.draws ?? 0;
+        userProfile.records = mergeRecordsUnique(userProfile.records || [], Array.isArray(cloudRow.records) ? cloudRow.records : []);
+      } else {
+        userProfile.customName = ov?.displayName || "";
+        userProfile.customAvatar = ov?.avatarUrl || "";
+        userProfile.displayName = userProfile.customName || derivedName || sampleName;
+        userProfile.avatarUrl = userProfile.customAvatar || autoAvatar;
+      }
+
       await persistProfile();
-      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} وسحب الاسم والصورة`);
+      renderAll();
+      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} ومزامنة البيانات`);
     }
 
     async function signOutUser() {
@@ -1468,13 +1518,13 @@
     }
 
     function triggerAIMove() {
-      if (mode !== 'ai' || gameOver || chess.turn() === playerColor) return;
+      if (mode !== 'ai' || gameOver || chess.turn() !== playerColor) return;
       isAiThinking = true;
       updateControls();
       showStatus('الذكاء الاصطناعي يفكر...');
 
       setTimeout(() => {
-        if (gameOver || chess.turn() === playerColor) { isAiThinking = false; updateControls(); return; }
+        if (gameOver || chess.turn() !== playerColor) { isAiThinking = false; updateControls(); return; }
         const moves = chess.moves({ verbose: true });
         if (moves.length === 0) { isAiThinking = false; return; }
 
