@@ -243,23 +243,17 @@
         </div>
       </div>
 
-      <!-- ===============================================================
-           CINEMATIC VS INTRO OVERLAY (افتتاح المواجهة النارية)
-           =============================================================== -->
+      <!-- CINEMATIC VS INTRO OVERLAY -->
       <div id="vsIntroOverlay" onclick="hideVsIntro()" class="hidden absolute inset-1.5 z-30 flex flex-col items-center justify-between overflow-hidden rounded-xl bg-slate-950/55 backdrop-blur-[2px] p-3 sm:p-5 cursor-pointer select-none">
-        <!-- Radial Fiery & Lightning Glow Behind -->
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_50%,rgba(59,130,246,0.42),transparent_48%),radial-gradient(circle_at_22%_50%,rgba(239,68,68,0.45),transparent_48%)]"></div>
 
-        <!-- Top Golden Trophy -->
         <div class="relative z-10 flex flex-col items-center pt-1 anim-trophy">
           <div class="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-amber-300 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 text-2xl sm:text-3xl shadow-[0_0_25px_rgba(245,158,11,0.9)]">
             🏆
           </div>
         </div>
 
-        <!-- Center Clash Arena: Player 1 (Blue Aura) vs VS Emblem vs Player 2 (Red Aura) -->
         <div class="relative z-10 flex w-full items-center justify-between gap-1 sm:gap-2 px-1">
-          <!-- Player 1 (Right side in RTL) -->
           <div class="anim-slide-right flex flex-1 flex-col items-center text-center">
             <div class="relative">
               <div class="anim-fire-pulse absolute -inset-2 rounded-full bg-gradient-to-tr from-blue-600 via-cyan-400 to-sky-300 blur-md opacity-90"></div>
@@ -276,13 +270,11 @@
             </div>
           </div>
 
-          <!-- Center Fiery VS -->
           <div class="anim-vs-slam relative flex flex-col items-center justify-center px-1">
             <div class="pointer-events-none absolute h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-gradient-to-r from-blue-500 via-amber-500 to-red-600 opacity-65 blur-xl"></div>
             <span class="relative font-black italic text-5xl sm:text-7xl tracking-tighter vs-gold-text leading-none" dir="ltr">VS</span>
           </div>
 
-          <!-- Player 2 (Left side in RTL) -->
           <div class="anim-slide-left flex flex-1 flex-col items-center text-center">
             <div class="relative">
               <div class="anim-fire-pulse absolute -inset-2 rounded-full bg-gradient-to-tr from-red-700 via-orange-500 to-amber-400 blur-md opacity-90"></div>
@@ -300,7 +292,6 @@
           </div>
         </div>
 
-        <!-- Bottom Fiery Challenge Banner -->
         <div class="relative z-10 flex flex-col items-center gap-1 pb-1">
           <div class="-skew-x-6 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-red-800 via-red-600 to-orange-600 px-5 py-1 shadow-[0_6px_20px_rgba(239,68,68,0.85)]">
             <span class="block skew-x-6 text-sm sm:text-base font-black text-white text-stroke-dark">🔥 مواجهة نارية 🔥</span>
@@ -311,14 +302,10 @@
         </div>
       </div>
 
-      <!-- ===============================================================
-           CINEMATIC GAME OVER OVERLAY (نهاية المباراة - WINNER / LOSER)
-           =============================================================== -->
+      <!-- CINEMATIC GAME OVER OVERLAY -->
       <div id="gameOverOverlay" class="hidden absolute inset-1.5 z-30 flex flex-col items-center justify-between overflow-hidden rounded-xl bg-slate-950/60 backdrop-blur-[2px] p-2.5 sm:p-4 select-none">
-        <!-- Confetti Container -->
         <div id="confettiContainer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
-        <!-- Top "Game Over" Crowned Ribbon -->
         <div class="relative z-10 flex flex-col items-center">
           <span class="text-2xl sm:text-3xl drop-shadow-[0_2px_8px_rgba(250,204,21,0.9)] -mb-2 z-10">👑</span>
           <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-red-600 via-red-700 to-red-900 px-5 py-1 shadow-[0_6px_22px_rgba(220,38,38,0.85)]">
@@ -329,14 +316,10 @@
           </p>
         </div>
 
-        <!-- Middle Duel Result: WINNER (Golden Laurel + Crown) vs Center Trophy vs LOSER (Silver Crown) -->
         <div class="relative z-10 flex w-full items-center justify-between gap-1 sm:gap-2 my-auto">
-          <!-- WINNER CARD -->
           <div class="anim-slide-right flex flex-1 flex-col items-center text-center">
             <div class="relative">
-              <!-- Golden Crown on Winner -->
               <span id="winnerCrownIcon" class="absolute -top-6 left-1/2 -translate-x-1/2 text-2xl sm:text-3xl drop-shadow-[0_3px_8px_rgba(250,204,21,1)] z-20">👑</span>
-              <!-- Golden Laurel Ring -->
               <div class="anim-winner-ring relative rounded-full border-4 border-amber-300 bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-500 p-1">
                 <img id="winnerAvatarImg" src="" alt="" class="hidden h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover bg-slate-900" />
                 <div id="winnerAvatarFallback" class="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-700 to-slate-950 text-2xl sm:text-3xl font-black text-amber-300">
@@ -347,12 +330,10 @@
               <span class="absolute -bottom-1 -left-2 text-base sm:text-xl scale-x-[-1]">🌿</span>
             </div>
 
-            <!-- Blue Ribbon Name -->
             <div class="mt-2 w-full max-w-[140px] rounded-lg border-2 border-amber-300 bg-gradient-to-r from-blue-800 via-blue-600 to-blue-800 px-2 py-0.5 shadow-lg">
               <p id="winnerNameText" class="truncate text-xs sm:text-sm font-black text-white text-stroke-dark">الفائز</p>
             </div>
 
-            <!-- WINNER 🏆 + 3 Stars -->
             <div class="mt-0.5 flex flex-col items-center">
               <span id="winnerStatusLabel" dir="ltr" class="font-black text-xl sm:text-2xl tracking-wider vs-gold-text leading-tight">WINNER 🏆</span>
               <div id="winnerStarsRow" class="flex items-center gap-0.5 text-xs sm:text-sm drop-shadow">
@@ -361,19 +342,15 @@
             </div>
           </div>
 
-          <!-- Center Golden Chess Trophy -->
           <div class="anim-trophy hidden xs:flex sm:flex flex-col items-center justify-center px-1">
             <div class="flex h-14 w-14 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 border-amber-200 bg-gradient-to-b from-yellow-300 via-amber-500 to-amber-800 text-3xl sm:text-4xl shadow-[0_0_30px_rgba(250,204,21,0.9)]">
               🏆
             </div>
           </div>
 
-          <!-- LOSER CARD -->
           <div class="anim-slide-left flex flex-1 flex-col items-center text-center">
             <div class="relative">
-              <!-- Silver Crown -->
               <span id="loserCrownIcon" class="absolute -top-6 left-1/2 -translate-x-1/2 text-xl sm:text-2xl grayscale brightness-125 drop-shadow z-20">👑</span>
-              <!-- Silver Laurel Ring -->
               <div class="relative rounded-full border-4 border-slate-300 bg-gradient-to-tr from-slate-500 via-slate-200 to-slate-500 p-1 shadow-[0_0_18px_rgba(148,163,184,0.6)]">
                 <img id="loserAvatarImg" src="" alt="" class="hidden h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover grayscale-[35%] bg-slate-900" />
                 <div id="loserAvatarFallback" class="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-2xl sm:text-3xl font-black text-slate-300">
@@ -382,12 +359,10 @@
               </div>
             </div>
 
-            <!-- Red Ribbon Name -->
             <div class="mt-2 w-full max-w-[140px] rounded-lg border-2 border-slate-300 bg-gradient-to-r from-red-800 via-red-600 to-red-800 px-2 py-0.5 shadow-lg">
               <p id="loserNameText" class="truncate text-xs sm:text-sm font-black text-white text-stroke-dark">الخاسر</p>
             </div>
 
-            <!-- LOSER Label -->
             <div class="mt-0.5 flex flex-col items-center">
               <span id="loserStatusLabel" dir="ltr" class="font-black text-xl sm:text-2xl tracking-wider loser-silver-text leading-tight">LOSER</span>
               <span class="text-xs opacity-80">💔♟️</span>
@@ -395,7 +370,6 @@
           </div>
         </div>
 
-        <!-- Bottom Action Buttons -->
         <div class="relative z-10 flex items-center gap-2 pt-1">
           <button onclick="openSetupModal()" class="rounded-xl border-2 border-amber-200 bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-1.5 text-xs sm:text-sm font-black text-slate-950 shadow-lg hover:scale-105 transition">
             🔄 مباراة جديدة
@@ -444,7 +418,7 @@
       </div>
     </div>
 
-    <!-- Game Over Banner (Shown if user dismisses main overlay to inspect board) -->
+    <!-- Game Over Banner -->
     <div id="gameOverBanner" class="hidden flex w-full max-w-[545px] items-center justify-between rounded-xl border border-amber-500 bg-amber-500/15 px-4 py-3">
       <div>
         <p id="gameOverTitle" class="text-sm font-extrabold text-amber-400"></p>
@@ -797,17 +771,15 @@
     }
 
     // =========================================================================
-    // 2. STRONG SYNTHESIZED SOUNDS (VS Epic Clash, Victory Fanfare, Domino, Boom)
+    // 2. STRONG SYNTHESIZED SOUNDS
     // =========================================================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    // Epic Fiery Clash Sound for VS Intro
     function playVsClashSound() {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
 
-      // Deep cinematic sub impact
       const sub = audioCtx.createOscillator();
       const subGain = audioCtx.createGain();
       sub.type = 'sawtooth';
@@ -821,7 +793,6 @@
       sub.start(now + 0.1);
       sub.stop(now + 0.88);
 
-      // Fiery whoosh noise
       const bufLen = Math.floor(audioCtx.sampleRate * 0.65);
       const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
@@ -845,7 +816,6 @@
       nGain.connect(audioCtx.destination);
       noise.start(now);
 
-      // Brass war-horn chord
       [220, 277.18, 329.63, 440].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -865,7 +835,6 @@
       });
     }
 
-    // Heroic Victory Fanfare for Game Over
     function playVictoryFanfare(isDraw = false) {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -927,24 +896,6 @@
         gain.connect(audioCtx.destination);
         osc.start(now + dt);
         osc.stop(now + dt + 0.055);
-
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buf;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1900 + idx * 250, now + dt);
-        filter.Q.setValueAtTime(3.2, now + dt);
-        const nGain = audioCtx.createGain();
-        nGain.gain.setValueAtTime(0.55, now + dt);
-        nGain.gain.exponentialRampToValueAtTime(0.01, now + dt + 0.025);
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(audioCtx.destination);
-        noise.start(now + dt);
       });
     }
 
@@ -953,15 +904,8 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
 
-      if (type === 'vs') {
-        playVsClashSound();
-        return;
-      }
-
-      if (type === 'turn') {
-        playDominoTurnSound();
-        return;
-      }
+      if (type === 'vs') { playVsClashSound(); return; }
+      if (type === 'turn') { playDominoTurnSound(); return; }
 
       if (type === 'move') {
         const osc = audioCtx.createOscillator();
@@ -975,23 +919,6 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.14);
-
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.04);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.3));
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(900, now);
-        const snapGain = audioCtx.createGain();
-        snapGain.gain.setValueAtTime(0.45, now);
-        snapGain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
-        src.connect(hp);
-        hp.connect(snapGain);
-        snapGain.connect(audioCtx.destination);
-        src.start(now);
       } else if (type === 'capture') {
         const sub = audioCtx.createOscillator();
         const subGain = audioCtx.createGain();
@@ -1004,24 +931,6 @@
         subGain.connect(audioCtx.destination);
         sub.start(now);
         sub.stop(now + 0.42);
-
-        const bufLen = Math.floor(audioCtx.sampleRate * 0.36);
-        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.42));
-        const blast = audioCtx.createBufferSource();
-        blast.buffer = buf;
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(2400, now);
-        lp.frequency.exponentialRampToValueAtTime(220, now + 0.35);
-        const blastGain = audioCtx.createGain();
-        blastGain.gain.setValueAtTime(0.85, now);
-        blastGain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
-        blast.connect(lp);
-        lp.connect(blastGain);
-        blastGain.connect(audioCtx.destination);
-        blast.start(now);
       } else if (type === 'check') {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -1059,18 +968,8 @@
       const oppCol = myCol === 'w' ? 'b' : 'w';
 
       return {
-        p1: {
-          name: myName,
-          avatar: myAvatar,
-          color: myCol,
-          fallbackIcon: myCol === 'w' ? '♔' : '♚'
-        },
-        p2: {
-          name: oppName,
-          avatar: oppAvatar,
-          color: oppCol,
-          fallbackIcon: mode === 'ai' ? '🤖' : (oppCol === 'w' ? '♔' : '♚')
-        }
+        p1: { name: myName, avatar: myAvatar, color: myCol, fallbackIcon: myCol === 'w' ? '♔' : '♚' },
+        p2: { name: oppName, avatar: oppAvatar, color: oppCol, fallbackIcon: mode === 'ai' ? '🤖' : (oppCol === 'w' ? '♔' : '♚') }
       };
     }
 
@@ -1083,35 +982,24 @@
       document.getElementById('vsP1ColorBadge').textContent = p1.color === 'w' ? '♔ الأبيض' : '♚ الأسود';
       const p1Img = document.getElementById('vsP1Img');
       const p1Fb = document.getElementById('vsP1Fallback');
-      if (p1.avatar) {
-        p1Img.src = p1.avatar; p1Img.classList.remove('hidden'); p1Fb.classList.add('hidden');
-      } else {
-        p1Img.classList.add('hidden'); p1Fb.classList.remove('hidden'); p1Fb.textContent = p1.fallbackIcon;
-      }
+      if (p1.avatar) { p1Img.src = p1.avatar; p1Img.classList.remove('hidden'); p1Fb.classList.add('hidden'); }
+      else { p1Img.classList.add('hidden'); p1Fb.classList.remove('hidden'); p1Fb.textContent = p1.fallbackIcon; }
 
       document.getElementById('vsP2Name').textContent = p2.name;
       document.getElementById('vsP2ColorBadge').textContent = p2.color === 'w' ? '♔ الأبيض' : '♚ الأسود';
       const p2Img = document.getElementById('vsP2Img');
       const p2Fb = document.getElementById('vsP2Fallback');
-      if (p2.avatar) {
-        p2Img.src = p2.avatar; p2Img.classList.remove('hidden'); p2Fb.classList.add('hidden');
-      } else {
-        p2Img.classList.add('hidden'); p2Fb.classList.remove('hidden'); p2Fb.textContent = p2.fallbackIcon;
-      }
+      if (p2.avatar) { p2Img.src = p2.avatar; p2Img.classList.remove('hidden'); p2Fb.classList.add('hidden'); }
+      else { p2Img.classList.add('hidden'); p2Fb.classList.remove('hidden'); p2Fb.textContent = p2.fallbackIcon; }
 
-      const overlay = document.getElementById('vsIntroOverlay');
-      overlay.classList.remove('hidden');
-
+      document.getElementById('vsIntroOverlay').classList.remove('hidden');
       const frame = document.getElementById('boardFrame');
       frame.classList.remove('board-shake');
       void frame.offsetWidth;
       frame.classList.add('board-shake');
 
       playSound('vs');
-
-      vsIntroTimer = setTimeout(() => {
-        hideVsIntro();
-      }, 2700);
+      vsIntroTimer = setTimeout(() => hideVsIntro(), 2700);
     }
 
     function hideVsIntro() {
@@ -1141,38 +1029,24 @@
 
       let winPlayer = p1;
       let losePlayer = p2;
-
-      if (!isDraw) {
-        if (p1.color === winner) {
-          winPlayer = p1;
-          losePlayer = p2;
-        } else {
-          winPlayer = p2;
-          losePlayer = p1;
-        }
+      if (!isDraw && p1.color !== winner) {
+        winPlayer = p2;
+        losePlayer = p1;
       }
 
       document.getElementById('overlayReasonText').textContent = reason;
 
-      // Winner / Left Card
       document.getElementById('winnerNameText').textContent = winPlayer.name;
       const wImg = document.getElementById('winnerAvatarImg');
       const wFb = document.getElementById('winnerAvatarFallback');
-      if (winPlayer.avatar) {
-        wImg.src = winPlayer.avatar; wImg.classList.remove('hidden'); wFb.classList.add('hidden');
-      } else {
-        wImg.classList.add('hidden'); wFb.classList.remove('hidden'); wFb.textContent = winPlayer.fallbackIcon;
-      }
+      if (winPlayer.avatar) { wImg.src = winPlayer.avatar; wImg.classList.remove('hidden'); wFb.classList.add('hidden'); }
+      else { wImg.classList.add('hidden'); wFb.classList.remove('hidden'); wFb.textContent = winPlayer.fallbackIcon; }
 
-      // Loser / Right Card
       document.getElementById('loserNameText').textContent = losePlayer.name;
       const lImg = document.getElementById('loserAvatarImg');
       const lFb = document.getElementById('loserAvatarFallback');
-      if (losePlayer.avatar) {
-        lImg.src = losePlayer.avatar; lImg.classList.remove('hidden'); lFb.classList.add('hidden');
-      } else {
-        lImg.classList.add('hidden'); lFb.classList.remove('hidden'); lFb.textContent = losePlayer.fallbackIcon;
-      }
+      if (losePlayer.avatar) { lImg.src = losePlayer.avatar; lImg.classList.remove('hidden'); lFb.classList.add('hidden'); }
+      else { lImg.classList.add('hidden'); lFb.classList.remove('hidden'); lFb.textContent = losePlayer.fallbackIcon; }
 
       if (isDraw) {
         document.getElementById('winnerStatusLabel').textContent = 'DRAW 🤝';
@@ -1190,21 +1064,15 @@
       document.getElementById('gameOverOverlay').classList.remove('hidden');
     }
 
-    function dismissGameOverOverlay() {
-      document.getElementById('gameOverOverlay').classList.add('hidden');
-    }
-
-    function reopenGameOverOverlay() {
-      document.getElementById('gameOverOverlay').classList.remove('hidden');
-    }
-
+    function dismissGameOverOverlay() { document.getElementById('gameOverOverlay').classList.add('hidden'); }
+    function reopenGameOverOverlay() { document.getElementById('gameOverOverlay').classList.remove('hidden'); }
     function hideGameOverOverlay() {
       document.getElementById('gameOverOverlay').classList.add('hidden');
       document.getElementById('confettiContainer').innerHTML = '';
     }
 
     // =========================================================================
-    // 4. CLOUD BACKEND & PROFILE STATE
+    // 4. CLOUD BACKEND & PER-EMAIL PROFILE PERSISTENCE
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
@@ -1213,34 +1081,109 @@
       : null;
 
     const STORAGE_KEY = "elite_chess_profile_v3";
-    let userProfile = {
-      id: "guest-" + Math.random().toString(36).slice(2, 10),
-      displayName: "لاعب الشطرنج",
-      email: "",
-      avatarUrl: "",
-      originalEmailAvatar: "",
-      provider: "guest",
-      elo: 1200,
-      wins: 0,
-      losses: 0,
-      draws: 0,
-      records: []
-    };
+    const PROFILES_BY_EMAIL_KEY = "elite_chess_profiles_by_email_v1";
+
+    function createDefaultProfile() {
+      return {
+        id: "guest-" + Math.random().toString(36).slice(2, 10),
+        displayName: "لاعب الشطرنج",
+        email: "",
+        avatarUrl: "",
+        originalEmailAvatar: "",
+        customNameSet: false,
+        customAvatarSet: false,
+        provider: "guest",
+        elo: 1200,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        records: []
+      };
+    }
+
+    let userProfile = createDefaultProfile();
+
+    function normalizeEmailKey(email) {
+      return (email || "").trim().toLowerCase();
+    }
+
+    function readProfilesMap() {
+      try {
+        const raw = localStorage.getItem(PROFILES_BY_EMAIL_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeProfilesMap(map) {
+      try {
+        localStorage.setItem(PROFILES_BY_EMAIL_KEY, JSON.stringify(map));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function getSavedEmailEntry(email) {
+      const key = normalizeEmailKey(email);
+      if (!key) return null;
+      const map = readProfilesMap();
+      return map[key] || null;
+    }
+
+    function saveEmailEntry(profileObj) {
+      const key = normalizeEmailKey(profileObj.email);
+      if (!key) return true;
+      const map = readProfilesMap();
+      map[key] = {
+        ...map[key],
+        ...profileObj,
+        email: profileObj.email.trim(),
+        updatedAt: Date.now()
+      };
+      return writeProfilesMap(map);
+    }
 
     function loadLocalProfile() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) userProfile = { ...userProfile, ...JSON.parse(raw) };
+        if (raw) {
+          userProfile = { ...createDefaultProfile(), ...JSON.parse(raw) };
+        }
+        const emailEntry = getSavedEmailEntry(userProfile.email);
+        if (emailEntry) {
+          userProfile = {
+            ...userProfile,
+            ...emailEntry,
+            displayName: emailEntry.displayName || userProfile.displayName,
+            avatarUrl: emailEntry.avatarUrl || userProfile.avatarUrl
+          };
+        }
       } catch {}
       syncProfileUI();
     }
 
     async function persistProfile() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile)); } catch {}
+      let savedLocal = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile));
+        savedLocal = true;
+      } catch {
+        savedLocal = false;
+      }
+
+      if (userProfile.email) {
+        const okEmail = saveEmailEntry(userProfile);
+        savedLocal = savedLocal && okEmail;
+      }
+
       syncProfileUI();
+      renderAll();
+
       if (sb && userProfile.provider !== "guest") {
         try {
-          await sb.from("chess_profiles").upsert({
+          const { error } = await sb.from("chess_profiles").upsert({
             id: userProfile.id,
             display_name: userProfile.displayName,
             email: userProfile.email,
@@ -1252,46 +1195,76 @@
             records: userProfile.records,
             updated_at: new Date().toISOString()
           });
-        } catch {}
+          if (error) console.warn("Supabase upsert warning:", error.message);
+        } catch (err) {
+          console.warn("Supabase upsert error:", err);
+        }
       }
+
+      return savedLocal;
     }
 
     async function initCloudAuth() {
       if (!sb) return;
-      const { data } = await sb.auth.getSession();
-      if (data?.session?.user) await applyAuthenticatedUser(data.session.user);
-      sb.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user) await applyAuthenticatedUser(session.user);
-      });
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) await applyAuthenticatedUser(data.session.user);
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          if (session?.user) await applyAuthenticatedUser(session.user);
+        });
+      } catch {}
     }
 
     async function applyAuthenticatedUser(user) {
       const meta = user.user_metadata || {};
       const provider = user.app_metadata?.provider || "google";
-      const pulledName = meta.full_name || meta.name || user.email?.split("@")[0] || "لاعب";
+      const email = (user.email || "").trim();
+      const pulledName = meta.full_name || meta.name || email.split("@")[0] || "لاعب";
       const pulledAvatar = meta.avatar_url || meta.picture || "";
 
-      userProfile.id = user.id;
-      userProfile.email = user.email || "";
-      userProfile.provider = provider;
-      userProfile.originalEmailAvatar = pulledAvatar;
-
-      const { data: cloudRow } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
-      if (cloudRow) {
-        userProfile.displayName = cloudRow.display_name || pulledName;
-        userProfile.avatarUrl = cloudRow.avatar_url || pulledAvatar;
-        userProfile.elo = cloudRow.elo ?? 1200;
-        userProfile.wins = cloudRow.wins ?? 0;
-        userProfile.losses = cloudRow.losses ?? 0;
-        userProfile.draws = cloudRow.draws ?? 0;
-        userProfile.records = Array.isArray(cloudRow.records) ? cloudRow.records : [];
-      } else {
-        userProfile.displayName = pulledName;
-        userProfile.avatarUrl = pulledAvatar;
-        await persistProfile();
+      const localEntry = getSavedEmailEntry(email);
+      let cloudRow = null;
+      if (sb) {
+        try {
+          const { data } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
+          cloudRow = data || null;
+        } catch {}
       }
-      syncProfileUI();
-      showStatus(`مرحباً ${userProfile.displayName} — تم ربط حسابك السحابي`);
+
+      const preservedName =
+        (localEntry?.customNameSet && localEntry.displayName) ||
+        localEntry?.displayName ||
+        cloudRow?.display_name ||
+        pulledName;
+
+      const preservedAvatar =
+        (localEntry?.customAvatarSet && localEntry.avatarUrl) ||
+        localEntry?.avatarUrl ||
+        cloudRow?.avatar_url ||
+        pulledAvatar;
+
+      userProfile = {
+        ...createDefaultProfile(),
+        ...localEntry,
+        id: user.id,
+        email,
+        provider,
+        originalEmailAvatar: pulledAvatar || localEntry?.originalEmailAvatar || "",
+        displayName: preservedName,
+        avatarUrl: preservedAvatar,
+        customNameSet: Boolean(localEntry?.customNameSet || (cloudRow?.display_name && cloudRow.display_name !== pulledName)),
+        customAvatarSet: Boolean(localEntry?.customAvatarSet || (cloudRow?.avatar_url && cloudRow.avatar_url !== pulledAvatar)),
+        elo: cloudRow?.elo ?? localEntry?.elo ?? 1200,
+        wins: cloudRow?.wins ?? localEntry?.wins ?? 0,
+        losses: cloudRow?.losses ?? localEntry?.losses ?? 0,
+        draws: cloudRow?.draws ?? localEntry?.draws ?? 0,
+        records: Array.isArray(cloudRow?.records)
+          ? cloudRow.records
+          : (Array.isArray(localEntry?.records) ? localEntry.records : [])
+      };
+
+      await persistProfile();
+      showStatus(`مرحباً ${userProfile.displayName} — تم تحميل ملفك المرتبط بالبريد الإلكتروني`);
     }
 
     async function signInWithProvider(provider) {
@@ -1303,56 +1276,114 @@
         if (error) showStatus("تعذر بدء تسجيل الدخول: " + error.message);
         return;
       }
-      const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
-      const email = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
-      if (!email) return;
-      const derivedName = email.split("@")[0].replace(/[._]/g, " ");
-      const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
 
-      userProfile.provider = provider;
-      userProfile.email = email.trim();
-      userProfile.displayName = derivedName || sampleName;
-      userProfile.avatarUrl = autoAvatar;
-      userProfile.originalEmailAvatar = autoAvatar;
+      const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
+      const emailInput = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ التعديلات:`, userProfile.email || "player@gmail.com");
+      if (!emailInput) return;
+
+      const cleanEmail = emailInput.trim();
+      const derivedName = cleanEmail.split("@")[0].replace(/[._]/g, " ") || sampleName;
+      const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
+      const existing = getSavedEmailEntry(cleanEmail);
+
+      userProfile = {
+        ...createDefaultProfile(),
+        ...existing,
+        id: existing?.id || ("user-" + btoa(unescape(encodeURIComponent(cleanEmail.toLowerCase()))).replace(/[^a-zA-Z0-9]/g, "").slice(0, 16)),
+        provider,
+        email: cleanEmail,
+        originalEmailAvatar: autoAvatar,
+        displayName: (existing?.customNameSet && existing.displayName) ? existing.displayName : (existing?.displayName || derivedName),
+        avatarUrl: (existing?.customAvatarSet && existing.avatarUrl) ? existing.avatarUrl : (existing?.avatarUrl || autoAvatar)
+      };
+
       await persistProfile();
-      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} وسحب الاسم والصورة`);
+      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} (${userProfile.displayName})`);
     }
 
     async function signOutUser() {
-      if (sb) await sb.auth.signOut();
-      userProfile.provider = "guest";
-      userProfile.email = "";
+      if (userProfile.email) {
+        saveEmailEntry(userProfile);
+      }
+      if (sb) {
+        try { await sb.auth.signOut(); } catch {}
+      }
+      userProfile = createDefaultProfile();
       await persistProfile();
-      showStatus("تم تسجيل الخروج");
+      showStatus("تم تسجيل الخروج مع حفظ بيانات حسابك السابق");
     }
 
-    function handleAvatarUpload(e) {
+    function compressImageFileToDataUrl(file, maxSize = 240, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read_error"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => {
+            if (typeof reader.result === "string") resolve(reader.result);
+            else reject(new Error("img_error"));
+          };
+          img.onload = () => {
+            try {
+              const canvas = document.createElement("canvas");
+              let w = img.width;
+              let h = img.height;
+              if (w > h) {
+                if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              } else {
+                if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+              }
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            } catch {
+              resolve(reader.result);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        userProfile.avatarUrl = reader.result;
-        await persistProfile();
-        showStatus("تم تحديث صورتك الشخصية");
-      };
-      reader.readAsDataURL(file);
+      try {
+        const compressedDataUrl = await compressImageFileToDataUrl(file, 240, 0.82);
+        userProfile.avatarUrl = compressedDataUrl;
+        userProfile.customAvatarSet = true;
+        const saved = await persistProfile();
+        showStatus(saved ? "تم حفظ صورتك الشخصية الجديدة بنجاح" : "تم تحديث الصورة مؤقتاً (حجم الصورة كبير جداً للتخزين المحلي)");
+      } catch {
+        showStatus("تعذر قراءة الصورة المختارة، جرّب صورة أخرى");
+      } finally {
+        e.target.value = "";
+      }
     }
 
     async function restoreOriginalAvatar() {
       if (!userProfile.originalEmailAvatar) return;
       userProfile.avatarUrl = userProfile.originalEmailAvatar;
+      userProfile.customAvatarSet = false;
       await persistProfile();
-      showStatus("تمت استعادة صورة البريد الأصلية");
+      showStatus("تمت استعادة صورة البريد الأصلية وحفظها");
     }
 
     async function saveProfileChanges() {
-      const newName = document.getElementById("profileNameInput").value.trim();
-      if (newName) {
-        userProfile.displayName = newName;
-        await persistProfile();
-        renderAll();
-        showStatus("تم حفظ التعديلات على الاسم والصورة");
+      const inputEl = document.getElementById("profileNameInput");
+      const newName = (inputEl.value || "").trim();
+      if (!newName) {
+        showStatus("يرجى كتابة اسم صحيح قبل الحفظ");
+        inputEl.focus();
+        return;
       }
+      userProfile.displayName = newName;
+      userProfile.customNameSet = true;
+      await persistProfile();
+      showStatus(`تم حفظ الاسم "${newName}" والصورة الشخصية بنجاح`);
     }
 
     function syncProfileUI() {
@@ -1369,7 +1400,10 @@
         hImg.classList.add("hidden"); hFb.classList.remove("hidden");
       }
 
-      document.getElementById("profileNameInput").value = userProfile.displayName;
+      const nameInput = document.getElementById("profileNameInput");
+      if (document.activeElement !== nameInput) {
+        nameInput.value = userProfile.displayName;
+      }
       document.getElementById("profileEmailText").textContent = userProfile.email
         ? `مرتبط بـ: ${userProfile.email}` : "غير مرتبط ببريد إلكتروني بعد";
 
@@ -1384,9 +1418,10 @@
       const restoreBtn = document.getElementById("restoreEmailAvatarBtn");
       restoreBtn.classList.toggle("hidden", !(userProfile.originalEmailAvatar && userProfile.avatarUrl !== userProfile.originalEmailAvatar));
 
-      const isLoggedIn = userProfile.provider !== "guest";
+      const isLoggedIn = userProfile.provider !== "guest" || Boolean(userProfile.email);
       document.getElementById("authProviderBadge").textContent = isLoggedIn
-        ? (userProfile.provider === "google" ? "Google متصل ✓" : "Facebook متصل ✓") : "وضع محلي";
+        ? (userProfile.provider === "google" ? "Google متصل ✓" : userProfile.provider === "facebook" ? "Facebook متصل ✓" : "بريد متصل ✓")
+        : "وضع محلي";
       document.getElementById("logoutBtn").classList.toggle("hidden", !isLoggedIn);
 
       document.getElementById("statElo").textContent = userProfile.elo;
@@ -1527,7 +1562,6 @@
       void recordCompletedMatch(winner, reason);
     }
 
-    // AI Engine
     function evaluateBoard(game) {
       const board = game.board();
       let total = 0;
@@ -1908,7 +1942,6 @@
       showStatus(`تم نسخ رابط الدعوة المباشر (${onlineRoom.code})`);
     }
 
-    // Messenger-style Floating Chat
     let wasBubbleDragged = false;
     function toggleChatWindow(forceState) {
       const win = document.getElementById('chatPopupWindow');
@@ -2251,9 +2284,7 @@
       updateControls();
     }
 
-    function toggleHistoryModal() {
-      document.getElementById('historyModal').classList.toggle('hidden');
-    }
+    function toggleHistoryModal() { document.getElementById('historyModal').classList.toggle('hidden'); }
 
     function cyclePieceStyle() {
       pieceStyleIndex = (pieceStyleIndex + 1) % PIECE_STYLES.length;
