@@ -1072,7 +1072,7 @@
     }
 
     // =========================================================================
-    // 4. CLOUD BACKEND & PER-EMAIL PROFILE PERSISTENCE
+    // 4. CLOUD BACKEND & PROFILE STATE (PRESERVING CUSTOM NAME & AVATAR)
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
@@ -1081,109 +1081,66 @@
       : null;
 
     const STORAGE_KEY = "elite_chess_profile_v3";
-    const PROFILES_BY_EMAIL_KEY = "elite_chess_profiles_by_email_v1";
+    const CUSTOM_OVERRIDE_KEY = "elite_chess_custom_identity_v1";
 
-    function createDefaultProfile() {
-      return {
-        id: "guest-" + Math.random().toString(36).slice(2, 10),
-        displayName: "لاعب الشطرنج",
-        email: "",
-        avatarUrl: "",
-        originalEmailAvatar: "",
-        customNameSet: false,
-        customAvatarSet: false,
-        provider: "guest",
-        elo: 1200,
-        wins: 0,
-        losses: 0,
-        draws: 0,
-        records: []
-      };
-    }
+    let userProfile = {
+      id: "guest-" + Math.random().toString(36).slice(2, 10),
+      displayName: "لاعب الشطرنج",
+      email: "",
+      avatarUrl: "",
+      originalEmailAvatar: "",
+      provider: "guest",
+      elo: 1200,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      records: []
+    };
 
-    let userProfile = createDefaultProfile();
-
-    function normalizeEmailKey(email) {
-      return (email || "").trim().toLowerCase();
-    }
-
-    function readProfilesMap() {
+    function getCustomOverridesMap() {
       try {
-        const raw = localStorage.getItem(PROFILES_BY_EMAIL_KEY);
-        return raw ? JSON.parse(raw) : {};
+        return JSON.parse(localStorage.getItem(CUSTOM_OVERRIDE_KEY) || "{}");
       } catch {
         return {};
       }
     }
 
-    function writeProfilesMap(map) {
+    function setCustomOverrideForAccount(key, patch) {
+      if (!key) return;
       try {
-        localStorage.setItem(PROFILES_BY_EMAIL_KEY, JSON.stringify(map));
-        return true;
-      } catch {
-        return false;
-      }
+        const map = getCustomOverridesMap();
+        map[key] = { ...(map[key] || {}), ...patch };
+        localStorage.setItem(CUSTOM_OVERRIDE_KEY, JSON.stringify(map));
+      } catch {}
     }
 
-    function getSavedEmailEntry(email) {
-      const key = normalizeEmailKey(email);
-      if (!key) return null;
-      const map = readProfilesMap();
-      return map[key] || null;
-    }
-
-    function saveEmailEntry(profileObj) {
-      const key = normalizeEmailKey(profileObj.email);
-      if (!key) return true;
-      const map = readProfilesMap();
-      map[key] = {
-        ...map[key],
-        ...profileObj,
-        email: profileObj.email.trim(),
-        updatedAt: Date.now()
-      };
-      return writeProfilesMap(map);
+    function getAccountOverrideKey(email, id) {
+      const e = (email || "").trim().toLowerCase();
+      if (e) return "email:" + e;
+      if (id) return "id:" + id;
+      return "";
     }
 
     function loadLocalProfile() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          userProfile = { ...createDefaultProfile(), ...JSON.parse(raw) };
-        }
-        const emailEntry = getSavedEmailEntry(userProfile.email);
-        if (emailEntry) {
-          userProfile = {
-            ...userProfile,
-            ...emailEntry,
-            displayName: emailEntry.displayName || userProfile.displayName,
-            avatarUrl: emailEntry.avatarUrl || userProfile.avatarUrl
-          };
+        if (raw) userProfile = { ...userProfile, ...JSON.parse(raw) };
+        const key = getAccountOverrideKey(userProfile.email, userProfile.id);
+        const ov = key ? getCustomOverridesMap()[key] : null;
+        if (ov) {
+          if (ov.displayName) userProfile.displayName = ov.displayName;
+          if (ov.avatarUrl) userProfile.avatarUrl = ov.avatarUrl;
         }
       } catch {}
       syncProfileUI();
     }
 
     async function persistProfile() {
-      let savedLocal = false;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile));
-        savedLocal = true;
-      } catch {
-        savedLocal = false;
-      }
-
-      if (userProfile.email) {
-        const okEmail = saveEmailEntry(userProfile);
-        savedLocal = savedLocal && okEmail;
-      }
-
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile)); } catch {}
       syncProfileUI();
-      renderAll();
-
       if (sb && userProfile.provider !== "guest") {
         try {
-          const { error } = await sb.from("chess_profiles").upsert({
+          await sb.from("chess_profiles").upsert({
             id: userProfile.id,
             display_name: userProfile.displayName,
             email: userProfile.email,
@@ -1195,76 +1152,50 @@
             records: userProfile.records,
             updated_at: new Date().toISOString()
           });
-          if (error) console.warn("Supabase upsert warning:", error.message);
-        } catch (err) {
-          console.warn("Supabase upsert error:", err);
-        }
+        } catch {}
       }
-
-      return savedLocal;
     }
 
     async function initCloudAuth() {
       if (!sb) return;
-      try {
-        const { data } = await sb.auth.getSession();
-        if (data?.session?.user) await applyAuthenticatedUser(data.session.user);
-        sb.auth.onAuthStateChange(async (_event, session) => {
-          if (session?.user) await applyAuthenticatedUser(session.user);
-        });
-      } catch {}
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) await applyAuthenticatedUser(data.session.user);
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) await applyAuthenticatedUser(session.user);
+      });
     }
 
     async function applyAuthenticatedUser(user) {
       const meta = user.user_metadata || {};
       const provider = user.app_metadata?.provider || "google";
-      const email = (user.email || "").trim();
-      const pulledName = meta.full_name || meta.name || email.split("@")[0] || "لاعب";
+      const pulledName = meta.full_name || meta.name || user.email?.split("@")[0] || "لاعب";
       const pulledAvatar = meta.avatar_url || meta.picture || "";
 
-      const localEntry = getSavedEmailEntry(email);
-      let cloudRow = null;
-      if (sb) {
-        try {
-          const { data } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
-          cloudRow = data || null;
-        } catch {}
+      userProfile.id = user.id;
+      userProfile.email = user.email || "";
+      userProfile.provider = provider;
+      userProfile.originalEmailAvatar = pulledAvatar;
+
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
+
+      const { data: cloudRow } = await sb.from("chess_profiles").select("*").eq("id", user.id).maybeSingle();
+      if (cloudRow) {
+        userProfile.displayName = ov?.displayName || cloudRow.display_name || pulledName;
+        userProfile.avatarUrl = ov?.avatarUrl || cloudRow.avatar_url || pulledAvatar;
+        userProfile.elo = cloudRow.elo ?? 1200;
+        userProfile.wins = cloudRow.wins ?? 0;
+        userProfile.losses = cloudRow.losses ?? 0;
+        userProfile.draws = cloudRow.draws ?? 0;
+        userProfile.records = Array.isArray(cloudRow.records) ? cloudRow.records : [];
+        if (ov) await persistProfile();
+      } else {
+        userProfile.displayName = ov?.displayName || pulledName;
+        userProfile.avatarUrl = ov?.avatarUrl || pulledAvatar;
+        await persistProfile();
       }
-
-      const preservedName =
-        (localEntry?.customNameSet && localEntry.displayName) ||
-        localEntry?.displayName ||
-        cloudRow?.display_name ||
-        pulledName;
-
-      const preservedAvatar =
-        (localEntry?.customAvatarSet && localEntry.avatarUrl) ||
-        localEntry?.avatarUrl ||
-        cloudRow?.avatar_url ||
-        pulledAvatar;
-
-      userProfile = {
-        ...createDefaultProfile(),
-        ...localEntry,
-        id: user.id,
-        email,
-        provider,
-        originalEmailAvatar: pulledAvatar || localEntry?.originalEmailAvatar || "",
-        displayName: preservedName,
-        avatarUrl: preservedAvatar,
-        customNameSet: Boolean(localEntry?.customNameSet || (cloudRow?.display_name && cloudRow.display_name !== pulledName)),
-        customAvatarSet: Boolean(localEntry?.customAvatarSet || (cloudRow?.avatar_url && cloudRow.avatar_url !== pulledAvatar)),
-        elo: cloudRow?.elo ?? localEntry?.elo ?? 1200,
-        wins: cloudRow?.wins ?? localEntry?.wins ?? 0,
-        losses: cloudRow?.losses ?? localEntry?.losses ?? 0,
-        draws: cloudRow?.draws ?? localEntry?.draws ?? 0,
-        records: Array.isArray(cloudRow?.records)
-          ? cloudRow.records
-          : (Array.isArray(localEntry?.records) ? localEntry.records : [])
-      };
-
-      await persistProfile();
-      showStatus(`مرحباً ${userProfile.displayName} — تم تحميل ملفك المرتبط بالبريد الإلكتروني`);
+      syncProfileUI();
+      showStatus(`مرحباً ${userProfile.displayName} — تم ربط حسابك السحابي`);
     }
 
     async function signInWithProvider(provider) {
@@ -1276,114 +1207,92 @@
         if (error) showStatus("تعذر بدء تسجيل الدخول: " + error.message);
         return;
       }
-
       const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
-      const emailInput = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ التعديلات:`, userProfile.email || "player@gmail.com");
-      if (!emailInput) return;
-
-      const cleanEmail = emailInput.trim();
-      const derivedName = cleanEmail.split("@")[0].replace(/[._]/g, " ") || sampleName;
+      const email = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
+      if (!email) return;
+      const derivedName = email.split("@")[0].replace(/[._]/g, " ");
       const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
-      const existing = getSavedEmailEntry(cleanEmail);
 
-      userProfile = {
-        ...createDefaultProfile(),
-        ...existing,
-        id: existing?.id || ("user-" + btoa(unescape(encodeURIComponent(cleanEmail.toLowerCase()))).replace(/[^a-zA-Z0-9]/g, "").slice(0, 16)),
-        provider,
-        email: cleanEmail,
-        originalEmailAvatar: autoAvatar,
-        displayName: (existing?.customNameSet && existing.displayName) ? existing.displayName : (existing?.displayName || derivedName),
-        avatarUrl: (existing?.customAvatarSet && existing.avatarUrl) ? existing.avatarUrl : (existing?.avatarUrl || autoAvatar)
-      };
+      userProfile.provider = provider;
+      userProfile.email = email.trim();
+      userProfile.originalEmailAvatar = autoAvatar;
 
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
+
+      userProfile.displayName = ov?.displayName || derivedName || sampleName;
+      userProfile.avatarUrl = ov?.avatarUrl || autoAvatar;
       await persistProfile();
-      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} (${userProfile.displayName})`);
+      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} وسحب الاسم والصورة`);
     }
 
     async function signOutUser() {
-      if (userProfile.email) {
-        saveEmailEntry(userProfile);
-      }
-      if (sb) {
-        try { await sb.auth.signOut(); } catch {}
-      }
-      userProfile = createDefaultProfile();
+      if (sb) await sb.auth.signOut();
+      userProfile.provider = "guest";
+      userProfile.email = "";
       await persistProfile();
-      showStatus("تم تسجيل الخروج مع حفظ بيانات حسابك السابق");
+      showStatus("تم تسجيل الخروج");
     }
 
-    function compressImageFileToDataUrl(file, maxSize = 240, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("read_error"));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => {
-            if (typeof reader.result === "string") resolve(reader.result);
-            else reject(new Error("img_error"));
-          };
-          img.onload = () => {
-            try {
-              const canvas = document.createElement("canvas");
-              let w = img.width;
-              let h = img.height;
-              if (w > h) {
-                if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
-              } else {
-                if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
-              }
-              canvas.width = Math.max(1, w);
-              canvas.height = Math.max(1, h);
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL("image/jpeg", quality));
-            } catch {
-              resolve(reader.result);
-            }
-          };
-          img.src = reader.result;
+    function compressAvatarDataUrl(rawUrl, maxSize = 220, quality = 0.8) {
+      return new Promise((resolve) => {
+        if (!rawUrl || typeof rawUrl !== "string") return resolve(rawUrl);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h) { if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; } }
+            else { if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; } }
+            canvas.width = Math.max(1, w);
+            canvas.height = Math.max(1, h);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch {
+            resolve(rawUrl);
+          }
         };
-        reader.readAsDataURL(file);
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
       });
     }
 
-    async function handleAvatarUpload(e) {
+    function handleAvatarUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      try {
-        const compressedDataUrl = await compressImageFileToDataUrl(file, 240, 0.82);
-        userProfile.avatarUrl = compressedDataUrl;
-        userProfile.customAvatarSet = true;
-        const saved = await persistProfile();
-        showStatus(saved ? "تم حفظ صورتك الشخصية الجديدة بنجاح" : "تم تحديث الصورة مؤقتاً (حجم الصورة كبير جداً للتخزين المحلي)");
-      } catch {
-        showStatus("تعذر قراءة الصورة المختارة، جرّب صورة أخرى");
-      } finally {
-        e.target.value = "";
-      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const finalAvatar = await compressAvatarDataUrl(reader.result);
+        userProfile.avatarUrl = finalAvatar;
+        const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+        if (ovKey) setCustomOverrideForAccount(ovKey, { avatarUrl: finalAvatar });
+        await persistProfile();
+        renderAll();
+        showStatus("تم تحديث صورتك الشخصية وحفظها");
+      };
+      reader.readAsDataURL(file);
     }
 
     async function restoreOriginalAvatar() {
       if (!userProfile.originalEmailAvatar) return;
       userProfile.avatarUrl = userProfile.originalEmailAvatar;
-      userProfile.customAvatarSet = false;
+      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+      if (ovKey) setCustomOverrideForAccount(ovKey, { avatarUrl: "" });
       await persistProfile();
-      showStatus("تمت استعادة صورة البريد الأصلية وحفظها");
+      renderAll();
+      showStatus("تمت استعادة صورة البريد الأصلية");
     }
 
     async function saveProfileChanges() {
-      const inputEl = document.getElementById("profileNameInput");
-      const newName = (inputEl.value || "").trim();
-      if (!newName) {
-        showStatus("يرجى كتابة اسم صحيح قبل الحفظ");
-        inputEl.focus();
-        return;
+      const newName = document.getElementById("profileNameInput").value.trim();
+      if (newName) {
+        userProfile.displayName = newName;
+        const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
+        if (ovKey) setCustomOverrideForAccount(ovKey, { displayName: newName });
+        await persistProfile();
+        renderAll();
+        showStatus("تم حفظ التعديلات على الاسم والصورة");
       }
-      userProfile.displayName = newName;
-      userProfile.customNameSet = true;
-      await persistProfile();
-      showStatus(`تم حفظ الاسم "${newName}" والصورة الشخصية بنجاح`);
     }
 
     function syncProfileUI() {
@@ -1400,10 +1309,7 @@
         hImg.classList.add("hidden"); hFb.classList.remove("hidden");
       }
 
-      const nameInput = document.getElementById("profileNameInput");
-      if (document.activeElement !== nameInput) {
-        nameInput.value = userProfile.displayName;
-      }
+      document.getElementById("profileNameInput").value = userProfile.displayName;
       document.getElementById("profileEmailText").textContent = userProfile.email
         ? `مرتبط بـ: ${userProfile.email}` : "غير مرتبط ببريد إلكتروني بعد";
 
@@ -1418,10 +1324,9 @@
       const restoreBtn = document.getElementById("restoreEmailAvatarBtn");
       restoreBtn.classList.toggle("hidden", !(userProfile.originalEmailAvatar && userProfile.avatarUrl !== userProfile.originalEmailAvatar));
 
-      const isLoggedIn = userProfile.provider !== "guest" || Boolean(userProfile.email);
+      const isLoggedIn = userProfile.provider !== "guest";
       document.getElementById("authProviderBadge").textContent = isLoggedIn
-        ? (userProfile.provider === "google" ? "Google متصل ✓" : userProfile.provider === "facebook" ? "Facebook متصل ✓" : "بريد متصل ✓")
-        : "وضع محلي";
+        ? (userProfile.provider === "google" ? "Google متصل ✓" : "Facebook متصل ✓") : "وضع محلي";
       document.getElementById("logoutBtn").classList.toggle("hidden", !isLoggedIn);
 
       document.getElementById("statElo").textContent = userProfile.elo;
