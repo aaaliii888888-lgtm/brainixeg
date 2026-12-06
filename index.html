@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شطرنج النخبة — ساحة الشطرنج الاحترافية</title>
+  <title>شطرنج المستر – Master Chess</title>
   <meta name="description" content="العب الشطرنج أونلاين مع الأصدقاء أو ضد الذكاء الاصطناعي بقواعد الشطرنج الدولية الكاملة ومحادثة عائمة وكاميرا مزدوجة قابلة للتحكم وتصاميم قطع متعددة." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap');
@@ -161,9 +160,20 @@
         <div class="mx-auto mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-3xl font-black text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.5)]">
           ♛
         </div>
-        <h1 class="text-xl font-black text-white">شطرنج النخبة</h1>
-        <p class="mt-1 text-xs text-slate-400">إنشاء حساب أو تسجيل الدخول إلزامي لبدء اللعب وحفظ بياناتك</p>
+        <h1 class="text-xl font-black text-white">شطرنج المستر – Master Chess</h1>
+        <p class="mt-1 text-xs text-slate-400">حساب سحابي موحّد يحفظ تقييمك وإحصائياتك وصورتك عبر جميع المتصفحات</p>
         <p id="pendingInviteHint" class="hidden mt-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-bold text-sky-300"></p>
+      </div>
+
+      <button type="button" onclick="handleGoogleSignIn()" class="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow transition hover:bg-slate-100">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.5 14.6 2.6 12 2.6 6.8 2.6 2.6 6.8 2.6 12s4.2 9.4 9.4 9.4c5.4 0 9-3.8 9-9.1 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+        <span>المتابعة بحساب Google (مزامنة فورية عبر كل المتصفحات)</span>
+      </button>
+
+      <div class="mb-4 flex items-center gap-2 text-[11px] text-slate-500">
+        <span class="h-px flex-1 bg-slate-800"></span>
+        <span>أو بالبريد الإلكتروني</span>
+        <span class="h-px flex-1 bg-slate-800"></span>
       </div>
 
       <div class="mb-4 grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-950 p-1 text-xs">
@@ -247,7 +257,7 @@
           ♛
         </div>
         <div>
-          <h1 class="text-base font-extrabold leading-tight text-white sm:text-lg whitespace-nowrap">شطرنج النخبة</h1>
+          <h1 class="text-base font-extrabold leading-tight text-white sm:text-lg whitespace-nowrap">شطرنج المستر – Master Chess</h1>
           <p id="modeSubtitle" class="text-[11px] text-slate-400">ضد الذكاء الاصطناعي (متوسط)</p>
         </div>
       </div>
@@ -748,6 +758,41 @@
     </div>
   </div>
 
+  <script type="module">
+    window.__fbReady = (async () => {
+      if (window.location.protocol === 'file:') {
+        window.__fbChess = null;
+        return null;
+      }
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+        ]);
+        const firebaseConfig = {
+          projectId: "generated-bongo-ndrm3",
+          appId: "1:362187546522:web:b3f947e952ac1117f7e423",
+          apiKey: "AIzaSyB7eWU_3VgC9oo1FeUdU44wJ5TuDNpVkh4",
+          authDomain: "generated-bongo-ndrm3.firebaseapp.com",
+          firestoreDatabaseId: "ai-studio-3531c1a2-f328-4fd7-9936-4bc103b8fbe1",
+          storageBucket: "generated-bongo-ndrm3.firebasestorage.app",
+          messagingSenderId: "362187546522"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app, firebaseConfig.firestoreDatabaseId);
+        const googleProvider = new authMod.GoogleAuthProvider();
+        window.__fbChess = { app, auth, db, googleProvider, authMod, fsMod };
+        return window.__fbChess;
+      } catch (e) {
+        console.warn('Firebase init fallback:', e);
+        window.__fbChess = null;
+        return null;
+      }
+    })();
+  </script>
+
   <script>
     // =========================================================================
     // 1. SAFE HELPERS & PIECE STYLES (Unique SVG Gradient IDs)
@@ -776,9 +821,21 @@
     function isSafeImageUrl(url) {
       if (typeof url !== 'string' || !url.trim()) return false;
       const t = url.trim();
+      if (/^preset:(crown|sword|king|knight)$/i.test(t)) return true;
+      if (/^https:\/\/[^\s"'<>]+$/i.test(t)) return true;
       if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(t)) return true;
       if (/^data:image\/svg\+xml;charset=UTF-8,/i.test(t) && !/script|onerror|onload|foreignObject/i.test(t)) return true;
       return false;
+    }
+
+    function resolveAvatarSrc(url) {
+      if (!isSafeImageUrl(url)) return '';
+      const t = url.trim();
+      if (t === 'preset:crown') return makePresetAvatar('♛', '#f59e0b');
+      if (t === 'preset:sword') return makePresetAvatar('⚔', '#2563eb');
+      if (t === 'preset:king') return makePresetAvatar('♔', '#10b981');
+      if (t === 'preset:knight') return makePresetAvatar('♘', '#e11d48');
+      return t;
     }
 
     function renderPieceHtml(piece, sizeClass = 'text-3xl sm:text-5xl') {
@@ -931,12 +988,12 @@
     function getMatchParticipants() {
       const diffLabel = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
       const myName = mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName;
-      const myAvatar = isSafeImageUrl(userProfile.avatarUrl) ? userProfile.avatarUrl : '';
+      const myAvatar = resolveAvatarSrc(userProfile.avatarUrl);
       const myCol = mode === 'offline' ? 'w' : playerColor;
       const oppName = mode === 'ai'
         ? `الذكاء الاصطناعي (${diffLabel})`
         : mode === 'offline' ? 'اللاعب الثاني (2)' : (onlineRoom?.opponentName || 'الخصم');
-      const oppAvatar = mode === 'online' && isSafeImageUrl(onlineRoom?.opponentAvatar) ? onlineRoom.opponentAvatar : '';
+      const oppAvatar = mode === 'online' ? resolveAvatarSrc(onlineRoom?.opponentAvatar) : '';
       const oppCol = myCol === 'w' ? 'b' : 'w';
 
       return {
@@ -1046,17 +1103,10 @@
     }
 
     // =========================================================================
-    // 4. SECURE ACCOUNT AUTHENTICATION & STORAGE
+    // 4. SECURE FIREBASE CLOUD ACCOUNT AUTHENTICATION & STORAGE
     // =========================================================================
-    // يمكن تمرير إعدادات Supabase اختيارياً عبر window.CHESS_SUPABASE_URL و window.CHESS_SUPABASE_ANON_KEY
-    const SUPABASE_URL = window.CHESS_SUPABASE_URL || '';
-    const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || '';
-    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    const ACTIVE_SESSION_KEY = 'elite_chess_active_user_v5';
-    const ACCOUNTS_VAULT_KEY = 'elite_chess_accounts_vault_v5';
+    const ACTIVE_SESSION_KEY = 'master_chess_active_user_v6';
+    const ACCOUNTS_VAULT_KEY = 'master_chess_accounts_vault_v6';
 
     let isAuthenticated = false;
     let draftRegAvatar = '';
@@ -1295,6 +1345,97 @@
       }
     }
 
+    function mapFbAuthErr(err) {
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        return 'الدخول بالبريد وكلمة المرور غير مفعّل في Firebase بعد — يمكنك استخدام زر "المتابعة بحساب Google" بالأعلى مباشرة.';
+      }
+      if (code === 'auth/email-already-in-use') return 'هذا البريد مسجل مسبقاً. انتقل إلى تبويب «تسجيل الدخول».';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+      }
+      if (code === 'auth/weak-password') return 'كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.';
+      if (code === 'auth/popup-closed-by-user') return 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.';
+      return err?.message || 'تعذر إتمام العملية، حاول مجدداً.';
+    }
+
+    async function loadOrCreateCloudProfile(fbUser, preferred = {}) {
+      const fb = await window.__fbReady;
+      if (!fb || !fbUser) return null;
+      const { db, fsMod } = fb;
+      const uid = fbUser.uid;
+      const userRef = fsMod.doc(db, 'users', uid);
+      const snap = await fsMod.getDoc(userRef);
+
+      if (!snap.exists()) {
+        const displayName = (preferred.displayName || fbUser.displayName || (fbUser.email || '').split('@')[0] || 'لاعب الشطرنج').trim().slice(0, 40);
+        const email = (fbUser.email || `${uid}@player.local`).trim().toLowerCase().slice(0, 120);
+        const rawAvatar = String(preferred.avatarUrl || fbUser.photoURL || '');
+        const avatarUrl = rawAvatar.length <= 150000 ? rawAvatar : '';
+        await fsMod.setDoc(userRef, {
+          id: uid,
+          displayName: displayName.length >= 2 ? displayName : 'لاعب الشطرنج',
+          email,
+          avatarUrl,
+          elo: 1200, wins: 0, losses: 0, draws: 0,
+          createdAt: fsMod.serverTimestamp(),
+          updatedAt: fsMod.serverTimestamp()
+        });
+        return { id: uid, displayName, email, avatarUrl, elo: 1200, wins: 0, losses: 0, draws: 0, records: [] };
+      }
+
+      const d = snap.data();
+      let records = [];
+      try {
+        const recQ = fsMod.query(
+          fsMod.collection(db, 'users', uid, 'records'),
+          fsMod.where('ownerId', '==', uid),
+          fsMod.orderBy('createdAt', 'desc'),
+          fsMod.limit(25)
+        );
+        const recSnap = await fsMod.getDocs(recQ);
+        records = recSnap.docs.map(docSnap => {
+          const r = docSnap.data();
+          return {
+            id: r.id || docSnap.id,
+            result: r.result || 'draw',
+            opponent: r.opponent || 'خصم',
+            reason: r.reason || '',
+            moves: Number(r.moves) || 0,
+            date: r.date || ''
+          };
+        });
+      } catch {}
+
+      return {
+        id: uid,
+        displayName: d.displayName || 'لاعب الشطرنج',
+        email: d.email || fbUser.email || '',
+        avatarUrl: d.avatarUrl || '',
+        elo: Number(d.elo) || 1200,
+        wins: Number(d.wins) || 0,
+        losses: Number(d.losses) || 0,
+        draws: Number(d.draws) || 0,
+        records
+      };
+    }
+
+    async function handleGoogleSignIn() {
+      setAuthGateAlert('');
+      const fb = await window.__fbReady;
+      if (!fb) {
+        setAuthGateAlert('تسجيل الدخول بحساب Google يتطلب فتح الملف عبر رابط ويب (http/https).');
+        return;
+      }
+      try {
+        const cred = await fb.authMod.signInWithPopup(fb.auth, fb.googleProvider);
+        const prof = await loadOrCreateCloudProfile(cred.user);
+        if (prof) await activateSession(prof, true);
+      } catch (err) {
+        setAuthGateAlert(mapFbAuthErr(err));
+      }
+    }
+
     async function handleRegisterSubmit(e) {
       e.preventDefault();
       setAuthGateAlert('');
@@ -1309,28 +1450,14 @@
       if (pass !== confirmPass) { setAuthGateAlert('كلمة المرور وتأكيدها غير متطابقين.'); return; }
 
       try {
-        if (sb) {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password: pass,
-            options: { data: { display_name: name, avatar_url: draftRegAvatar } }
-          });
-          if (error) { setAuthGateAlert(error.message); return; }
-          if (data?.user) {
-            const profileRow = {
-              id: data.user.id,
-              display_name: name,
-              avatar_url: draftRegAvatar,
-              elo: 1200, wins: 0, losses: 0, draws: 0, records: []
-            };
-            await sb.from('chess_profiles').upsert(profileRow);
-            await activateSession({
-              id: data.user.id,
-              displayName: name,
-              email,
-              avatarUrl: draftRegAvatar,
-              elo: 1200, wins: 0, losses: 0, draws: 0, records: []
-            }, true);
+        const fb = await window.__fbReady;
+        if (fb) {
+          const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, email, pass);
+          await fb.authMod.updateProfile(cred.user, { displayName: name }).catch(() => {});
+          const prof = await loadOrCreateCloudProfile(cred.user, { displayName: name, avatarUrl: draftRegAvatar });
+          if (prof) {
+            await activateSession(prof, true);
+            showStatus(`تم إنشاء حسابك بنجاح — أهلاً بك ${name}`);
             return;
           }
         }
@@ -1351,9 +1478,9 @@
         };
         saveAccountToVault(newAccount);
         await activateSession(newAccount, true);
-        showStatus(`تم إنشاء حسابك بنجاح — أهلاً بك ${name}`);
+        showStatus(`تم إنشاء حسابك محلياً — أهلاً بك ${name}`);
       } catch (err) {
-        setAuthGateAlert(err.message || 'تعذر إنشاء الحساب');
+        setAuthGateAlert(mapFbAuthErr(err));
       }
     }
 
@@ -1364,22 +1491,13 @@
       const pass = document.getElementById('loginPasswordInput').value;
 
       try {
-        if (sb) {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-          if (error) { setAuthGateAlert('البريد الإلكتروني أو كلمة المرور غير صحيحة.'); return; }
-          if (data?.user) {
-            const { data: cloudRow } = await sb.from('chess_profiles').select('*').eq('id', data.user.id).maybeSingle();
-            await activateSession({
-              id: data.user.id,
-              displayName: cloudRow?.display_name || data.user.user_metadata?.display_name || email.split('@')[0],
-              email,
-              avatarUrl: cloudRow?.avatar_url || data.user.user_metadata?.avatar_url || '',
-              elo: cloudRow?.elo ?? 1200,
-              wins: cloudRow?.wins ?? 0,
-              losses: cloudRow?.losses ?? 0,
-              draws: cloudRow?.draws ?? 0,
-              records: Array.isArray(cloudRow?.records) ? cloudRow.records : []
-            }, true);
+        const fb = await window.__fbReady;
+        if (fb) {
+          const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, email, pass);
+          const prof = await loadOrCreateCloudProfile(cred.user);
+          if (prof) {
+            await activateSession(prof, true);
+            showStatus(`تم تسجيل الدخول — مرحباً ${prof.displayName}`);
             return;
           }
         }
@@ -1393,7 +1511,7 @@
         await activateSession(localAcc, true);
         showStatus(`تم تسجيل الدخول — مرحباً ${localAcc.displayName}`);
       } catch (err) {
-        setAuthGateAlert(err.message || 'تعذر تسجيل الدخول');
+        setAuthGateAlert(mapFbAuthErr(err));
       }
     }
 
@@ -1403,18 +1521,13 @@
       try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userProfile)); } catch {}
       syncProfileUI();
 
-      if (sb) {
+      const fb = await window.__fbReady;
+      if (fb && fb.auth.currentUser && fb.auth.currentUser.uid === userProfile.id) {
         try {
-          await sb.from('chess_profiles').upsert({
-            id: userProfile.id,
-            display_name: userProfile.displayName,
-            avatar_url: userProfile.avatarUrl,
-            elo: userProfile.elo,
-            wins: userProfile.wins,
-            losses: userProfile.losses,
-            draws: userProfile.draws,
-            records: userProfile.records.slice(0, 40),
-            updated_at: new Date().toISOString()
+          await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', userProfile.id), {
+            displayName: String(userProfile.displayName || 'لاعب').slice(0, 40),
+            avatarUrl: String(userProfile.avatarUrl || '').slice(0, 150000),
+            updatedAt: fb.fsMod.serverTimestamp()
           });
         } catch {}
       }
@@ -1423,7 +1536,8 @@
     async function signOutUser() {
       const prevEmail = userProfile.email;
       try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
-      if (sb) { try { await sb.auth.signOut(); } catch {} }
+      const fb = await window.__fbReady;
+      if (fb) { try { await fb.authMod.signOut(fb.auth); } catch {} }
       cleanupPeer();
       closeProfileModal();
       switchAuthGateTab('login');
@@ -1461,9 +1575,10 @@
 
       document.getElementById('headerUserName').textContent = userProfile.displayName || 'لاعب';
       document.getElementById('headerUserStats').textContent = `ELO ${userProfile.elo} · ${winRate}%`;
+      const resolvedAvatar = resolveAvatarSrc(userProfile.avatarUrl);
       const hImg = document.getElementById('headerAvatarImg');
       const hFb = document.getElementById('headerAvatarFallback');
-      if (isSafeImageUrl(userProfile.avatarUrl)) { hImg.src = userProfile.avatarUrl; hImg.classList.remove('hidden'); hFb.classList.add('hidden'); }
+      if (resolvedAvatar) { hImg.src = resolvedAvatar; hImg.classList.remove('hidden'); hFb.classList.add('hidden'); }
       else { hImg.classList.add('hidden'); hFb.classList.remove('hidden'); }
 
       document.getElementById('profileNameInput').value = userProfile.displayName || '';
@@ -1471,7 +1586,7 @@
 
       const pImg = document.getElementById('profilePreviewImg');
       const pFb = document.getElementById('profilePreviewFallback');
-      if (isSafeImageUrl(userProfile.avatarUrl)) { pImg.src = userProfile.avatarUrl; pImg.classList.remove('hidden'); pFb.classList.add('hidden'); }
+      if (resolvedAvatar) { pImg.src = resolvedAvatar; pImg.classList.remove('hidden'); pFb.classList.add('hidden'); }
       else { pImg.classList.add('hidden'); pFb.classList.remove('hidden'); }
 
       document.getElementById('statElo').textContent = userProfile.elo;
@@ -1508,16 +1623,45 @@
       const oppName = mode === 'ai'
         ? `الذكاء الاصطناعي (${aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب'})`
         : (onlineRoom?.opponentName || 'خصم أونلاين');
+      const recId = `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const dateStr = new Date().toLocaleDateString('ar-EG');
+      const movesCnt = chess.history().length;
 
       userProfile.records.unshift({
+        id: recId,
         result: myResult,
         opponent: oppName,
         reason,
-        moves: chess.history().length,
-        date: new Date().toLocaleDateString('ar-EG')
+        moves: movesCnt,
+        date: dateStr
       });
       userProfile.records = userProfile.records.slice(0, 40);
-      await persistProfile();
+      saveAccountToVault(userProfile);
+      try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userProfile)); } catch {}
+      syncProfileUI();
+
+      const fb = await window.__fbReady;
+      if (fb && fb.auth.currentUser && fb.auth.currentUser.uid === userProfile.id) {
+        try {
+          await fb.fsMod.updateDoc(fb.fsMod.doc(fb.db, 'users', userProfile.id), {
+            elo: userProfile.elo,
+            wins: userProfile.wins,
+            losses: userProfile.losses,
+            draws: userProfile.draws,
+            updatedAt: fb.fsMod.serverTimestamp()
+          });
+          await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, 'users', userProfile.id, 'records', recId), {
+            id: recId,
+            ownerId: userProfile.id,
+            result: myResult,
+            opponent: String(oppName).slice(0, 60),
+            reason: String(reason).slice(0, 120),
+            moves: Math.max(0, Math.min(1000, movesCnt)),
+            date: dateStr,
+            createdAt: fb.fsMod.serverTimestamp()
+          });
+        } catch {}
+      }
     }
 
     // =========================================================================
@@ -2285,20 +2429,20 @@
       document.getElementById('topBadge').textContent = isBottomMe ? (mode === 'ai' ? '· AI' : mode === 'offline' ? '· محلي' : '· أونلاين') : (topColor === 'w' ? '· أبيض' : '· أسود');
       document.getElementById('topElo').textContent = `· ${isBottomMe ? oppElo : userProfile.elo}`;
 
-      const topAvatarUrl = isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl;
+      const topAvatarUrl = resolveAvatarSrc(isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl);
       const topImg = document.getElementById('topAvatarImg');
       const topFb = document.getElementById('topAvatarFallback');
-      if (isSafeImageUrl(topAvatarUrl)) { topImg.src = topAvatarUrl; topImg.classList.remove('hidden'); topFb.classList.add('hidden'); }
+      if (topAvatarUrl) { topImg.src = topAvatarUrl; topImg.classList.remove('hidden'); topFb.classList.add('hidden'); }
       else { topImg.classList.add('hidden'); topFb.classList.remove('hidden'); topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت'; }
 
       document.getElementById('bottomName').textContent = isBottomMe ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName) : oppName;
       document.getElementById('bottomBadge').textContent = bottomColor === 'w' ? '· أبيض' : '· أسود';
       document.getElementById('bottomElo').textContent = `· ${isBottomMe ? userProfile.elo : oppElo}`;
 
-      const bottomAvatarUrl = isBottomMe ? userProfile.avatarUrl : onlineRoom?.opponentAvatar;
+      const bottomAvatarUrl = resolveAvatarSrc(isBottomMe ? userProfile.avatarUrl : onlineRoom?.opponentAvatar);
       const botImg = document.getElementById('bottomAvatarImg');
       const botFb = document.getElementById('bottomAvatarFallback');
-      if (isSafeImageUrl(bottomAvatarUrl)) { botImg.src = bottomAvatarUrl; botImg.classList.remove('hidden'); botFb.classList.add('hidden'); }
+      if (bottomAvatarUrl) { botImg.src = bottomAvatarUrl; botImg.classList.remove('hidden'); botFb.classList.add('hidden'); }
       else { botImg.classList.add('hidden'); botFb.classList.remove('hidden'); botFb.textContent = isBottomMe ? 'أنت' : 'AI'; }
 
       const captured = computeCaptured();
@@ -2526,12 +2670,30 @@
     startClock();
     renderAll();
 
-    (function bootAuthSession() {
+    (async function bootAuthSession() {
       const urlParams = new URLSearchParams(window.location.search);
       const inviteParam = urlParams.get('room');
       if (inviteParam) {
         pendingInviteRoom = inviteParam.trim().toUpperCase();
         window.history.replaceState({}, '', window.location.pathname);
+      }
+
+      const fb = await window.__fbReady;
+      if (fb) {
+        fb.authMod.onAuthStateChanged(fb.auth, async (fbUser) => {
+          if (fbUser) {
+            if (isAuthenticated && userProfile.id === fbUser.uid) return;
+            try {
+              const prof = await loadOrCreateCloudProfile(fbUser);
+              if (prof) {
+                await activateSession(prof, true);
+                return;
+              }
+            } catch {}
+          }
+          if (!isAuthenticated) showAuthGate();
+        });
+        return;
       }
 
       try {
