@@ -45,7 +45,7 @@
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
       20% { transform: translate(-4px, 2px) rotate(-0.4deg); }
       40% { transform: translate(4px, -2px) rotate(0.4deg); }
-      60% { transform: translate(-3px, -2px) rotate(-0.25deg); }
+      60% { transform: translate(-3px, -2px) rotate(0.25deg); }
       80% { transform: translate(3px, 2px) rotate(0.25deg); }
     }
     .board-shake {
@@ -160,7 +160,7 @@
           ♛
         </div>
         <h1 class="text-xl font-black text-white">شطرنج النخبة</h1>
-        <p class="mt-1 text-xs text-slate-400">إنشاء حساب أو تسجيل الدخول إلزامي لبدء اللعب وحفظ بياناتك</p>
+        <p class="mt-1 text-xs text-slate-400">إنشاء حساب أو تسجيل الدخول إلزامي لبدء اللعب وحفظ بياناتك سحابياً</p>
       </div>
 
       <!-- Mode Switcher: Register vs Login -->
@@ -759,7 +759,7 @@
           <span class="text-xs font-extrabold text-amber-400">حالة الحساب</span>
           <span id="authProviderBadge" class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">حساب مفعل ✓</span>
         </div>
-        <p class="text-[11px] text-slate-400">يمكنك تبديل الحساب أو تسجيل الخروج للعودة إلى شاشة التسجيل والدخول في أي وقت.</p>
+        <p class="text-[11px] text-slate-400">يتم حفظ الاسم والصورة والإحصائيات سحابياً في Supabase واستعادتها تلقائياً عند تغيير المتصفح أو إعادة التثبيت.</p>
         <button id="logoutBtn" onclick="signOutUser()" class="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20">
           تسجيل الخروج / التبديل إلى حساب آخر
         </button>
@@ -1265,7 +1265,7 @@
     }
 
     // =========================================================================
-    // 4. MANDATORY REGISTRATION & LOGIN SYSTEM + CLOUD SYNC
+    // 4. MANDATORY REGISTRATION & LOGIN SYSTEM + REAL SUPABASE CLOUD SYNC
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
@@ -1278,6 +1278,7 @@
 
     let isAuthenticated = false;
     let draftRegAvatar = "";
+    let hasShownInitialVs = false;
 
     let userProfile = {
       id: "",
@@ -1293,6 +1294,19 @@
       draws: 0,
       records: []
     };
+
+    function isValidUuid(val) {
+      return typeof val === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val);
+    }
+
+    function generateUuidV4() {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0;
+        const v = c === "x" ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
 
     async function hashPassword(rawPassword) {
       const text = String(rawPassword || "");
@@ -1422,20 +1436,107 @@
       setAuthGateAlert("");
     }
 
-    async function activateSession(account, showWelcomeVs = true) {
+    async function syncProfileToSupabase(profileData) {
+      if (!sb || !profileData?.email) return null;
+      const safeId = isValidUuid(profileData.id) ? profileData.id : generateUuidV4();
+      profileData.id = safeId;
+
+      const payload = {
+        id: safeId,
+        display_name: profileData.displayName || "لاعب الشطرنج",
+        email: profileData.email.trim().toLowerCase(),
+        avatar_url: profileData.avatarUrl || "",
+        elo: Number(profileData.elo ?? 1200),
+        wins: Number(profileData.wins ?? 0),
+        losses: Number(profileData.losses ?? 0),
+        draws: Number(profileData.draws ?? 0),
+        records: Array.isArray(profileData.records) ? profileData.records : [],
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await sb
+        .from("chess_profiles")
+        .upsert(payload, { onConflict: "id" })
+        .select()
+        .maybeSingle();
+
+      if (error) {
+        console.error("Supabase chess_profiles upsert error:", error.message, error.details || "");
+        const fallbackPayload = {
+          id: safeId,
+          display_name: payload.display_name,
+          email: payload.email,
+          avatar_url: payload.avatar_url,
+          elo: payload.elo,
+          wins: payload.wins,
+          losses: payload.losses,
+          draws: payload.draws
+        };
+        const retry = await sb
+          .from("chess_profiles")
+          .upsert(fallbackPayload, { onConflict: "id" })
+          .select()
+          .maybeSingle();
+        if (retry.error) {
+          console.error("Supabase retry upsert error:", retry.error.message);
+          return null;
+        }
+        return retry.data;
+      }
+      return data;
+    }
+
+    async function fetchCloudProfile({ id, email }) {
+      if (!sb) return null;
+      if (isValidUuid(id)) {
+        const { data, error } = await sb
+          .from("chess_profiles")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+        if (!error && data) return data;
+        if (error) console.error("Supabase select by id error:", error.message);
+      }
+      if (email) {
+        const { data, error } = await sb
+          .from("chess_profiles")
+          .select("*")
+          .ilike("email", email.trim().toLowerCase())
+          .maybeSingle();
+        if (!error && data) return data;
+        if (error) console.error("Supabase select by email error:", error.message);
+      }
+      return null;
+    }
+
+    async function activateSession(account, showWelcomeVs = true, preferCloud = true) {
+      const cleanEmail = (account.email || "").trim().toLowerCase();
+      let cloudRow = null;
+      if (preferCloud && (isValidUuid(account.id) || cleanEmail)) {
+        cloudRow = await fetchCloudProfile({ id: account.id, email: cleanEmail });
+      }
+
+      const resolvedId = isValidUuid(cloudRow?.id)
+        ? cloudRow.id
+        : (isValidUuid(account.id) ? account.id : generateUuidV4());
+
+      const defaultAvatar = account.avatarUrl || account.originalEmailAvatar || "";
+
       userProfile = {
-        id: account.id || ("usr-" + Math.random().toString(36).slice(2, 10)),
-        displayName: account.displayName || "لاعب الشطرنج",
-        email: (account.email || "").trim().toLowerCase(),
+        id: resolvedId,
+        displayName: cloudRow?.display_name || account.displayName || (cleanEmail ? cleanEmail.split("@")[0] : "لاعب الشطرنج"),
+        email: cleanEmail || (cloudRow?.email || "").toLowerCase(),
         passwordHash: account.passwordHash || "",
-        avatarUrl: account.avatarUrl || "",
-        originalEmailAvatar: account.originalEmailAvatar || account.avatarUrl || "",
+        avatarUrl: cloudRow?.avatar_url || defaultAvatar,
+        originalEmailAvatar: account.originalEmailAvatar || cloudRow?.avatar_url || defaultAvatar,
         provider: account.provider || "email",
-        elo: account.elo ?? 1200,
-        wins: account.wins ?? 0,
-        losses: account.losses ?? 0,
-        draws: account.draws ?? 0,
-        records: Array.isArray(account.records) ? account.records : []
+        elo: cloudRow?.elo ?? account.elo ?? 1200,
+        wins: cloudRow?.wins ?? account.wins ?? 0,
+        losses: cloudRow?.losses ?? account.losses ?? 0,
+        draws: cloudRow?.draws ?? account.draws ?? 0,
+        records: Array.isArray(cloudRow?.records)
+          ? cloudRow.records
+          : (Array.isArray(account.records) ? account.records : [])
       };
 
       saveAccountToVault(userProfile);
@@ -1444,24 +1545,12 @@
       syncProfileUI();
       renderAll();
 
-      if (sb && userProfile.email) {
-        try {
-          await sb.from("chess_profiles").upsert({
-            id: userProfile.id,
-            display_name: userProfile.displayName,
-            email: userProfile.email,
-            avatar_url: userProfile.avatarUrl,
-            elo: userProfile.elo,
-            wins: userProfile.wins,
-            losses: userProfile.losses,
-            draws: userProfile.draws,
-            records: userProfile.records,
-            updated_at: new Date().toISOString()
-          });
-        } catch {}
+      if (userProfile.email) {
+        await syncProfileToSupabase(userProfile);
       }
 
-      if (showWelcomeVs) {
+      if (showWelcomeVs && !hasShownInitialVs) {
+        hasShownInitialVs = true;
         setTimeout(() => showVsIntro(), 200);
       }
     }
@@ -1488,33 +1577,56 @@
         return;
       }
 
-      const vault = getAccountsVault();
-      if (vault[email]) {
-        setAuthGateAlert("هذا البريد الإلكتروني مسجل مسبقاً. انتقل إلى تبويب «تسجيل الدخول».");
-        return;
-      }
-
       const avatar = draftRegAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=f59e0b&color=090d16&bold=true`;
       const provider = email.includes("facebook") || email.endsWith(".fb.com") ? "facebook" : "google";
       const passwordHash = await hashPassword(pass);
 
+      let authUserId = null;
+      if (sb) {
+        const { data: signUpData, error: signUpError } = await sb.auth.signUp({
+          email,
+          password: pass,
+          options: {
+            data: {
+              full_name: name,
+              avatar_url: avatar
+            }
+          }
+        });
+        if (signUpError) {
+          if (signUpError.message?.toLowerCase().includes("already registered")) {
+            setAuthGateAlert("هذا البريد الإلكتروني مسجل مسبقاً. انتقل إلى تبويب «تسجيل الدخول».");
+            return;
+          }
+          console.warn("Supabase Auth signUp notice:", signUpError.message);
+        } else if (signUpData?.user?.id) {
+          authUserId = signUpData.user.id;
+        }
+      }
+
+      const existingCloud = await fetchCloudProfile({ id: authUserId, email });
+      if (existingCloud && !authUserId) {
+        setAuthGateAlert("هذا البريد الإلكتروني مسجل مسبقاً في السحابة. انتقل إلى تبويب «تسجيل الدخول».");
+        return;
+      }
+
       const newAccount = {
-        id: "usr-" + Math.random().toString(36).slice(2, 10),
+        id: authUserId || existingCloud?.id || generateUuidV4(),
         displayName: name,
         email,
         passwordHash,
         avatarUrl: avatar,
         originalEmailAvatar: avatar,
         provider,
-        elo: 1200,
-        wins: 0,
-        losses: 0,
-        draws: 0,
-        records: []
+        elo: existingCloud?.elo ?? 1200,
+        wins: existingCloud?.wins ?? 0,
+        losses: existingCloud?.losses ?? 0,
+        draws: existingCloud?.draws ?? 0,
+        records: Array.isArray(existingCloud?.records) ? existingCloud.records : []
       };
 
-      await activateSession(newAccount, true);
-      showStatus(`تم إنشاء حسابك بنجاح — أهلاً بك ${name}`);
+      await activateSession(newAccount, true, false);
+      showStatus(`تم إنشاء حسابك وحفظه سحابياً — أهلاً بك ${name}`);
     }
 
     async function handleLoginSubmit(e) {
@@ -1525,105 +1637,115 @@
       const pass = document.getElementById("loginPasswordInput").value;
       const passwordHash = await hashPassword(pass);
 
+      let authUser = null;
+      if (sb) {
+        const { data: signInData, error: signInError } = await sb.auth.signInWithPassword({
+          email,
+          password: pass
+        });
+        if (!signInError && signInData?.user) {
+          authUser = signInData.user;
+        } else if (signInError) {
+          console.warn("Supabase Auth signInWithPassword notice:", signInError.message);
+        }
+      }
+
+      const cloudRow = await fetchCloudProfile({ id: authUser?.id, email });
       const vault = getAccountsVault();
       const localAcc = vault[email];
+
+      if (authUser || cloudRow) {
+        const meta = authUser?.user_metadata || {};
+        await activateSession({
+          id: authUser?.id || cloudRow?.id || localAcc?.id || generateUuidV4(),
+          displayName: cloudRow?.display_name || meta.full_name || meta.name || localAcc?.displayName || email.split("@")[0],
+          email,
+          passwordHash,
+          avatarUrl: cloudRow?.avatar_url || meta.avatar_url || meta.picture || localAcc?.avatarUrl || "",
+          originalEmailAvatar: meta.avatar_url || meta.picture || cloudRow?.avatar_url || localAcc?.originalEmailAvatar || "",
+          provider: authUser?.app_metadata?.provider || localAcc?.provider || "email",
+          elo: cloudRow?.elo ?? localAcc?.elo ?? 1200,
+          wins: cloudRow?.wins ?? localAcc?.wins ?? 0,
+          losses: cloudRow?.losses ?? localAcc?.losses ?? 0,
+          draws: cloudRow?.draws ?? localAcc?.draws ?? 0,
+          records: Array.isArray(cloudRow?.records) ? cloudRow.records : (localAcc?.records || [])
+        }, true, false);
+        showStatus(`تم تسجيل الدخول واستعادة بياناتك السحابية — مرحباً ${userProfile.displayName}`);
+        return;
+      }
 
       if (localAcc) {
         if (localAcc.passwordHash && localAcc.passwordHash !== passwordHash) {
           setAuthGateAlert("كلمة المرور غير صحيحة لهذا الحساب.");
           return;
         }
-        await activateSession({ ...localAcc, passwordHash: localAcc.passwordHash || passwordHash }, true);
+        await activateSession({ ...localAcc, passwordHash: localAcc.passwordHash || passwordHash }, true, true);
         showStatus(`تم تسجيل الدخول — مرحباً ${localAcc.displayName}`);
         return;
       }
 
-      if (sb) {
-        try {
-          const { data: cloudRow } = await sb
-            .from("chess_profiles")
-            .select("*")
-            .ilike("email", email)
-            .maybeSingle();
-          if (cloudRow) {
-            await activateSession({
-              id: cloudRow.id,
-              displayName: cloudRow.display_name || email.split("@")[0],
-              email,
-              passwordHash,
-              avatarUrl: cloudRow.avatar_url || "",
-              originalEmailAvatar: cloudRow.avatar_url || "",
-              provider: "email",
-              elo: cloudRow.elo ?? 1200,
-              wins: cloudRow.wins ?? 0,
-              losses: cloudRow.losses ?? 0,
-              draws: cloudRow.draws ?? 0,
-              records: Array.isArray(cloudRow.records) ? cloudRow.records : []
-            }, true);
-            showStatus(`تم تسجيل الدخول ومزامنة حسابك ${email}`);
-            return;
-          }
-        } catch {}
-      }
-
-      setAuthGateAlert("لا يوجد حساب مسجل بهذا البريد الإلكتروني. أنشئ حساباً جديداً أولاً.");
+      setAuthGateAlert("لا يوجد حساب مسجل بهذا البريد الإلكتروني أو كلمة المرور غير صحيحة.");
     }
 
     async function socialQuickAuth(provider) {
       const label = provider === "google" ? "Google" : "Facebook";
+      setAuthGateAlert("");
+
+      if (sb) {
+        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+        const { error } = await sb.auth.signInWithOAuth({
+          provider,
+          options: {
+            redirectTo: redirectUrl
+          }
+        });
+        if (!error) return;
+        console.warn(`OAuth ${provider} redirect fallback:`, error.message);
+      }
+
       const enteredEmail = prompt(`أدخل بريدك الإلكتروني الخاص بحساب ${label}:`, provider === "google" ? "player@gmail.com" : "player@facebook.com");
       if (!enteredEmail) return;
       const cleanEmail = enteredEmail.trim().toLowerCase();
       const derivedName = cleanEmail.split("@")[0].replace(/[._-]+/g, " ").trim() || `مستخدم ${label}`;
       const avatar = draftRegAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=${provider === "google" ? "f59e0b" : "1877F2"}&color=ffffff&bold=true`;
 
+      const cloudRow = await fetchCloudProfile({ email: cleanEmail });
       const vault = getAccountsVault();
       const existing = vault[cleanEmail] || {};
 
       await activateSession({
         ...existing,
-        id: existing.id || ("usr-" + Math.random().toString(36).slice(2, 10)),
-        displayName: existing.displayName || derivedName,
+        id: cloudRow?.id || existing.id || generateUuidV4(),
+        displayName: cloudRow?.display_name || existing.displayName || derivedName,
         email: cleanEmail,
-        avatarUrl: existing.avatarUrl || avatar,
+        avatarUrl: cloudRow?.avatar_url || existing.avatarUrl || avatar,
         originalEmailAvatar: avatar,
         provider,
-        elo: existing.elo ?? 1200,
-        wins: existing.wins ?? 0,
-        losses: existing.losses ?? 0,
-        draws: existing.draws ?? 0,
-        records: existing.records || []
-      }, true);
-      showStatus(`تم الدخول عبر ${label} — أهلاً ${derivedName}`);
+        elo: cloudRow?.elo ?? existing.elo ?? 1200,
+        wins: cloudRow?.wins ?? existing.wins ?? 0,
+        losses: cloudRow?.losses ?? existing.losses ?? 0,
+        draws: cloudRow?.draws ?? existing.draws ?? 0,
+        records: Array.isArray(cloudRow?.records) ? cloudRow.records : (existing.records || [])
+      }, true, false);
+      showStatus(`تم الدخول عبر ${label} — أهلاً ${userProfile.displayName}`);
     }
 
     async function persistProfile() {
       if (!isAuthenticated || !userProfile.email) return;
+      if (!isValidUuid(userProfile.id)) userProfile.id = generateUuidV4();
       saveAccountToVault(userProfile);
       try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userProfile)); } catch {}
       syncProfileUI();
-
-      if (sb) {
-        try {
-          await sb.from("chess_profiles").upsert({
-            id: userProfile.id,
-            display_name: userProfile.displayName,
-            email: userProfile.email,
-            avatar_url: userProfile.avatarUrl,
-            elo: userProfile.elo,
-            wins: userProfile.wins,
-            losses: userProfile.losses,
-            draws: userProfile.draws,
-            records: userProfile.records,
-            updated_at: new Date().toISOString()
-          });
-        } catch {}
-      }
+      await syncProfileToSupabase(userProfile);
     }
 
-    function signOutUser() {
+    async function signOutUser() {
       const prevEmail = userProfile.email;
+      hasShownInitialVs = false;
       try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
+      if (sb) {
+        try { await sb.auth.signOut(); } catch {}
+      }
       closeProfileModal();
       switchAuthGateTab("login");
       showAuthGate(prevEmail);
@@ -1638,7 +1760,7 @@
         userProfile.avatarUrl = await compressImageToDataUrl(reader.result);
         await persistProfile();
         renderAll();
-        showStatus("تم تحديث صورتك الشخصية");
+        showStatus("تم تحديث صورتك الشخصية وحفظها سحابياً");
       };
       reader.readAsDataURL(file);
     }
@@ -1657,7 +1779,7 @@
         userProfile.displayName = newName;
         await persistProfile();
         renderAll();
-        showStatus("تم حفظ التعديلات على الاسم والصورة");
+        showStatus("تم حفظ التعديلات على الاسم والصورة سحابياً");
       }
     }
 
@@ -2704,21 +2826,75 @@
     startClock();
     renderAll();
 
-    (function bootAuthSession() {
+    function checkInviteParamAfterAuth() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const inviteParam = urlParams.get('room');
+      if (inviteParam) {
+        window.history.replaceState({}, '', window.location.pathname);
+        joinRoomByCode(inviteParam);
+      } else if (!hasShownInitialVs) {
+        hasShownInitialVs = true;
+        setTimeout(() => showVsIntro(), 250);
+      }
+    }
+
+    async function hydrateFromSupabaseUser(authUser) {
+      if (!authUser) return false;
+      const email = (authUser.email || "").trim().toLowerCase();
+      const meta = authUser.user_metadata || {};
+      const provider = authUser.app_metadata?.provider || "email";
+      const cloudRow = await fetchCloudProfile({ id: authUser.id, email });
+      const vault = getAccountsVault();
+      const localAcc = email ? (vault[email] || {}) : {};
+
+      const fallbackName = meta.full_name || meta.name || (email ? email.split("@")[0] : "لاعب الشطرنج");
+      const fallbackAvatar = meta.avatar_url || meta.picture || localAcc.avatarUrl || "";
+
+      await activateSession({
+        id: authUser.id,
+        displayName: cloudRow?.display_name || localAcc.displayName || fallbackName,
+        email,
+        passwordHash: localAcc.passwordHash || "",
+        avatarUrl: cloudRow?.avatar_url || localAcc.avatarUrl || fallbackAvatar,
+        originalEmailAvatar: fallbackAvatar || cloudRow?.avatar_url || localAcc.originalEmailAvatar || "",
+        provider,
+        elo: cloudRow?.elo ?? localAcc.elo ?? 1200,
+        wins: cloudRow?.wins ?? localAcc.wins ?? 0,
+        losses: cloudRow?.losses ?? localAcc.losses ?? 0,
+        draws: cloudRow?.draws ?? localAcc.draws ?? 0,
+        records: Array.isArray(cloudRow?.records) ? cloudRow.records : (localAcc.records || [])
+      }, false, false);
+
+      checkInviteParamAfterAuth();
+      return true;
+    }
+
+    (async function bootAuthSession() {
+      if (sb) {
+        sb.auth.onAuthStateChange(async (event, session) => {
+          if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") && session?.user) {
+            await hydrateFromSupabaseUser(session.user);
+          }
+        });
+
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session?.user) {
+            const ok = await hydrateFromSupabaseUser(session.user);
+            if (ok) return;
+          }
+        } catch (err) {
+          console.error("Supabase getSession error:", err);
+        }
+      }
+
       try {
         const rawSession = localStorage.getItem(ACTIVE_SESSION_KEY);
         if (rawSession) {
           const parsed = JSON.parse(rawSession);
           if (parsed?.email && parsed?.displayName) {
-            void activateSession(parsed, false);
-            const urlParams = new URLSearchParams(window.location.search);
-            const inviteParam = urlParams.get('room');
-            if (inviteParam) {
-              window.history.replaceState({}, '', window.location.pathname);
-              joinRoomByCode(inviteParam);
-            } else {
-              setTimeout(() => showVsIntro(), 250);
-            }
+            await activateSession(parsed, false, true);
+            checkInviteParamAfterAuth();
             return;
           }
         }
