@@ -80,6 +80,9 @@
       touch-action: none;
     }
 
+    /* =========================================================
+       CINEMATIC VS INTRO & GAME OVER ANIMATIONS
+       ========================================================= */
     @keyframes slideInRight {
       0% { transform: translateX(90px) scale(0.8); opacity: 0; }
       70% { transform: translateX(-8px) scale(1.04); opacity: 1; }
@@ -146,6 +149,137 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- =====================================================================
+       MANDATORY ACCOUNT REGISTRATION & LOGIN GATE (إجباري قبل دخول اللعبة)
+       ===================================================================== -->
+  <div id="authGateScreen" class="fixed inset-0 z-[70] flex items-center justify-center bg-[#060911]/95 p-4 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl border border-amber-500/35 bg-slate-900/95 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.85)] my-auto">
+      <!-- Brand Header -->
+      <div class="mb-5 text-center">
+        <div class="mx-auto mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-3xl font-black text-slate-950 shadow-[0_0_25px_rgba(245,158,11,0.5)]">
+          ♛
+        </div>
+        <h1 class="text-xl font-black text-white">شطرنج النخبة</h1>
+        <p class="mt-1 text-xs text-slate-400">إنشاء حساب أو تسجيل الدخول إلزامي لبدء اللعب وحفظ بياناتك</p>
+      </div>
+
+      <!-- Mode Switcher: Register vs Login -->
+      <div class="mb-4 grid grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-slate-950 p-1 text-xs">
+        <button type="button" id="gateTabRegister" onclick="switchAuthGateTab('register')" class="rounded-xl bg-amber-500 py-2.5 font-black text-slate-950 transition">
+          ✨ إنشاء حساب جديد
+        </button>
+        <button type="button" id="gateTabLogin" onclick="switchAuthGateTab('login')" class="rounded-xl py-2.5 font-bold text-slate-300 hover:text-white transition">
+          🔐 تسجيل الدخول
+        </button>
+      </div>
+
+      <!-- Feedback Message -->
+      <div id="authGateAlert" class="hidden mb-4 rounded-xl border px-3 py-2 text-xs font-bold"></div>
+
+      <!-- REGISTER FORM -->
+      <form id="registerAccountForm" onsubmit="handleRegisterSubmit(event)" class="space-y-3.5 text-xs">
+        <!-- Photo Picker -->
+        <div class="flex flex-col items-center rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
+          <div class="relative mb-2">
+            <img id="regAvatarPreviewImg" src="" alt="" class="hidden h-20 w-20 rounded-full border-2 border-amber-400 object-cover shadow-lg" />
+            <div id="regAvatarPreviewFallback" class="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-amber-500/50 bg-slate-900 text-3xl text-amber-400">
+              📷
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <label class="cursor-pointer rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 font-extrabold text-amber-300 hover:bg-amber-500/25 transition">
+              <span>اختيار صورة شخصية</span>
+              <input id="regAvatarFile" type="file" accept="image/*" onchange="handleRegAvatarChange(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="setDefaultAvatarPreset('👑')" class="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:border-amber-500/40">👑 ملكي</button>
+            <button type="button" onclick="setDefaultAvatarPreset('⚔️')" class="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:border-amber-500/40">⚔️ محارب</button>
+          </div>
+        </div>
+
+        <!-- Name -->
+        <div>
+          <label class="mb-1 block font-bold text-slate-300">الاسم الكامل <span class="text-rose-400">*</span></label>
+          <input id="regNameInput" type="text" required placeholder="مثال: أحمد محمود" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        </div>
+
+        <!-- Google or Facebook Email -->
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="font-bold text-slate-300">إيميل Google أو Facebook <span class="text-rose-400">*</span></label>
+            <div class="flex gap-1">
+              <button type="button" onclick="quickFillProviderEmail('google')" class="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold text-sky-300 hover:bg-white/20">Google</button>
+              <button type="button" onclick="quickFillProviderEmail('facebook')" class="rounded bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold text-blue-300 hover:bg-blue-500/25">Facebook</button>
+            </div>
+          </div>
+          <input id="regEmailInput" type="email" required placeholder="example@gmail.com أو facebook@mail.com" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" dir="ltr" />
+          <p class="mt-1 text-[10px] text-slate-400">يُفضّل استخدام بريد Google (@gmail.com) أو بريد حساب Facebook الخاص بك.</p>
+        </div>
+
+        <!-- Password & Confirm -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block font-bold text-slate-300">كلمة المرور <span class="text-rose-400">*</span></label>
+            <input id="regPasswordInput" type="password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block font-bold text-slate-300">تأكيد كلمة المرور <span class="text-rose-400">*</span></label>
+            <input id="regConfirmPasswordInput" type="password" required minlength="6" placeholder="أعد كتابة كلمة المرور" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-sm font-black text-slate-950 shadow-lg hover:brightness-105 transition">
+          إنشاء الحساب والدخول إلى اللعبة
+        </button>
+
+        <!-- Social Quick OAuth -->
+        <div class="pt-1">
+          <div class="mb-2 text-center text-[11px] text-slate-500">أو التسجيل السريع عبر المنصات</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="socialQuickAuth('google')" class="flex items-center justify-center gap-1.5 rounded-xl bg-white py-2 font-extrabold text-slate-900 hover:bg-slate-100 transition">
+              <span class="font-black">G</span>
+              <span>حساب Google</span>
+            </button>
+            <button type="button" onclick="socialQuickAuth('facebook')" class="flex items-center justify-center gap-1.5 rounded-xl bg-[#1877F2] py-2 font-extrabold text-white hover:opacity-95 transition">
+              <span class="font-black">f</span>
+              <span>حساب Facebook</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- LOGIN FORM -->
+      <form id="loginAccountForm" onsubmit="handleLoginSubmit(event)" class="hidden space-y-4 text-xs">
+        <div>
+          <label class="mb-1 block font-bold text-slate-300">البريد الإلكتروني (Google أو Facebook) <span class="text-rose-400">*</span></label>
+          <input id="loginEmailInput" type="email" required placeholder="name@gmail.com" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" dir="ltr" />
+        </div>
+
+        <div>
+          <label class="mb-1 block font-bold text-slate-300">كلمة المرور <span class="text-rose-400">*</span></label>
+          <input id="loginPasswordInput" type="password" required placeholder="أدخل كلمة المرور" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-sm font-black text-slate-950 shadow-lg hover:brightness-105 transition">
+          تسجيل الدخول والبدء
+        </button>
+
+        <div class="pt-1">
+          <div class="mb-2 text-center text-[11px] text-slate-500">أو تسجيل الدخول السريع</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="socialQuickAuth('google')" class="flex items-center justify-center gap-1.5 rounded-xl bg-white py-2 font-extrabold text-slate-900 hover:bg-slate-100 transition">
+              <span class="font-black">G</span>
+              <span>دخول Google</span>
+            </button>
+            <button type="button" onclick="socialQuickAuth('facebook')" class="flex items-center justify-center gap-1.5 rounded-xl bg-[#1877F2] py-2 font-extrabold text-white hover:opacity-95 transition">
+              <span class="font-black">f</span>
+              <span>دخول Facebook</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
@@ -201,6 +335,10 @@
             <div id="headerUserName" class="max-w-28 truncate text-xs font-bold leading-none text-white">زائر</div>
             <div id="headerUserStats" class="mt-0.5 text-[10px] font-semibold text-amber-400">ELO 1200 · 0%</div>
           </div>
+        </button>
+
+        <button onclick="signOutUser()" title="تسجيل الخروج" class="rounded-xl border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition">
+          خروج
         </button>
       </div>
     </div>
@@ -618,30 +756,17 @@
 
       <div id="authSection" class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-amber-400">تسجيل الدخول / إنشاء حساب سحابي</span>
-          <span id="authProviderBadge" class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">وضع محلي</span>
+          <span class="text-xs font-extrabold text-amber-400">حالة الحساب</span>
+          <span id="authProviderBadge" class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">حساب مفعل ✓</span>
         </div>
-        <p class="text-[11px] text-slate-400">سجّل الدخول بحساب Google أو Facebook لسحب اسمك وصورتك تلقائياً وحفظ سجل مبارياتك وتقييمك سحابياً.</p>
-        <div id="oauthButtonsRow" class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="signInWithProvider('google')" class="flex items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-xs font-extrabold text-slate-900 hover:bg-slate-100 transition">
-            <span>G</span>
-            <span>متابعة عبر Google</span>
-          </button>
-          <button onclick="signInWithProvider('facebook')" class="flex items-center justify-center gap-2 rounded-xl bg-[#1877F2] py-2.5 text-xs font-extrabold text-white hover:opacity-95 transition">
-            <span>f</span>
-            <span>متابعة عبر Facebook</span>
-          </button>
-        </div>
-        <button id="logoutBtn" onclick="signOutUser()" class="hidden w-full rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20">
-          تسجيل الخروج من الحساب السحابي
+        <p class="text-[11px] text-slate-400">يمكنك تبديل الحساب أو تسجيل الخروج للعودة إلى شاشة التسجيل والدخول في أي وقت.</p>
+        <button id="logoutBtn" onclick="signOutUser()" class="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/20">
+          تسجيل الخروج / التبديل إلى حساب آخر
         </button>
       </div>
 
       <div class="mb-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-3 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
-          <span id="cloudSyncStatusBadge" class="text-[10px] font-bold text-slate-400"></span>
-        </div>
+        <p class="font-extrabold text-white">تعديل الاسم والصورة الشخصية في أي وقت</p>
         <div class="flex items-center gap-3">
           <img id="profilePreviewImg" src="" alt="" class="hidden h-14 w-14 rounded-full object-cover border-2 border-amber-500" />
           <div id="profilePreviewFallback" class="flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/20 text-xl font-black text-amber-400 border border-amber-500/40">👤</div>
@@ -696,8 +821,15 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. ATTRACTIVE CHESS PIECE STYLES (Royal 3D SVG, Staunton Classic, Neo)
+    // =========================================================================
     const PIECE_STYLES = ['royal3d', 'staunton', 'neo'];
-    const PIECE_STYLE_NAMES = { royal3d: 'ملكي 3D', staunton: 'كلاسيكي فاخر', neo: 'نيو عصري' };
+    const PIECE_STYLE_NAMES = {
+      royal3d: 'ملكي 3D',
+      staunton: 'كلاسيكي فاخر',
+      neo: 'نيو عصري'
+    };
     const PIECE_UNICODE = {
       w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
       b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
@@ -712,7 +844,9 @@
       }
 
       if (styleMode === 'neo') {
-        const bgGrad = isWhite ? 'linear-gradient(145deg, #ffffff, #e2e8f0)' : 'linear-gradient(145deg, #334155, #090d16)';
+        const bgGrad = isWhite
+          ? 'linear-gradient(145deg, #ffffff, #e2e8f0)'
+          : 'linear-gradient(145deg, #334155, #090d16)';
         const borderCol = isWhite ? '#f59e0b' : '#38bdf8';
         const glyphCol = isWhite ? '#0f172a' : '#f8fafc';
         return `<div class="piece-wrap"><div class="flex h-[78%] w-[78%] items-center justify-center rounded-2xl shadow-lg" style="background:${bgGrad}; border:2px solid ${borderCol}; color:${glyphCol}; box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.5);"><span class="text-2xl sm:text-4xl font-black leading-none">${PIECE_UNICODE[piece.color][piece.type]}</span></div></div>`;
@@ -761,12 +895,16 @@
       </div>`;
     }
 
+    // =========================================================================
+    // 2. STRONG SYNTHESIZED SOUNDS
+    // =========================================================================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     function playVsClashSound() {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
+
       const sub = audioCtx.createOscillator();
       const subGain = audioCtx.createGain();
       sub.type = 'sawtooth';
@@ -779,28 +917,128 @@
       subGain.connect(audioCtx.destination);
       sub.start(now + 0.1);
       sub.stop(now + 0.88);
+
+      const bufLen = Math.floor(audioCtx.sampleRate * 0.65);
+      const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        const env = Math.sin((i / bufLen) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(350, now);
+      bp.frequency.exponentialRampToValueAtTime(1900, now + 0.22);
+      bp.frequency.exponentialRampToValueAtTime(280, now + 0.65);
+      bp.Q.setValueAtTime(1.6, now);
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.75, now);
+      nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(now);
+
+      [220, 277.18, 329.63, 440].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + 0.16);
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1400, now + 0.16);
+        g.gain.setValueAtTime(0.001, now + 0.16);
+        g.gain.linearRampToValueAtTime(0.16 - i * 0.02, now + 0.24);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + 0.16);
+        osc.stop(now + 0.98);
+      });
     }
 
     function playVictoryFanfare(isDraw = false) {
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const notes = isDraw ? [392.0, 440.0, 392.0, 523.25] : [523.25, 659.25, 783.99, 1046.5];
+
+      const notes = isDraw
+        ? [392.0, 440.0, 392.0, 523.25]
+        : [523.25, 659.25, 783.99, 1046.5];
       const times = [0, 0.14, 0.28, 0.44];
       const durations = [0.16, 0.16, 0.18, 0.65];
 
       notes.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'triangle';
+        osc2.type = 'sawtooth';
         osc.frequency.setValueAtTime(freq, now + times[idx]);
+        osc2.frequency.setValueAtTime(freq * 0.5, now + times[idx]);
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2200, now + times[idx]);
+
         g.gain.setValueAtTime(0.001, now + times[idx]);
         g.gain.linearRampToValueAtTime(0.32, now + times[idx] + 0.03);
         g.gain.exponentialRampToValueAtTime(0.001, now + times[idx] + durations[idx]);
-        osc.connect(g);
-        osc.connect(audioCtx.destination);
+
+        osc.connect(lp);
+        osc2.connect(lp);
+        lp.connect(g);
+        g.connect(audioCtx.destination);
+
         osc.start(now + times[idx]);
+        osc2.start(now + times[idx]);
         osc.stop(now + times[idx] + durations[idx] + 0.02);
+        osc2.stop(now + times[idx] + durations[idx] + 0.02);
+      });
+    }
+
+    function playDominoTurnSound() {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const offsets = [0, 0.065, 0.125];
+      const freqs = [1350, 1620, 1180];
+
+      offsets.forEach((dt, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqs[idx], now + dt);
+        osc.frequency.exponentialRampToValueAtTime(240, now + dt + 0.045);
+
+        gain.gain.setValueAtTime(0.45, now + dt);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + dt);
+        osc.stop(now + dt + 0.055);
+
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.025);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.35));
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1900 + idx * 250, now + dt);
+        filter.Q.setValueAtTime(3.2, now + dt);
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.55, now + dt);
+        nGain.gain.exponentialRampToValueAtTime(0.01, now + dt + 0.025);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now + dt);
       });
     }
 
@@ -808,36 +1046,89 @@
       if (!soundEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      if (type === 'vs') { playVsClashSound(); return; }
-      if (type === 'end') { playVictoryFanfare(false); return; }
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      if (type === 'vs') { playVsClashSound(); return; }
+      if (type === 'turn') { playDominoTurnSound(); return; }
+
       if (type === 'move') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(360, now);
         osc.frequency.exponentialRampToValueAtTime(95, now + 0.12);
         gain.gain.setValueAtTime(0.55, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.04);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.3));
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(900, now);
+        const snapGain = audioCtx.createGain();
+        snapGain.gain.setValueAtTime(0.45, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+        src.connect(hp);
+        hp.connect(snapGain);
+        snapGain.connect(audioCtx.destination);
+        src.start(now);
       } else if (type === 'capture') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
-        gain.gain.setValueAtTime(0.7, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        const sub = audioCtx.createOscillator();
+        const subGain = audioCtx.createGain();
+        sub.type = 'sawtooth';
+        sub.frequency.setValueAtTime(160, now);
+        sub.frequency.exponentialRampToValueAtTime(32, now + 0.38);
+        subGain.gain.setValueAtTime(0.75, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        sub.connect(subGain);
+        subGain.connect(audioCtx.destination);
+        sub.start(now);
+        sub.stop(now + 0.42);
+
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.36);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.42));
+        const blast = audioCtx.createBufferSource();
+        blast.buffer = buf;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2400, now);
+        lp.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+        const blastGain = audioCtx.createGain();
+        blastGain.gain.setValueAtTime(0.85, now);
+        blastGain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
+        blast.connect(lp);
+        lp.connect(blastGain);
+        blastGain.connect(audioCtx.destination);
+        blast.start(now);
       } else if (type === 'check') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(740, now);
         osc.frequency.setValueAtTime(980, now + 0.1);
         gain.gain.setValueAtTime(0.45, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'end') {
+        playVictoryFanfare(false);
       }
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.4);
     }
 
+    // =========================================================================
+    // 3. VS INTRO & GAME OVER CINEMATIC CONTROLLERS
+    // =========================================================================
     let vsIntroTimer = null;
 
     function getMatchParticipants() {
@@ -848,7 +1139,9 @@
 
       const oppName = mode === 'ai'
         ? `الذكاء الاصطناعي (${diffLabel})`
-        : mode === 'offline' ? 'اللاعب الثاني (2)' : (onlineRoom?.opponentName || 'الخصم');
+        : mode === 'offline'
+          ? 'اللاعب الثاني (2)'
+          : (onlineRoom?.opponentName || 'الخصم');
       const oppAvatar = mode === 'online' ? (onlineRoom?.opponentAvatar || '') : '';
       const oppCol = myCol === 'w' ? 'b' : 'w';
 
@@ -861,24 +1154,39 @@
     function showVsIntro() {
       if (vsIntroTimer) clearTimeout(vsIntroTimer);
       hideGameOverOverlay();
+
       const { p1, p2 } = getMatchParticipants();
       document.getElementById('vsP1Name').textContent = p1.name;
       document.getElementById('vsP1ColorBadge').textContent = p1.color === 'w' ? '♔ الأبيض' : '♚ الأسود';
       const p1Img = document.getElementById('vsP1Img');
       const p1Fb = document.getElementById('vsP1Fallback');
-      if (p1.avatar) { p1Img.src = p1.avatar; p1Img.classList.remove('hidden'); p1Fb.classList.add('hidden'); }
-      else { p1Img.classList.add('hidden'); p1Fb.classList.remove('hidden'); p1Fb.textContent = p1.fallbackIcon; }
+      if (p1.avatar) {
+        p1Img.src = p1.avatar; p1Img.classList.remove('hidden'); p1Fb.classList.add('hidden');
+      } else {
+        p1Img.classList.add('hidden'); p1Fb.classList.remove('hidden'); p1Fb.textContent = p1.fallbackIcon;
+      }
 
       document.getElementById('vsP2Name').textContent = p2.name;
       document.getElementById('vsP2ColorBadge').textContent = p2.color === 'w' ? '♔ الأبيض' : '♚ الأسود';
       const p2Img = document.getElementById('vsP2Img');
       const p2Fb = document.getElementById('vsP2Fallback');
-      if (p2.avatar) { p2Img.src = p2.avatar; p2Img.classList.remove('hidden'); p2Fb.classList.add('hidden'); }
-      else { p2Img.classList.add('hidden'); p2Fb.classList.remove('hidden'); p2Fb.textContent = p2.fallbackIcon; }
+      if (p2.avatar) {
+        p2Img.src = p2.avatar; p2Img.classList.remove('hidden'); p2Fb.classList.add('hidden');
+      } else {
+        p2Img.classList.add('hidden'); p2Fb.classList.remove('hidden'); p2Fb.textContent = p2.fallbackIcon;
+      }
 
-      document.getElementById('vsIntroOverlay').classList.remove('hidden');
+      const overlay = document.getElementById('vsIntroOverlay');
+      overlay.classList.remove('hidden');
+
+      const frame = document.getElementById('boardFrame');
+      frame.classList.remove('board-shake');
+      void frame.offsetWidth;
+      frame.classList.add('board-shake');
+
       playSound('vs');
-      vsIntroTimer = setTimeout(() => hideVsIntro(), 2700);
+
+      vsIntroTimer = setTimeout(() => { hideVsIntro(); }, 2700);
     }
 
     function hideVsIntro() {
@@ -905,32 +1213,47 @@
       hideVsIntro();
       const { p1, p2 } = getMatchParticipants();
       const isDraw = winner === 'draw';
-      let winPlayer = p1, losePlayer = p2;
-      if (!isDraw && p1.color !== winner) { winPlayer = p2; losePlayer = p1; }
+
+      let winPlayer = p1;
+      let losePlayer = p2;
+      if (!isDraw) {
+        if (p1.color === winner) { winPlayer = p1; losePlayer = p2; }
+        else { winPlayer = p2; losePlayer = p1; }
+      }
 
       document.getElementById('overlayReasonText').textContent = reason;
+
       document.getElementById('winnerNameText').textContent = winPlayer.name;
       const wImg = document.getElementById('winnerAvatarImg');
       const wFb = document.getElementById('winnerAvatarFallback');
-      if (winPlayer.avatar) { wImg.src = winPlayer.avatar; wImg.classList.remove('hidden'); wFb.classList.add('hidden'); }
-      else { wImg.classList.add('hidden'); wFb.classList.remove('hidden'); wFb.textContent = winPlayer.fallbackIcon; }
+      if (winPlayer.avatar) {
+        wImg.src = winPlayer.avatar; wImg.classList.remove('hidden'); wFb.classList.add('hidden');
+      } else {
+        wImg.classList.add('hidden'); wFb.classList.remove('hidden'); wFb.textContent = winPlayer.fallbackIcon;
+      }
 
       document.getElementById('loserNameText').textContent = losePlayer.name;
       const lImg = document.getElementById('loserAvatarImg');
       const lFb = document.getElementById('loserAvatarFallback');
-      if (losePlayer.avatar) { lImg.src = losePlayer.avatar; lImg.classList.remove('hidden'); lFb.classList.add('hidden'); }
-      else { lImg.classList.add('hidden'); lFb.classList.remove('hidden'); lFb.textContent = losePlayer.fallbackIcon; }
+      if (losePlayer.avatar) {
+        lImg.src = losePlayer.avatar; lImg.classList.remove('hidden'); lFb.classList.add('hidden');
+      } else {
+        lImg.classList.add('hidden'); lFb.classList.remove('hidden'); lFb.textContent = losePlayer.fallbackIcon;
+      }
 
       if (isDraw) {
         document.getElementById('winnerStatusLabel').textContent = 'DRAW 🤝';
         document.getElementById('loserStatusLabel').textContent = 'DRAW 🤝';
+        document.getElementById('winnerStarsRow').innerHTML = '<span>⭐</span><span>⭐</span>';
         playVictoryFanfare(true);
       } else {
         document.getElementById('winnerStatusLabel').textContent = 'WINNER 🏆';
         document.getElementById('loserStatusLabel').textContent = 'LOSER';
+        document.getElementById('winnerStarsRow').innerHTML = '<span>⭐</span><span>⭐</span><span>⭐</span>';
         spawnConfetti();
         playVictoryFanfare(false);
       }
+
       document.getElementById('gameOverOverlay').classList.remove('hidden');
     }
 
@@ -942,7 +1265,7 @@
     }
 
     // =========================================================================
-    // CLOUD BACKEND & CROSS-BROWSER PROFILE SYNC (FIXED FOR ANY BROWSER)
+    // 4. MANDATORY REGISTRATION & LOGIN SYSTEM + CLOUD SYNC
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
@@ -950,18 +1273,20 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = "elite_chess_profile_v3";
-    const CUSTOM_OVERRIDE_KEY = "elite_chess_custom_identity_v1";
+    const ACTIVE_SESSION_KEY = "elite_chess_active_user_v4";
+    const ACCOUNTS_VAULT_KEY = "elite_chess_accounts_vault_v4";
+
+    let isAuthenticated = false;
+    let draftRegAvatar = "";
 
     let userProfile = {
-      id: "guest-" + Math.random().toString(36).slice(2, 10),
-      displayName: "لاعب الشطرنج",
-      customName: "",
+      id: "",
+      displayName: "",
       email: "",
+      passwordHash: "",
       avatarUrl: "",
-      customAvatar: "",
       originalEmailAvatar: "",
-      provider: "guest",
+      provider: "email",
       elo: 1200,
       wins: 0,
       losses: 0,
@@ -969,280 +1294,30 @@
       records: []
     };
 
-    function getCustomOverridesMap() {
-      try { return JSON.parse(localStorage.getItem(CUSTOM_OVERRIDE_KEY) || "{}"); }
+    async function hashPassword(rawPassword) {
+      const text = String(rawPassword || "");
+      if (window.crypto?.subtle) {
+        const buf = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    function getAccountsVault() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_VAULT_KEY) || "{}"); }
       catch { return {}; }
     }
 
-    function setCustomOverrideForAccount(key, patch) {
-      if (!key) return;
-      try {
-        const map = getCustomOverridesMap();
-        map[key] = { ...(map[key] || {}), ...patch };
-        localStorage.setItem(CUSTOM_OVERRIDE_KEY, JSON.stringify(map));
-      } catch {}
+    function saveAccountToVault(account) {
+      if (!account?.email) return;
+      const key = account.email.trim().toLowerCase();
+      const vault = getAccountsVault();
+      vault[key] = { ...vault[key], ...account, email: key };
+      try { localStorage.setItem(ACCOUNTS_VAULT_KEY, JSON.stringify(vault)); } catch {}
     }
 
-    function getAccountOverrideKey(email, id) {
-      const e = (email || "").trim().toLowerCase();
-      if (e) return "email:" + e;
-      if (id) return "id:" + id;
-      return "";
-    }
-
-    function setCloudSyncBadge(text, isError = false) {
-      const el = document.getElementById("cloudSyncStatusBadge");
-      if (!el) return;
-      el.textContent = text;
-      el.className = isError ? "text-[10px] font-bold text-rose-400" : "text-[10px] font-bold text-emerald-400";
-    }
-
-    function loadLocalProfile() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) userProfile = { ...userProfile, ...JSON.parse(raw) };
-        const key = getAccountOverrideKey(userProfile.email, userProfile.id);
-        const ov = key ? getCustomOverridesMap()[key] : null;
-        if (ov) {
-          if (ov.displayName) { userProfile.displayName = ov.displayName; userProfile.customName = ov.displayName; }
-          if (ov.avatarUrl) { userProfile.avatarUrl = ov.avatarUrl; userProfile.customAvatar = ov.avatarUrl; }
-        }
-      } catch {}
-      syncProfileUI();
-    }
-
-    function mergeRecordsUnique(localRecs = [], cloudRecs = []) {
-      const seen = new Set();
-      const merged = [];
-      for (const item of [...cloudRecs, ...localRecs]) {
-        if (!item) continue;
-        const sig = `${item.date || ""}|${item.opponent || ""}|${item.result || ""}|${item.moves || 0}|${item.reason || ""}`;
-        if (!seen.has(sig)) {
-          seen.add(sig);
-          merged.push(item);
-        }
-      }
-      return merged.slice(0, 50);
-    }
-
-    async function persistProfile() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userProfile)); } catch {}
-      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
-      if (ovKey && (userProfile.customName || userProfile.customAvatar)) {
-        setCustomOverrideForAccount(ovKey, {
-          displayName: userProfile.customName || userProfile.displayName,
-          avatarUrl: userProfile.customAvatar || userProfile.avatarUrl
-        });
-      }
-      syncProfileUI();
-
-      if (!sb || userProfile.provider === "guest") return;
-
-      const cleanEmail = (userProfile.email || "").trim().toLowerCase();
-      let targetId = userProfile.id;
-
-      // If an existing cloud profile has the same email under another id, update that row too
-      if (cleanEmail) {
-        const { data: existingByEmail } = await sb
-          .from("chess_profiles")
-          .select("id")
-          .ilike("email", cleanEmail)
-          .limit(1)
-          .maybeSingle();
-        if (existingByEmail?.id) {
-          targetId = existingByEmail.id;
-        }
-      }
-
-      const fullPayload = {
-        id: targetId,
-        display_name: userProfile.displayName,
-        custom_name: userProfile.customName || "",
-        email: cleanEmail || userProfile.email,
-        avatar_url: userProfile.avatarUrl,
-        custom_avatar: userProfile.customAvatar || "",
-        elo: userProfile.elo,
-        wins: userProfile.wins,
-        losses: userProfile.losses,
-        draws: userProfile.draws,
-        records: userProfile.records,
-        updated_at: new Date().toISOString()
-      };
-
-      let res = await sb.from("chess_profiles").upsert(fullPayload, { onConflict: "id" });
-      if (res.error) {
-        const fallbackPayload = {
-          id: targetId,
-          display_name: userProfile.displayName,
-          email: cleanEmail || userProfile.email,
-          avatar_url: userProfile.avatarUrl,
-          elo: userProfile.elo,
-          wins: userProfile.wins,
-          losses: userProfile.losses,
-          draws: userProfile.draws,
-          records: userProfile.records,
-          updated_at: new Date().toISOString()
-        };
-        res = await sb.from("chess_profiles").upsert(fallbackPayload, { onConflict: "id" });
-      }
-
-      if (res.error) {
-        setCloudSyncBadge("خطأ حفظ السحابة: " + res.error.message, true);
-      } else {
-        setCloudSyncBadge("تم الحفظ في السحابة ✓", false);
-      }
-    }
-
-    async function loadCloudProfileByEmailOrId(email, authId) {
-      if (!sb) return null;
-      const cleanEmail = (email || "").trim().toLowerCase();
-      if (cleanEmail) {
-        const { data, error } = await sb
-          .from("chess_profiles")
-          .select("*")
-          .ilike("email", cleanEmail)
-          .order("updated_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (error) setCloudSyncBadge("خطأ قراءة السحابة: " + error.message, true);
-        if (data) return data;
-      }
-      if (authId) {
-        const { data, error } = await sb
-          .from("chess_profiles")
-          .select("*")
-          .eq("id", authId)
-          .maybeSingle();
-        if (error) setCloudSyncBadge("خطأ قراءة السحابة: " + error.message, true);
-        if (data) return data;
-      }
-      return null;
-    }
-
-    async function initCloudAuth() {
-      if (!sb) return;
-      const { data } = await sb.auth.getSession();
-      if (data?.session?.user) await applyAuthenticatedUser(data.session.user);
-      sb.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user) await applyAuthenticatedUser(session.user);
-      });
-    }
-
-    async function applyAuthenticatedUser(user) {
-      const meta = user.user_metadata || {};
-      const provider = user.app_metadata?.provider || "google";
-      const cleanEmail = (user.email || "").trim().toLowerCase();
-      const pulledName = meta.full_name || meta.name || (cleanEmail ? cleanEmail.split("@")[0] : "لاعب");
-      const pulledAvatar = meta.avatar_url || meta.picture || "";
-
-      const prevLocalRecords = Array.isArray(userProfile.records) ? [...userProfile.records] : [];
-      const prevWins = userProfile.wins || 0;
-      const prevLosses = userProfile.losses || 0;
-      const prevDraws = userProfile.draws || 0;
-      const prevElo = userProfile.elo || 1200;
-
-      userProfile.id = user.id;
-      userProfile.email = cleanEmail;
-      userProfile.provider = provider;
-      userProfile.originalEmailAvatar = pulledAvatar;
-
-      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
-      const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
-      const cloudRow = await loadCloudProfileByEmailOrId(cleanEmail, user.id);
-
-      if (cloudRow) {
-        const cloudCustomName = cloudRow.custom_name || "";
-        const cloudCustomAvatar = cloudRow.custom_avatar || "";
-
-        // Prefer cloud custom name/avatar across browsers, falling back to local override if present
-        userProfile.customName = cloudCustomName || ov?.displayName || "";
-        userProfile.customAvatar = cloudCustomAvatar || ov?.avatarUrl || "";
-        userProfile.displayName = userProfile.customName || cloudRow.display_name || pulledName;
-        userProfile.avatarUrl = userProfile.customAvatar || cloudRow.avatar_url || pulledAvatar;
-
-        const cloudRecs = Array.isArray(cloudRow.records) ? cloudRow.records : [];
-        userProfile.records = mergeRecordsUnique(prevLocalRecords, cloudRecs);
-
-        const cWins = cloudRow.wins ?? 0;
-        const cLosses = cloudRow.losses ?? 0;
-        const cDraws = cloudRow.draws ?? 0;
-        userProfile.wins = Math.max(cWins, prevWins);
-        userProfile.losses = Math.max(cLosses, prevLosses);
-        userProfile.draws = Math.max(cDraws, prevDraws);
-        userProfile.elo = (cWins + cLosses + cDraws) >= (prevWins + prevLosses + prevDraws)
-          ? (cloudRow.elo ?? 1200)
-          : prevElo;
-
-        await persistProfile();
-      } else {
-        userProfile.customName = ov?.displayName || "";
-        userProfile.customAvatar = ov?.avatarUrl || "";
-        userProfile.displayName = userProfile.customName || pulledName;
-        userProfile.avatarUrl = userProfile.customAvatar || pulledAvatar;
-        userProfile.records = prevLocalRecords;
-        await persistProfile();
-      }
-
-      renderAll();
-      showStatus(`مرحباً ${userProfile.displayName} — تمت مزامنة حسابك وبياناتك`);
-    }
-
-    async function signInWithProvider(provider) {
-      if (sb) {
-        const { error } = await sb.auth.signInWithOAuth({
-          provider,
-          options: { redirectTo: window.location.origin + window.location.pathname }
-        });
-        if (error) showStatus("تعذر بدء تسجيل الدخول: " + error.message);
-        return;
-      }
-      const sampleName = provider === "google" ? "مستخدم Google" : "مستخدم Facebook";
-      const rawEmail = prompt(`أدخل بريدك الإلكتروني (${provider === "google" ? "Google" : "Facebook"}) لسحب الاسم والصورة وحفظ السجلات:`, "player@gmail.com");
-      if (!rawEmail) return;
-      const cleanEmail = rawEmail.trim().toLowerCase();
-      const derivedName = cleanEmail.split("@")[0].replace(/[._]/g, " ");
-      const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=f59e0b&color=090d16&bold=true`;
-
-      userProfile.provider = provider;
-      userProfile.email = cleanEmail;
-      userProfile.originalEmailAvatar = autoAvatar;
-
-      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
-      const ov = ovKey ? getCustomOverridesMap()[ovKey] : null;
-      const cloudRow = await loadCloudProfileByEmailOrId(cleanEmail, userProfile.id);
-
-      if (cloudRow) {
-        userProfile.id = cloudRow.id || userProfile.id;
-        userProfile.customName = cloudRow.custom_name || ov?.displayName || "";
-        userProfile.customAvatar = cloudRow.custom_avatar || ov?.avatarUrl || "";
-        userProfile.displayName = userProfile.customName || cloudRow.display_name || derivedName || sampleName;
-        userProfile.avatarUrl = userProfile.customAvatar || cloudRow.avatar_url || autoAvatar;
-        userProfile.elo = cloudRow.elo ?? 1200;
-        userProfile.wins = cloudRow.wins ?? 0;
-        userProfile.losses = cloudRow.losses ?? 0;
-        userProfile.draws = cloudRow.draws ?? 0;
-        userProfile.records = mergeRecordsUnique(userProfile.records || [], Array.isArray(cloudRow.records) ? cloudRow.records : []);
-      } else {
-        userProfile.customName = ov?.displayName || "";
-        userProfile.customAvatar = ov?.avatarUrl || "";
-        userProfile.displayName = userProfile.customName || derivedName || sampleName;
-        userProfile.avatarUrl = userProfile.customAvatar || autoAvatar;
-      }
-
-      await persistProfile();
-      renderAll();
-      showStatus(`تم تسجيل الدخول عبر ${provider === "google" ? "Google" : "Facebook"} ومزامنة البيانات`);
-    }
-
-    async function signOutUser() {
-      if (sb) await sb.auth.signOut();
-      userProfile.provider = "guest";
-      userProfile.email = "";
-      await persistProfile();
-      showStatus("تم تسجيل الخروج");
-    }
-
-    function compressAvatarDataUrl(rawUrl, maxSize = 220, quality = 0.8) {
+    function compressImageToDataUrl(rawUrl, maxSize = 220, quality = 0.82) {
       return new Promise((resolve) => {
         if (!rawUrl || typeof rawUrl !== "string") return resolve(rawUrl);
         const img = new Image();
@@ -1256,13 +1331,303 @@
             canvas.height = Math.max(1, h);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
-          } catch {
-            resolve(rawUrl);
-          }
+          } catch { resolve(rawUrl); }
         };
         img.onerror = () => resolve(rawUrl);
         img.src = rawUrl;
       });
+    }
+
+    function makePresetAvatar(emoji, bg = "#f59e0b") {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="80" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="76">${emoji}</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function setAuthGateAlert(message, type = "error") {
+      const el = document.getElementById("authGateAlert");
+      if (!message) { el.classList.add("hidden"); return; }
+      el.textContent = message;
+      el.classList.remove("hidden");
+      if (type === "success") {
+        el.className = "mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300";
+      } else {
+        el.className = "mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300";
+      }
+    }
+
+    function switchAuthGateTab(tab) {
+      setAuthGateAlert("");
+      const isReg = tab === "register";
+      document.getElementById("gateTabRegister").className = isReg
+        ? "rounded-xl bg-amber-500 py-2.5 font-black text-slate-950 transition"
+        : "rounded-xl py-2.5 font-bold text-slate-300 hover:text-white transition";
+      document.getElementById("gateTabLogin").className = !isReg
+        ? "rounded-xl bg-amber-500 py-2.5 font-black text-slate-950 transition"
+        : "rounded-xl py-2.5 font-bold text-slate-300 hover:text-white transition";
+      document.getElementById("registerAccountForm").classList.toggle("hidden", !isReg);
+      document.getElementById("loginAccountForm").classList.toggle("hidden", isReg);
+    }
+
+    function updateRegAvatarPreview(url) {
+      const img = document.getElementById("regAvatarPreviewImg");
+      const fb = document.getElementById("regAvatarPreviewFallback");
+      if (url) {
+        img.src = url;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function handleRegAvatarChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        draftRegAvatar = await compressImageToDataUrl(reader.result);
+        updateRegAvatarPreview(draftRegAvatar);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setDefaultAvatarPreset(emoji) {
+      draftRegAvatar = makePresetAvatar(emoji);
+      updateRegAvatarPreview(draftRegAvatar);
+    }
+
+    function quickFillProviderEmail(provider) {
+      const emailInput = document.getElementById("regEmailInput");
+      const nameVal = (document.getElementById("regNameInput").value || "player").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+      const prefix = nameVal || "player";
+      emailInput.value = provider === "google" ? `${prefix}@gmail.com` : `${prefix}.fb@facebook.com`;
+      if (!draftRegAvatar) {
+        draftRegAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(document.getElementById("regNameInput").value || prefix)}&background=${provider === "google" ? "f59e0b" : "1877F2"}&color=ffffff&bold=true`;
+        updateRegAvatarPreview(draftRegAvatar);
+      }
+    }
+
+    function showAuthGate(prefillEmail = "") {
+      isAuthenticated = false;
+      document.getElementById("authGateScreen").classList.remove("hidden");
+      if (prefillEmail) {
+        document.getElementById("loginEmailInput").value = prefillEmail;
+      }
+    }
+
+    function hideAuthGate() {
+      isAuthenticated = true;
+      document.getElementById("authGateScreen").classList.add("hidden");
+      setAuthGateAlert("");
+    }
+
+    async function activateSession(account, showWelcomeVs = true) {
+      userProfile = {
+        id: account.id || ("usr-" + Math.random().toString(36).slice(2, 10)),
+        displayName: account.displayName || "لاعب الشطرنج",
+        email: (account.email || "").trim().toLowerCase(),
+        passwordHash: account.passwordHash || "",
+        avatarUrl: account.avatarUrl || "",
+        originalEmailAvatar: account.originalEmailAvatar || account.avatarUrl || "",
+        provider: account.provider || "email",
+        elo: account.elo ?? 1200,
+        wins: account.wins ?? 0,
+        losses: account.losses ?? 0,
+        draws: account.draws ?? 0,
+        records: Array.isArray(account.records) ? account.records : []
+      };
+
+      saveAccountToVault(userProfile);
+      try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userProfile)); } catch {}
+      hideAuthGate();
+      syncProfileUI();
+      renderAll();
+
+      if (sb && userProfile.email) {
+        try {
+          await sb.from("chess_profiles").upsert({
+            id: userProfile.id,
+            display_name: userProfile.displayName,
+            email: userProfile.email,
+            avatar_url: userProfile.avatarUrl,
+            elo: userProfile.elo,
+            wins: userProfile.wins,
+            losses: userProfile.losses,
+            draws: userProfile.draws,
+            records: userProfile.records,
+            updated_at: new Date().toISOString()
+          });
+        } catch {}
+      }
+
+      if (showWelcomeVs) {
+        setTimeout(() => showVsIntro(), 200);
+      }
+    }
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      setAuthGateAlert("");
+
+      const name = document.getElementById("regNameInput").value.trim();
+      const email = document.getElementById("regEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("regPasswordInput").value;
+      const confirmPass = document.getElementById("regConfirmPasswordInput").value;
+
+      if (!name || !email || !pass) {
+        setAuthGateAlert("يرجى تعبئة الاسم والبريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+      if (pass.length < 6) {
+        setAuthGateAlert("يجب أن تكون كلمة المرور 6 أحرف أو أرقام على الأقل.");
+        return;
+      }
+      if (pass !== confirmPass) {
+        setAuthGateAlert("كلمة المرور وتأكيد كلمة المرور غير متطابقين.");
+        return;
+      }
+
+      const vault = getAccountsVault();
+      if (vault[email]) {
+        setAuthGateAlert("هذا البريد الإلكتروني مسجل مسبقاً. انتقل إلى تبويب «تسجيل الدخول».");
+        return;
+      }
+
+      const avatar = draftRegAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=f59e0b&color=090d16&bold=true`;
+      const provider = email.includes("facebook") || email.endsWith(".fb.com") ? "facebook" : "google";
+      const passwordHash = await hashPassword(pass);
+
+      const newAccount = {
+        id: "usr-" + Math.random().toString(36).slice(2, 10),
+        displayName: name,
+        email,
+        passwordHash,
+        avatarUrl: avatar,
+        originalEmailAvatar: avatar,
+        provider,
+        elo: 1200,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        records: []
+      };
+
+      await activateSession(newAccount, true);
+      showStatus(`تم إنشاء حسابك بنجاح — أهلاً بك ${name}`);
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      setAuthGateAlert("");
+
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPasswordInput").value;
+      const passwordHash = await hashPassword(pass);
+
+      const vault = getAccountsVault();
+      const localAcc = vault[email];
+
+      if (localAcc) {
+        if (localAcc.passwordHash && localAcc.passwordHash !== passwordHash) {
+          setAuthGateAlert("كلمة المرور غير صحيحة لهذا الحساب.");
+          return;
+        }
+        await activateSession({ ...localAcc, passwordHash: localAcc.passwordHash || passwordHash }, true);
+        showStatus(`تم تسجيل الدخول — مرحباً ${localAcc.displayName}`);
+        return;
+      }
+
+      if (sb) {
+        try {
+          const { data: cloudRow } = await sb
+            .from("chess_profiles")
+            .select("*")
+            .ilike("email", email)
+            .maybeSingle();
+          if (cloudRow) {
+            await activateSession({
+              id: cloudRow.id,
+              displayName: cloudRow.display_name || email.split("@")[0],
+              email,
+              passwordHash,
+              avatarUrl: cloudRow.avatar_url || "",
+              originalEmailAvatar: cloudRow.avatar_url || "",
+              provider: "email",
+              elo: cloudRow.elo ?? 1200,
+              wins: cloudRow.wins ?? 0,
+              losses: cloudRow.losses ?? 0,
+              draws: cloudRow.draws ?? 0,
+              records: Array.isArray(cloudRow.records) ? cloudRow.records : []
+            }, true);
+            showStatus(`تم تسجيل الدخول ومزامنة حسابك ${email}`);
+            return;
+          }
+        } catch {}
+      }
+
+      setAuthGateAlert("لا يوجد حساب مسجل بهذا البريد الإلكتروني. أنشئ حساباً جديداً أولاً.");
+    }
+
+    async function socialQuickAuth(provider) {
+      const label = provider === "google" ? "Google" : "Facebook";
+      const enteredEmail = prompt(`أدخل بريدك الإلكتروني الخاص بحساب ${label}:`, provider === "google" ? "player@gmail.com" : "player@facebook.com");
+      if (!enteredEmail) return;
+      const cleanEmail = enteredEmail.trim().toLowerCase();
+      const derivedName = cleanEmail.split("@")[0].replace(/[._-]+/g, " ").trim() || `مستخدم ${label}`;
+      const avatar = draftRegAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(derivedName)}&background=${provider === "google" ? "f59e0b" : "1877F2"}&color=ffffff&bold=true`;
+
+      const vault = getAccountsVault();
+      const existing = vault[cleanEmail] || {};
+
+      await activateSession({
+        ...existing,
+        id: existing.id || ("usr-" + Math.random().toString(36).slice(2, 10)),
+        displayName: existing.displayName || derivedName,
+        email: cleanEmail,
+        avatarUrl: existing.avatarUrl || avatar,
+        originalEmailAvatar: avatar,
+        provider,
+        elo: existing.elo ?? 1200,
+        wins: existing.wins ?? 0,
+        losses: existing.losses ?? 0,
+        draws: existing.draws ?? 0,
+        records: existing.records || []
+      }, true);
+      showStatus(`تم الدخول عبر ${label} — أهلاً ${derivedName}`);
+    }
+
+    async function persistProfile() {
+      if (!isAuthenticated || !userProfile.email) return;
+      saveAccountToVault(userProfile);
+      try { localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(userProfile)); } catch {}
+      syncProfileUI();
+
+      if (sb) {
+        try {
+          await sb.from("chess_profiles").upsert({
+            id: userProfile.id,
+            display_name: userProfile.displayName,
+            email: userProfile.email,
+            avatar_url: userProfile.avatarUrl,
+            elo: userProfile.elo,
+            wins: userProfile.wins,
+            losses: userProfile.losses,
+            draws: userProfile.draws,
+            records: userProfile.records,
+            updated_at: new Date().toISOString()
+          });
+        } catch {}
+      }
+    }
+
+    function signOutUser() {
+      const prevEmail = userProfile.email;
+      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
+      closeProfileModal();
+      switchAuthGateTab("login");
+      showAuthGate(prevEmail);
+      showStatus("تم تسجيل الخروج — يرجى تسجيل الدخول أو إنشاء حساب");
     }
 
     function handleAvatarUpload(e) {
@@ -1270,12 +1635,10 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        const finalAvatar = await compressAvatarDataUrl(reader.result);
-        userProfile.avatarUrl = finalAvatar;
-        userProfile.customAvatar = finalAvatar;
+        userProfile.avatarUrl = await compressImageToDataUrl(reader.result);
         await persistProfile();
         renderAll();
-        showStatus("تم تحديث صورتك الشخصية وحفظها محلياً وسحابياً");
+        showStatus("تم تحديث صورتك الشخصية");
       };
       reader.readAsDataURL(file);
     }
@@ -1283,9 +1646,6 @@
     async function restoreOriginalAvatar() {
       if (!userProfile.originalEmailAvatar) return;
       userProfile.avatarUrl = userProfile.originalEmailAvatar;
-      userProfile.customAvatar = "";
-      const ovKey = getAccountOverrideKey(userProfile.email, userProfile.id);
-      if (ovKey) setCustomOverrideForAccount(ovKey, { avatarUrl: "" });
       await persistProfile();
       renderAll();
       showStatus("تمت استعادة صورة البريد الأصلية");
@@ -1295,7 +1655,6 @@
       const newName = document.getElementById("profileNameInput").value.trim();
       if (newName) {
         userProfile.displayName = newName;
-        userProfile.customName = newName;
         await persistProfile();
         renderAll();
         showStatus("تم حفظ التعديلات على الاسم والصورة");
@@ -1306,7 +1665,7 @@
       const total = userProfile.wins + userProfile.losses + userProfile.draws;
       const winRate = total > 0 ? Math.round((userProfile.wins / total) * 100) : 0;
 
-      document.getElementById("headerUserName").textContent = userProfile.displayName;
+      document.getElementById("headerUserName").textContent = userProfile.displayName || "لاعب";
       document.getElementById("headerUserStats").textContent = `ELO ${userProfile.elo} · ${winRate}%`;
       const hImg = document.getElementById("headerAvatarImg");
       const hFb = document.getElementById("headerAvatarFallback");
@@ -1316,7 +1675,7 @@
         hImg.classList.add("hidden"); hFb.classList.remove("hidden");
       }
 
-      document.getElementById("profileNameInput").value = userProfile.displayName;
+      document.getElementById("profileNameInput").value = userProfile.displayName || "";
       document.getElementById("profileEmailText").textContent = userProfile.email
         ? `مرتبط بـ: ${userProfile.email}` : "غير مرتبط ببريد إلكتروني بعد";
 
@@ -1331,10 +1690,10 @@
       const restoreBtn = document.getElementById("restoreEmailAvatarBtn");
       restoreBtn.classList.toggle("hidden", !(userProfile.originalEmailAvatar && userProfile.avatarUrl !== userProfile.originalEmailAvatar));
 
-      const isLoggedIn = userProfile.provider !== "guest";
-      document.getElementById("authProviderBadge").textContent = isLoggedIn
-        ? (userProfile.provider === "google" ? "Google متصل ✓" : "Facebook متصل ✓") : "وضع محلي";
-      document.getElementById("logoutBtn").classList.toggle("hidden", !isLoggedIn);
+      document.getElementById("authProviderBadge").textContent =
+        userProfile.provider === "google" ? "Google متصل ✓"
+        : userProfile.provider === "facebook" ? "Facebook متصل ✓"
+        : "حساب بريد مفعل ✓";
 
       document.getElementById("statElo").textContent = userProfile.elo;
       document.getElementById("statWins").textContent = userProfile.wins;
@@ -1361,7 +1720,7 @@
     }
 
     async function recordCompletedMatch(winner, reason) {
-      if (mode === "offline") return;
+      if (mode === "offline" || !isAuthenticated) return;
       const myResult = winner === "draw" ? "draw" : (winner === playerColor ? "win" : "loss");
       if (myResult === "win") { userProfile.wins++; userProfile.elo += 12; }
       else if (myResult === "loss") { userProfile.losses++; userProfile.elo = Math.max(400, userProfile.elo - 10); }
@@ -1381,6 +1740,9 @@
       await persistProfile();
     }
 
+    // =========================================================================
+    // 5. CHESS ENGINE & STATE
+    // =========================================================================
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     const BOARD_THEMES = [
       { name: 'خشب الجوز', light: '#ecd9b9', dark: '#ae8258' },
@@ -1436,7 +1798,7 @@
       if (clockInterval) clearInterval(clockInterval);
       if (timeControlSec === 0) return;
       clockInterval = setInterval(() => {
-        if (gameOver || chess.history().length === 0) return;
+        if (!isAuthenticated || gameOver || chess.history().length === 0) return;
         if (mode === 'online' && onlineRoom?.status !== 'playing') return;
         if (chess.turn() === 'w') {
           whiteTimeMs -= 200;
@@ -1518,13 +1880,17 @@
     }
 
     function triggerAIMove() {
-      if (mode !== 'ai' || gameOver || chess.turn() !== playerColor) return;
+      if (!isAuthenticated || mode !== 'ai' || gameOver || chess.turn() === playerColor) return;
       isAiThinking = true;
       updateControls();
       showStatus('الذكاء الاصطناعي يفكر...');
 
       setTimeout(() => {
-        if (gameOver || chess.turn() !== playerColor) { isAiThinking = false; updateControls(); return; }
+        if (!isAuthenticated || gameOver || chess.turn() === playerColor) {
+          isAiThinking = false;
+          updateControls();
+          return;
+        }
         const moves = chess.moves({ verbose: true });
         if (moves.length === 0) { isAiThinking = false; return; }
 
@@ -1537,7 +1903,10 @@
             chess.move(mv);
             const val = minimax(chess, depth, -Infinity, Infinity, !isMax);
             chess.undo();
-            if ((isMax && val > bestVal) || (!isMax && val < bestVal)) { bestVal = val; chosen = mv; }
+            if ((isMax && val > bestVal) || (!isMax && val < bestVal)) {
+              bestVal = val;
+              chosen = mv;
+            }
           }
         }
         isAiThinking = false;
@@ -1546,6 +1915,7 @@
     }
 
     function executeMove(from, to, promotion, isRemote = false) {
+      if (!isAuthenticated) return false;
       hideVsIntro();
       const mv = chess.move({ from, to, promotion });
       if (!mv) return false;
@@ -1557,7 +1927,13 @@
       if (mv.captured) {
         explosionSquare = mv.to;
         playSound('capture');
-        setTimeout(() => { if (explosionSquare === mv.to) { explosionSquare = null; renderBoard(); } }, 550);
+        const frame = document.getElementById('boardFrame');
+        frame.classList.remove('board-shake');
+        void frame.offsetWidth;
+        frame.classList.add('board-shake');
+        setTimeout(() => {
+          if (explosionSquare === mv.to) { explosionSquare = null; renderBoard(); }
+        }, 550);
       } else if (chess.in_check()) {
         playSound('check');
       } else {
@@ -1575,8 +1951,16 @@
       renderAll();
 
       if (!isRemote && mode === 'online' && dataConn && dataConn.open) {
-        dataConn.send({ type: 'move', from: mv.from, to: mv.to, promotion: mv.promotion, whiteTimeMs, blackTimeMs });
+        dataConn.send({
+          type: 'move',
+          from: mv.from,
+          to: mv.to,
+          promotion: mv.promotion,
+          whiteTimeMs,
+          blackTimeMs
+        });
       }
+
       if (!gameOver && mode === 'ai' && chess.turn() !== playerColor) {
         triggerAIMove();
       }
@@ -1584,10 +1968,13 @@
     }
 
     function handleSquareClick(sq) {
-      if (gameOver || isAiThinking) return;
+      if (!isAuthenticated || gameOver || isAiThinking) return;
       if (mode === 'ai' && chess.turn() !== playerColor) return;
       if (mode === 'online') {
-        if (!onlineRoom || onlineRoom.status !== 'playing') { showStatus('بانتظار انضمام خصمك إلى الغرفة...'); return; }
+        if (!onlineRoom || onlineRoom.status !== 'playing') {
+          showStatus('بانتظار انضمام خصمك إلى الغرفة...');
+          return;
+        }
         if (chess.turn() !== onlineRoom.myColor) return;
       }
 
@@ -1641,6 +2028,9 @@
       document.getElementById('promotionOverlay').classList.add('hidden');
     }
 
+    // =========================================================================
+    // 6. ONLINE P2P ROOMS, VIDEO & CHAT
+    // =========================================================================
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -1658,7 +2048,13 @@
     function setupDataConnection(conn) {
       dataConn = conn;
       conn.on('open', () => {
-        conn.send({ type: 'hello', name: userProfile.displayName, avatar: userProfile.avatarUrl, elo: userProfile.elo, timeControlSec });
+        conn.send({
+          type: 'hello',
+          name: userProfile.displayName,
+          avatar: userProfile.avatarUrl,
+          elo: userProfile.elo,
+          timeControlSec
+        });
         if (myStream && peer) {
           const call = peer.call(conn.peer, myStream);
           attachOpponentStream(call);
@@ -1698,7 +2094,7 @@
         }
       });
 
-      conn.on('close', () => showStatus('انقطع اتصال الخصم'));
+      conn.on('close', () => { showStatus('انقطع اتصال الخصم'); });
     }
 
     function attachOpponentStream(call) {
@@ -1710,12 +2106,23 @@
     }
 
     async function createOnlineRoom() {
+      if (!isAuthenticated) return;
       cleanupPeer();
       const code = generateRoomCode();
       const peerId = `elite-chess-room-${code}`;
-      mode = 'online'; playerColor = 'w'; orientation = 'w';
+
+      mode = 'online';
+      playerColor = 'w';
+      orientation = 'w';
       resetMatchBoard();
-      onlineRoom = { code, myColor: 'w', opponentName: 'بانتظار انضمام صديقك...', opponentAvatar: '', opponentElo: 1200, status: 'waiting' };
+      onlineRoom = {
+        code,
+        myColor: 'w',
+        opponentName: 'بانتظار انضمام صديقك...',
+        opponentAvatar: '',
+        opponentElo: 1200,
+        status: 'waiting'
+      };
 
       document.getElementById('generatedRoomCode').textContent = code;
       document.getElementById('createdRoomResult').classList.remove('hidden');
@@ -1728,8 +2135,12 @@
       if (sb) {
         try {
           await sb.from('chess_rooms').upsert({
-            invite_code: code, host_id: userProfile.id, host_name: userProfile.displayName,
-            host_email: userProfile.email, status: 'waiting', created_at: new Date().toISOString()
+            invite_code: code,
+            host_id: userProfile.id,
+            host_name: userProfile.displayName,
+            host_email: userProfile.email,
+            status: 'waiting',
+            created_at: new Date().toISOString()
           });
         } catch {}
       }
@@ -1741,12 +2152,22 @@
     }
 
     function joinRoomByCode(explicitCode) {
+      if (!isAuthenticated) return;
       const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
       if (!code || code.length < 4) { showStatus('يرجى إدخال كود غرفة صحيح'); return; }
       cleanupPeer();
-      mode = 'online'; playerColor = 'b'; orientation = 'b';
+      mode = 'online';
+      playerColor = 'b';
+      orientation = 'b';
       resetMatchBoard();
-      onlineRoom = { code, myColor: 'b', opponentName: 'جاري الاتصال بالمضيف...', opponentAvatar: '', opponentElo: 1200, status: 'waiting' };
+      onlineRoom = {
+        code,
+        myColor: 'b',
+        opponentName: 'جاري الاتصال بالمضيف...',
+        opponentAvatar: '',
+        opponentElo: 1200,
+        status: 'waiting'
+      };
 
       document.getElementById('roomCodeBadge').classList.remove('hidden');
       document.getElementById('roomCodeBadge').classList.add('flex');
@@ -1829,6 +2250,7 @@
       `;
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
+
       const win = document.getElementById('chatPopupWindow');
       if (!isMe && win.classList.contains('hidden')) {
         unreadChatCount++;
@@ -1853,7 +2275,14 @@
 
     function sendQuickChat(text) {
       appendChatMessage(userProfile.displayName, text, true);
-      if (mode === 'online' && dataConn && dataConn.open) dataConn.send({ type: 'chat', sender: userProfile.displayName, text });
+      if (mode === 'online' && dataConn && dataConn.open) {
+        dataConn.send({ type: 'chat', sender: userProfile.displayName, text });
+      } else if (mode === 'ai') {
+        setTimeout(() => {
+          const replies = ['نقلة مثيرة للاهتمام! 🤖', 'أركز في الخطة القادمة...', 'حظاً موفقاً في هذه الجولة! ♟️'];
+          appendChatMessage('الذكاء الاصطناعي', replies[Math.floor(Math.random() * replies.length)], false);
+        }, 500);
+      }
     }
 
     function enableFreeDrag(boxEl, handleEl, markDragged = false) {
@@ -1935,6 +2364,9 @@
       window.addEventListener('pointerup', () => { resizing = false; });
     });
 
+    // =========================================================================
+    // 7. BOARD, HISTORY MODAL, PIECE STYLES & GAME STARTUP
+    // =========================================================================
     function renderBoard() {
       const boardEl = document.getElementById('chessBoard');
       boardEl.innerHTML = '';
@@ -1955,8 +2387,12 @@
           cell.style.backgroundColor = isLight ? theme.light : theme.dark;
           cell.onclick = () => handleSquareClick(sq);
 
-          if (lastMove && (lastMove.from === sq || lastMove.to === sq)) cell.style.boxShadow = 'inset 0 0 0 999px rgba(245, 158, 11, 0.35)';
-          if (selectedSquare === sq) cell.style.boxShadow = 'inset 0 0 0 999px rgba(16, 185, 129, 0.48)';
+          if (lastMove && (lastMove.from === sq || lastMove.to === sq)) {
+            cell.style.boxShadow = 'inset 0 0 0 999px rgba(245, 158, 11, 0.35)';
+          }
+          if (selectedSquare === sq) {
+            cell.style.boxShadow = 'inset 0 0 0 999px rgba(16, 185, 129, 0.48)';
+          }
 
           const piece = chess.get(sq);
           if (piece && piece.type === 'k' && piece.color === chess.turn() && chess.in_check()) {
@@ -2032,11 +2468,17 @@
       const isBottomMe = bottomColor === playerColor || mode === 'offline';
 
       const diffLabel = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
-      const oppName = mode === 'ai' ? `الذكاء الاصطناعي (${diffLabel})` : mode === 'offline' ? 'اللاعب الثاني' : (onlineRoom?.opponentName || 'الخصم');
-      const oppElo = mode === 'ai' ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750) : (onlineRoom?.opponentElo || 1200);
+      const oppName = mode === 'ai'
+        ? `الذكاء الاصطناعي (${diffLabel})`
+        : mode === 'offline' ? 'اللاعب الثاني' : (onlineRoom?.opponentName || 'الخصم');
+      const oppElo = mode === 'ai'
+        ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750)
+        : (onlineRoom?.opponentElo || 1200);
 
       document.getElementById('topName').textContent = isBottomMe ? oppName : userProfile.displayName;
-      document.getElementById('topBadge').textContent = isBottomMe ? (mode === 'ai' ? 'AI' : mode === 'offline' ? 'محلي' : 'أونلاين') : (topColor === 'w' ? 'أبيض' : 'أسود');
+      document.getElementById('topBadge').textContent = isBottomMe
+        ? (mode === 'ai' ? 'AI' : mode === 'offline' ? 'محلي' : 'أونلاين')
+        : (topColor === 'w' ? 'أبيض' : 'أسود');
       document.getElementById('topElo').textContent = isBottomMe ? oppElo : userProfile.elo;
 
       const topAvatarUrl = isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl;
@@ -2045,7 +2487,8 @@
       if (topAvatarUrl) { topImg.src = topAvatarUrl; topImg.classList.remove("hidden"); topFb.classList.add("hidden"); }
       else { topImg.classList.add("hidden"); topFb.classList.remove("hidden"); topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : 'أنت'; }
 
-      document.getElementById('bottomName').textContent = isBottomMe ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName) : oppName;
+      document.getElementById('bottomName').textContent = isBottomMe
+        ? (mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName) : oppName;
       document.getElementById('bottomBadge').textContent = bottomColor === 'w' ? 'أبيض' : 'أسود';
       document.getElementById('bottomElo').textContent = isBottomMe ? userProfile.elo : oppElo;
 
@@ -2107,6 +2550,7 @@
     }
 
     function toggleHistoryModal() { document.getElementById('historyModal').classList.toggle('hidden'); }
+
     function cyclePieceStyle() {
       pieceStyleIndex = (pieceStyleIndex + 1) % PIECE_STYLES.length;
       const modeName = PIECE_STYLE_NAMES[PIECE_STYLES[pieceStyleIndex]];
@@ -2114,7 +2558,9 @@
       showStatus(`شكل القطع: ${modeName}`);
       renderAll();
     }
+
     function flipBoard() { orientation = orientation === 'w' ? 'b' : 'w'; renderAll(); }
+
     function undoMove() {
       if (mode === 'online' || isAiThinking || chess.history().length === 0) return;
       if (mode === 'ai' && chess.history().length >= 2) { chess.undo(); chess.undo(); }
@@ -2125,6 +2571,7 @@
       showStatus('تم التراجع عن النقلة');
       renderAll();
     }
+
     function resignGame() {
       if (gameOver) return;
       const resigning = mode === 'offline' ? chess.turn() : playerColor;
@@ -2132,11 +2579,13 @@
       if (mode === 'online' && dataConn && dataConn.open) dataConn.send({ type: 'resign' });
       endGame(winner, 'انسحاب');
     }
+
     function cycleTheme() {
       themeIndex = (themeIndex + 1) % BOARD_THEMES.length;
       showStatus(`مظهر الرقعة: ${BOARD_THEMES[themeIndex].name}`);
       renderBoard();
     }
+
     function toggleCoordinates() {
       showCoordinates = !showCoordinates;
       document.getElementById('coordBtn').className = showCoordinates
@@ -2144,13 +2593,15 @@
         : 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-400';
       renderBoard();
     }
+
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
     }
-    function openSetupModal() { document.getElementById('setupModal').classList.remove('hidden'); }
+
+    function openSetupModal() { if (isAuthenticated) document.getElementById('setupModal').classList.remove('hidden'); }
     function closeSetupModal() { document.getElementById('setupModal').classList.add('hidden'); }
-    function openProfileModal() { syncProfileUI(); document.getElementById('profileModal').classList.remove('hidden'); }
+    function openProfileModal() { if (!isAuthenticated) return; syncProfileUI(); document.getElementById('profileModal').classList.remove('hidden'); }
     function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
 
     function switchSetupTab(tab) {
@@ -2207,27 +2658,45 @@
     }
 
     function startAiGame() {
-      cleanupPeer(); onlineRoom = null;
+      if (!isAuthenticated) return;
+      cleanupPeer();
+      onlineRoom = null;
       document.getElementById('roomCodeBadge').classList.add('hidden');
-      mode = 'ai'; aiDifficulty = setupDiff; playerColor = setupColor; orientation = playerColor;
+      mode = 'ai';
+      aiDifficulty = setupDiff;
+      playerColor = setupColor;
+      orientation = playerColor;
       resetMatchBoard();
       const diffName = aiDifficulty === 'easy' ? 'سهل' : aiDifficulty === 'medium' ? 'متوسط' : 'صعب';
       document.getElementById('modeSubtitle').textContent = `ضد الذكاء الاصطناعي (${diffName})`;
-      closeSetupModal(); startClock(); renderAll(); showVsIntro(); showStatus('بدأت المواجهة النارية!');
-      if (playerColor === 'b') setTimeout(() => triggerAIMove(), 900);
+      closeSetupModal();
+      startClock();
+      renderAll();
+      showVsIntro();
+      showStatus('بدأت المواجهة النارية!');
+      if (playerColor === 'b') {
+        setTimeout(() => triggerAIMove(), 900);
+      }
     }
 
     function startOfflineGame() {
-      cleanupPeer(); onlineRoom = null;
+      if (!isAuthenticated) return;
+      cleanupPeer();
+      onlineRoom = null;
       document.getElementById('roomCodeBadge').classList.add('hidden');
-      mode = 'offline'; playerColor = 'w'; orientation = 'w';
+      mode = 'offline';
+      playerColor = 'w';
+      orientation = 'w';
       resetMatchBoard();
       document.getElementById('modeSubtitle').textContent = 'لعب محلي (لاعبان على نفس الجهاز)';
-      closeSetupModal(); startClock(); renderAll(); showVsIntro(); showStatus('بدأت المواجهة المحلية — دور الأبيض');
+      closeSetupModal();
+      startClock();
+      renderAll();
+      showVsIntro();
+      showStatus('بدأت المواجهة المحلية — دور الأبيض');
     }
 
-    loadLocalProfile();
-    void initCloudAuth();
+    // Boot
     enableFreeDrag(document.getElementById('myCamBox'), document.getElementById('myCamHeader'));
     enableFreeDrag(document.getElementById('oppCamBox'), document.getElementById('oppCamHeader'));
     enableFreeDrag(document.getElementById('messengerBubble'), document.getElementById('chatBubbleBtn'), true);
@@ -2235,14 +2704,27 @@
     startClock();
     renderAll();
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const inviteParam = urlParams.get('room');
-    if (inviteParam) {
-      window.history.replaceState({}, '', window.location.pathname);
-      joinRoomByCode(inviteParam);
-    } else {
-      setTimeout(() => showVsIntro(), 250);
-    }
+    (function bootAuthSession() {
+      try {
+        const rawSession = localStorage.getItem(ACTIVE_SESSION_KEY);
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed?.email && parsed?.displayName) {
+            void activateSession(parsed, false);
+            const urlParams = new URLSearchParams(window.location.search);
+            const inviteParam = urlParams.get('room');
+            if (inviteParam) {
+              window.history.replaceState({}, '', window.location.pathname);
+              joinRoomByCode(inviteParam);
+            } else {
+              setTimeout(() => showVsIntro(), 250);
+            }
+            return;
+          }
+        }
+      } catch {}
+      showAuthGate();
+    })();
   </script>
 </body>
 </html>
