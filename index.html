@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>شطرنج المستر - Master Chess</title>
   <meta name="description" content="شطرنج المستر - Master Chess: العب الشطرنج أونلاين مع الأصدقاء أو ضد الذكاء الاصطناعي بقواعد الشطرنج الدولية الكاملة ومحادثة وكاميرا مزدوجة." />
   <meta name="theme-color" content="#121417" />
@@ -4235,22 +4236,76 @@
       setAuthGateAlert("");
     }
 
+    function sanitizeDisplayName(raw, maxLen = 40) {
+      const cleaned = String(raw ?? "")
+        .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned.slice(0, maxLen);
+    }
+
+    function sanitizeAvatarUrl(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "";
+      if (/^https:\/\//i.test(s) && s.length <= 512 && !/[\s"'<>]/.test(s)) {
+        return s;
+      }
+      if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length <= 160000) {
+        return s;
+      }
+      if (
+        /^data:image\/svg\+xml;charset=UTF-8,/i.test(s) &&
+        s.length <= 2000 &&
+        !/script|onload|onerror|javascript:|foreignObject|<iframe/i.test(s)
+      ) {
+        return s;
+      }
+      return "";
+    }
+
+    function sanitizeRoomCode(raw) {
+      return String(raw ?? "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+    }
+
+    function sanitizeSearchQuery(raw) {
+      return String(raw ?? "")
+        .replace(/[,().%*_\\'"\`\u0000-\u001F]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 40);
+    }
+
+    function sanitizeMatchRecords(records) {
+      if (!Array.isArray(records)) return [];
+      return records.slice(0, 50).map(r => ({
+        result: r?.result === "win" || r?.result === "loss" ? r.result : "draw",
+        opponent: sanitizeDisplayName(r?.opponent || "", 40),
+        reason: sanitizeDisplayName(r?.reason || "", 60),
+        moves: Math.max(0, Math.min(2000, Number.isFinite(Number(r?.moves)) ? Math.floor(Number(r.moves)) : 0)),
+        date: sanitizeDisplayName(r?.date || "", 32)
+      }));
+    }
+
     async function syncProfileToSupabase(profileData) {
       if (!sb) return { data: null, error: new Error(t("sbMissing")) };
       if (!isValidUuid(profileData?.id)) {
         return { data: null, error: new Error("Invalid user UUID") };
       }
 
+      const safeElo = Number.isFinite(Number(profileData.elo)) ? Math.max(400, Math.min(3500, Math.floor(Number(profileData.elo)))) : 1200;
+      const safeWins = Number.isFinite(Number(profileData.wins)) ? Math.max(0, Math.min(1000000, Math.floor(Number(profileData.wins)))) : 0;
+      const safeLosses = Number.isFinite(Number(profileData.losses)) ? Math.max(0, Math.min(1000000, Math.floor(Number(profileData.losses)))) : 0;
+      const safeDraws = Number.isFinite(Number(profileData.draws)) ? Math.max(0, Math.min(1000000, Math.floor(Number(profileData.draws)))) : 0;
       const payload = {
         id: profileData.id,
-        display_name: profileData.displayName || t("playerDefault"),
-        email: (profileData.email || "").trim().toLowerCase(),
-        avatar_url: profileData.avatarUrl || "",
-        elo: Number(profileData.elo ?? 1200),
-        wins: Number(profileData.wins ?? 0),
-        losses: Number(profileData.losses ?? 0),
-        draws: Number(profileData.draws ?? 0),
-        records: Array.isArray(profileData.records) ? profileData.records : [],
+        display_name: sanitizeDisplayName(profileData.displayName || t("playerDefault"), 40) || t("playerDefault"),
+        email: (profileData.email || "").trim().toLowerCase().slice(0, 120),
+        avatar_url: sanitizeAvatarUrl(profileData.avatarUrl || ""),
+        elo: safeElo,
+        wins: safeWins,
+        losses: safeLosses,
+        draws: safeDraws,
+        records: sanitizeMatchRecords(profileData.records),
         updated_at: new Date().toISOString()
       };
 
@@ -4323,21 +4378,21 @@
         throw new Error("Missing valid Supabase user ID.");
       }
 
-      const cleanEmail = (account.email || "").trim().toLowerCase();
-      const defaultAvatar = account.avatarUrl || account.originalEmailAvatar || "";
+      const cleanEmail = (account.email || "").trim().toLowerCase().slice(0, 120);
+      const defaultAvatar = sanitizeAvatarUrl(account.avatarUrl || account.originalEmailAvatar || "");
 
       userProfile = {
         id: account.id,
-        displayName: account.displayName || (cleanEmail ? cleanEmail.split("@")[0] : t("playerDefault")),
+        displayName: sanitizeDisplayName(account.displayName || (cleanEmail ? cleanEmail.split("@")[0] : t("playerDefault")), 40) || t("playerDefault"),
         email: cleanEmail,
         avatarUrl: defaultAvatar,
-        originalEmailAvatar: account.originalEmailAvatar || defaultAvatar,
+        originalEmailAvatar: sanitizeAvatarUrl(account.originalEmailAvatar || defaultAvatar),
         provider: account.provider || "email",
-        elo: Number(account.elo ?? 1200),
-        wins: Number(account.wins ?? 0),
-        losses: Number(account.losses ?? 0),
-        draws: Number(account.draws ?? 0),
-        records: Array.isArray(account.records) ? account.records : []
+        elo: Number.isFinite(Number(account.elo)) ? Math.max(400, Math.min(3500, Math.floor(Number(account.elo)))) : 1200,
+        wins: Number.isFinite(Number(account.wins)) ? Math.max(0, Math.floor(Number(account.wins))) : 0,
+        losses: Number.isFinite(Number(account.losses)) ? Math.max(0, Math.floor(Number(account.losses))) : 0,
+        draws: Number.isFinite(Number(account.draws)) ? Math.max(0, Math.floor(Number(account.draws))) : 0,
+        records: sanitizeMatchRecords(account.records)
       };
 
       let syncError = null;
@@ -4625,7 +4680,7 @@
     }
 
     async function saveProfileChanges() {
-      const newName = document.getElementById("profileNameInput").value.trim();
+      const newName = sanitizeDisplayName(document.getElementById("profileNameInput").value, 40);
       if (newName) {
         userProfile.displayName = newName;
         const saved = await persistProfile();
@@ -5008,12 +5063,32 @@
     // =========================================================================
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const len = 8;
       let code = '';
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+        const arr = new Uint32Array(len);
+        window.crypto.getRandomValues(arr);
+        for (let i = 0; i < len; i++) code += chars[arr[i] % chars.length];
+      } else {
+        for (let i = 0; i < len; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      }
       return code;
     }
 
+    function markHostRoomClosed(roomCode, nextStatus = 'closed') {
+      if (!sb || !roomCode || !isValidUuid(userProfile?.id)) return;
+      sb.from('chess_rooms')
+        .update({ status: nextStatus })
+        .eq('invite_code', roomCode)
+        .eq('host_id', userProfile.id)
+        .then(() => {})
+        .catch(() => {});
+    }
+
     function cleanupPeer() {
+      if (onlineRoom?.code && onlineRoom.myColor === 'w') {
+        markHostRoomClosed(onlineRoom.code, 'closed');
+      }
       if (mediaCall) { try { mediaCall.close(); } catch {} mediaCall = null; }
       if (dataConn) { try { dataConn.close(); } catch {} dataConn = null; }
       if (peer) { try { peer.destroy(); } catch {} peer = null; }
@@ -5022,11 +5097,14 @@
 
     function setupDataConnection(conn) {
       dataConn = conn;
+      let chatWindowStart = Date.now();
+      let chatWindowCount = 0;
+
       conn.on('open', () => {
         conn.send({
           type: 'hello',
-          name: userProfile.displayName,
-          avatar: userProfile.avatarUrl,
+          name: sanitizeDisplayName(userProfile.displayName, 40),
+          avatar: sanitizeAvatarUrl(userProfile.avatarUrl),
           elo: userProfile.elo,
           timeControlSec
         });
@@ -5039,12 +5117,18 @@
       conn.on('data', (msg) => {
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'hello') {
-          onlineRoom.opponentName = msg.name || t('onlineFriendDefault');
-          onlineRoom.opponentAvatar = msg.avatar || '';
-          onlineRoom.opponentElo = msg.elo || 1200;
+          if (!onlineRoom || onlineRoom.status !== 'waiting') return;
+          onlineRoom.opponentName = sanitizeDisplayName(msg.name || t('onlineFriendDefault'), 40) || t('onlineFriendDefault');
+          onlineRoom.opponentAvatar = sanitizeAvatarUrl(msg.avatar || '');
+          const rawElo = Number(msg.elo);
+          onlineRoom.opponentElo = Number.isFinite(rawElo) ? Math.max(400, Math.min(3500, Math.floor(rawElo))) : 1200;
           onlineRoom.status = 'playing';
-          if (typeof msg.timeControlSec === 'number') {
-            timeControlSec = msg.timeControlSec;
+          if (onlineRoom.myColor === 'w' && onlineRoom.code) {
+            markHostRoomClosed(onlineRoom.code, 'playing');
+          }
+          if (onlineRoom.myColor === 'b' && typeof msg.timeControlSec === 'number' && Number.isFinite(msg.timeControlSec)) {
+            const safeSec = Math.max(60, Math.min(7200, Math.floor(msg.timeControlSec)));
+            timeControlSec = safeSec;
             whiteTimeMs = timeControlSec * 1000;
             blackTimeMs = timeControlSec * 1000;
           }
@@ -5056,12 +5140,39 @@
           appendChatMessage(onlineRoom.opponentName, t('joinedChat'), false);
           showStatus(t('onlineStarted', { name: onlineRoom.opponentName }));
         } else if (msg.type === 'move') {
-          if (typeof msg.whiteTimeMs === 'number') whiteTimeMs = msg.whiteTimeMs;
-          if (typeof msg.blackTimeMs === 'number') blackTimeMs = msg.blackTimeMs;
-          executeMove(msg.from, msg.to, msg.promotion || 'q', true);
+          if (!onlineRoom || onlineRoom.status !== 'playing' || gameOver) return;
+          if (chess.turn() === onlineRoom.myColor) return;
+          const fromSq = typeof msg.from === 'string' && /^[a-h][1-8]$/.test(msg.from) ? msg.from : '';
+          const toSq = typeof msg.to === 'string' && /^[a-h][1-8]$/.test(msg.to) ? msg.to : '';
+          const promo = ['q', 'r', 'b', 'n'].includes(msg.promotion) ? msg.promotion : 'q';
+          if (!fromSq || !toSq) return;
+
+          const maxMs = timeControlSec * 1000;
+          const oppColor = onlineRoom.myColor === 'w' ? 'b' : 'w';
+          if (oppColor === 'w' && typeof msg.whiteTimeMs === 'number' && Number.isFinite(msg.whiteTimeMs)) {
+            if (msg.whiteTimeMs >= 0 && msg.whiteTimeMs <= Math.min(maxMs, whiteTimeMs + 2000)) {
+              whiteTimeMs = msg.whiteTimeMs;
+            }
+          } else if (oppColor === 'b' && typeof msg.blackTimeMs === 'number' && Number.isFinite(msg.blackTimeMs)) {
+            if (msg.blackTimeMs >= 0 && msg.blackTimeMs <= Math.min(maxMs, blackTimeMs + 2000)) {
+              blackTimeMs = msg.blackTimeMs;
+            }
+          }
+          executeMove(fromSq, toSq, promo, true);
         } else if (msg.type === 'chat') {
-          appendChatMessage(msg.sender || onlineRoom.opponentName, msg.text, false);
+          if (!onlineRoom || typeof msg.text !== 'string') return;
+          const now = Date.now();
+          if (now - chatWindowStart > 4000) {
+            chatWindowStart = now;
+            chatWindowCount = 0;
+          }
+          chatWindowCount++;
+          if (chatWindowCount > 12) return;
+          const cleanText = msg.text.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 400);
+          if (!cleanText) return;
+          appendChatMessage(onlineRoom.opponentName, cleanText, false);
         } else if (msg.type === 'resign') {
+          if (!onlineRoom || onlineRoom.status !== 'playing' || gameOver) return;
           endGame(onlineRoom.myColor, t('opponentResigned', { name: onlineRoom.opponentName }));
         } else if (msg.type === 'cam_closed') {
           document.getElementById('oppCamBox').classList.add('hidden');
@@ -5111,8 +5222,8 @@
         const { error: roomError } = await sb.from('chess_rooms').upsert({
           invite_code: code,
           host_id: userProfile.id,
-          host_name: userProfile.displayName,
-          host_email: userProfile.email,
+          host_name: sanitizeDisplayName(userProfile.displayName, 40) || t('playerDefault'),
+          host_email: '',
           status: 'waiting',
           created_at: new Date().toISOString()
         });
@@ -5130,7 +5241,7 @@
 
     function joinRoomByCode(explicitCode) {
       if (!isAuthenticated) return;
-      const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
+      const code = sanitizeRoomCode(explicitCode || document.getElementById('joinCodeInput').value || '');
       if (!code || code.length < 4) { showStatus(t('invalidRoomCode')); return; }
       cleanupPeer();
       mode = 'online';
@@ -5162,33 +5273,52 @@
     }
 
     async function searchFriendRooms() {
-      const query = document.getElementById('searchFriendInput').value.trim();
+      const query = sanitizeSearchQuery(document.getElementById('searchFriendInput').value);
       const box = document.getElementById('friendSearchResults');
       if (!query) return;
       if (!sb) {
         box.innerHTML = `<div class="rounded-lg bg-[#121417] p-2 text-[11px] text-slate-400">${escapeHtml(t('noSupabaseRooms'))}</div>`;
         return;
       }
-      const { data, error } = await sb.from('chess_rooms').select('*').eq('status', 'waiting')
-        .or(`host_name.ilike.%${query}%,host_email.ilike.%${query}%`).limit(5);
+      const { data, error } = await sb
+        .from('chess_rooms')
+        .select('invite_code, host_name, status, created_at')
+        .eq('status', 'waiting')
+        .or(`host_name.ilike.%${query}%,invite_code.ilike.%${query}%`)
+        .limit(5);
       if (error) {
         console.error('Supabase chess_rooms search error:', error.message);
         box.innerHTML = `<p class="text-[11px] text-rose-400">${escapeHtml(t('searchRoomsError', { err: formatSupabaseError(error) }))}</p>`;
         return;
       }
-      if (!data || data.length === 0) {
+      const validRooms = (data || []).filter(r => sanitizeRoomCode(r.invite_code).length >= 4);
+      if (validRooms.length === 0) {
         box.innerHTML = `<p class="text-[11px] text-slate-400">${escapeHtml(t('noOpenRooms'))}</p>`;
         return;
       }
-      box.innerHTML = data.map(r => `
-        <div class="flex items-center justify-between rounded-lg border border-[#2a2f39] bg-[#121417] px-2.5 py-1.5">
-          <div>
-            <div class="font-bold text-white">${escapeHtml(r.host_name || '')}</div>
-            <div class="text-[10px] text-slate-400">${escapeHtml(t('roomCodeLabel', { code: r.invite_code }))}</div>
-          </div>
-          <button onclick="joinRoomByCode('${escapeHtml(r.invite_code)}')" class="rounded bg-[#d4a843] px-2.5 py-1 font-extrabold text-[#121417]">${escapeHtml(t('joinBtn'))}</button>
-        </div>
-      `).join('');
+      box.innerHTML = '';
+      validRooms.forEach(r => {
+        const safeCode = sanitizeRoomCode(r.invite_code);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between rounded-lg border border-[#2a2f39] bg-[#121417] px-2.5 py-1.5';
+        const info = document.createElement('div');
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'font-bold text-white';
+        nameDiv.textContent = sanitizeDisplayName(r.host_name || '', 40);
+        const codeDiv = document.createElement('div');
+        codeDiv.className = 'text-[10px] text-slate-400';
+        codeDiv.textContent = t('roomCodeLabel', { code: safeCode });
+        info.appendChild(nameDiv);
+        info.appendChild(codeDiv);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rounded bg-[#d4a843] px-2.5 py-1 font-extrabold text-[#121417]';
+        btn.textContent = t('joinBtn');
+        btn.addEventListener('click', () => joinRoomByCode(safeCode));
+        row.appendChild(info);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
     }
 
     function copyInviteLink() {
@@ -5249,7 +5379,7 @@
     function handleSendChat(e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const input = document.getElementById('chatInput');
-      const text = input.value.trim();
+      const text = input.value.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 400);
       if (!text) return;
       input.value = '';
       sendQuickChat(text);
@@ -5693,9 +5823,10 @@
     function checkInviteParamAfterAuth() {
       const urlParams = new URLSearchParams(window.location.search);
       const inviteParam = urlParams.get('room');
-      if (inviteParam) {
-        window.history.replaceState({}, '', window.location.pathname);
-        joinRoomByCode(inviteParam);
+      const safeInvite = sanitizeRoomCode(inviteParam);
+      if (safeInvite.length >= 4) {
+        try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+        joinRoomByCode(safeInvite);
       } else if (!hasShownInitialVs) {
         hasShownInitialVs = true;
         setTimeout(() => showVsIntro(), 250);
@@ -5783,6 +5914,12 @@
 
       showAuthGate();
     })();
+
+    window.addEventListener('beforeunload', () => {
+      if (onlineRoom?.code && onlineRoom.myColor === 'w') {
+        markHostRoomClosed(onlineRoom.code, 'closed');
+      }
+    });
 
     // Register PWA Service Worker for GitHub Pages / TWA offline shell & installability
     if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol || '')) {
