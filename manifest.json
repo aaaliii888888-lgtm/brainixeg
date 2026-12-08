@@ -1,0 +1,37 @@
+{
+  "id": "/brainixeg/",
+  "name": "شطرنج المستر - Master Chess",
+  "short_name": "Master Chess",
+  "description": "Master Chess global multiplayer chess arena with AI difficulty levels, private online rooms, live camera & chat, and Supabase cloud ELO rating.",
+  "start_url": "/brainixeg/",
+  "scope": "/brainixeg/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "lang": "ar",
+  "dir": "auto",
+  "categories": ["games", "board"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
