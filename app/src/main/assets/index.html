@@ -181,6 +181,11 @@
           <option value="es">🇪🇸 Español</option>
           <option value="de">🇩🇪 Deutsch</option>
           <option value="tr">🇹🇷 Türkçe</option>
+          <option value="zh">🇨🇳 中文 (简体)</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="ru">🇷🇺 Русский</option>
         </select>
       </div>
 
@@ -207,7 +212,7 @@
       <div id="authGateAlert" class="hidden mb-4 rounded-xl border px-3 py-2 text-xs font-bold"></div>
 
       <!-- REGISTER FORM -->
-      <form id="registerAccountForm" onsubmit="handleRegisterSubmit(event)" class="space-y-3.5 text-xs">
+      <div id="registerAccountForm" role="form" class="space-y-3.5 text-xs">
         <!-- Photo Picker -->
         <div class="flex flex-col items-center rounded-2xl border border-[#292e37] bg-[#13161b] p-3">
           <div class="relative mb-2">
@@ -229,7 +234,7 @@
         <!-- Name -->
         <div>
           <label class="mb-1 block font-bold text-slate-300"><span data-i18n="fullNameLabel">الاسم الكامل</span> <span class="text-rose-400">*</span></label>
-          <input id="regNameInput" type="text" required placeholder="مثال: أحمد محمود" data-i18n-placeholder="fullNamePlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
+          <input id="regNameInput" type="text" autocomplete="name" onkeydown="if(event.key==='Enter'){event.preventDefault();handleRegisterSubmit(event);}" placeholder="مثال: أحمد محمود" data-i18n-placeholder="fullNamePlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
         </div>
 
         <!-- Google or Facebook Email -->
@@ -241,7 +246,7 @@
               <button type="button" onclick="quickFillProviderEmail('facebook')" class="rounded bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold text-blue-300 hover:bg-blue-500/25">Facebook</button>
             </div>
           </div>
-          <input id="regEmailInput" type="email" required placeholder="example@gmail.com" data-i18n-placeholder="emailPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" dir="ltr" />
+          <input id="regEmailInput" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();handleRegisterSubmit(event);}" placeholder="example@gmail.com" data-i18n-placeholder="emailPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" dir="ltr" />
           <p class="mt-1 text-[10px] text-slate-400" data-i18n="emailHint">يُفضّل استخدام بريد Google (@gmail.com) أو بريد حساب Facebook الخاص بك.</p>
         </div>
 
@@ -249,15 +254,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="mb-1 block font-bold text-slate-300"><span data-i18n="passwordLabel">كلمة المرور</span> <span class="text-rose-400">*</span></label>
-            <input id="regPasswordInput" type="password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" data-i18n-placeholder="passwordPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
+            <input id="regPasswordInput" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleRegisterSubmit(event);}" placeholder="6 أحرف أو أرقام على الأقل" data-i18n-placeholder="passwordPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
           </div>
           <div>
             <label class="mb-1 block font-bold text-slate-300"><span data-i18n="confirmPasswordLabel">تأكيد كلمة المرور</span> <span class="text-rose-400">*</span></label>
-            <input id="regConfirmPasswordInput" type="password" required minlength="6" placeholder="أعد كتابة كلمة المرور" data-i18n-placeholder="confirmPasswordPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
+            <input id="regConfirmPasswordInput" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleRegisterSubmit(event);}" placeholder="أعد كتابة كلمة المرور" data-i18n-placeholder="confirmPasswordPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
           </div>
         </div>
 
-        <button id="regSubmitBtn" type="submit" class="w-full rounded-xl bg-gradient-to-r from-[#e3be60] to-[#c89831] py-3 text-sm font-black text-[#121417] shadow-md hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed" data-i18n="regSubmit">
+        <button id="regSubmitBtn" type="button" onclick="handleRegisterSubmit(event)" class="w-full rounded-xl bg-gradient-to-r from-[#e3be60] to-[#c89831] py-3 text-sm font-black text-[#121417] shadow-md hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed" data-i18n="regSubmit">
           إنشاء الحساب والدخول إلى اللعبة
         </button>
 
@@ -275,21 +280,21 @@
             </button>
           </div>
         </div>
-      </form>
+      </div>
 
       <!-- LOGIN FORM -->
-      <form id="loginAccountForm" onsubmit="handleLoginSubmit(event)" class="hidden space-y-4 text-xs">
+      <div id="loginAccountForm" role="form" class="hidden space-y-4 text-xs">
         <div>
           <label class="mb-1 block font-bold text-slate-300"><span data-i18n="emailLabel">البريد الإلكتروني (Google أو Facebook)</span> <span class="text-rose-400">*</span></label>
-          <input id="loginEmailInput" type="email" required placeholder="name@gmail.com" data-i18n-placeholder="loginEmailPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" dir="ltr" />
+          <input id="loginEmailInput" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();handleLoginSubmit(event);}" placeholder="name@gmail.com" data-i18n-placeholder="loginEmailPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" dir="ltr" />
         </div>
 
         <div>
           <label class="mb-1 block font-bold text-slate-300"><span data-i18n="passwordLabel">كلمة المرور</span> <span class="text-rose-400">*</span></label>
-          <input id="loginPasswordInput" type="password" required placeholder="أدخل كلمة المرور" data-i18n-placeholder="loginPasswordPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
+          <input id="loginPasswordInput" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleLoginSubmit(event);}" placeholder="أدخل كلمة المرور" data-i18n-placeholder="loginPasswordPlaceholder" class="w-full rounded-xl border border-[#2f3642] bg-[#121519] px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
         </div>
 
-        <button id="loginSubmitBtn" type="submit" class="w-full rounded-xl bg-gradient-to-r from-[#e3be60] to-[#c89831] py-3 text-sm font-black text-[#121417] shadow-md hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed" data-i18n="loginSubmit">
+        <button id="loginSubmitBtn" type="button" onclick="handleLoginSubmit(event)" class="w-full rounded-xl bg-gradient-to-r from-[#e3be60] to-[#c89831] py-3 text-sm font-black text-[#121417] shadow-md hover:brightness-105 transition disabled:opacity-60 disabled:cursor-not-allowed" data-i18n="loginSubmit">
           تسجيل الدخول والبدء
         </button>
 
@@ -306,7 +311,7 @@
             </button>
           </div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -365,6 +370,11 @@
           <option value="es">🇪🇸 ES</option>
           <option value="de">🇩🇪 DE</option>
           <option value="tr">🇹🇷 TR</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="pt">🇧🇷 PT</option>
+          <option value="ru">🇷🇺 RU</option>
         </select>
 
         <button onclick="openProfileModal()" class="flex items-center gap-2 rounded-xl border border-[#2d333d] bg-[#20242b] px-2.5 py-1 hover:border-[#d4a843]/55 transition">
@@ -644,10 +654,10 @@
         <button onclick="sendQuickChatKey('quickChat4')" class="shrink-0 rounded-full bg-[#242932] px-2.5 py-0.5 text-slate-300 hover:bg-[#2f3542]" data-i18n="quickChat4">ممتعة جداً 🔥</button>
       </div>
 
-      <form onsubmit="handleSendChat(event)" class="flex gap-1.5 border-t border-[#292e37] bg-[#181b20] p-2">
-        <input id="chatInput" type="text" placeholder="اكتب رسالتك للخصم..." data-i18n-placeholder="chatPlaceholder" class="surface-inset flex-1 rounded-xl border px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
-        <button type="submit" class="rounded-xl bg-[#d4a843] px-3.5 py-1.5 text-xs font-extrabold text-[#121417] hover:bg-[#e3be60]" data-i18n="sendBtn">إرسال</button>
-      </form>
+      <div role="form" class="flex gap-1.5 border-t border-[#292e37] bg-[#181b20] p-2">
+        <input id="chatInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendChat(event);}" placeholder="اكتب رسالتك للخصم..." data-i18n-placeholder="chatPlaceholder" class="surface-inset flex-1 rounded-xl border px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-[#d4a843] focus:outline-none" />
+        <button type="button" onclick="handleSendChat(event)" class="rounded-xl bg-[#d4a843] px-3.5 py-1.5 text-xs font-extrabold text-[#121417] hover:bg-[#e3be60]" data-i18n="sendBtn">إرسال</button>
+      </div>
     </div>
 
     <button id="chatBubbleBtn" onclick="handleBubbleClick()" title="محادثة المباراة (اسحب للتحريك)" data-i18n-title="chatBubbleTitle" class="relative flex h-14 w-14 cursor-grab active:cursor-grabbing items-center justify-center rounded-full border border-[#e7c56a]/60 bg-gradient-to-br from-[#e3be60] via-[#d4a843] to-[#b68524] text-2xl text-[#121417] shadow-2xl hover:scale-105 transition-transform">
@@ -855,11 +865,14 @@
 
   <script>
     // =========================================================================
-    // 0. GLOBAL MULTI-LANGUAGE ENGINE (AR / EN / FR / ES / DE / TR)
+    // 0. GLOBAL MULTI-LANGUAGE ENGINE (AR/EN/FR/ES/DE/TR/ZH/JA/KO/PT/RU)
     // =========================================================================
     const LANG_STORAGE_KEY = 'master_chess_lang_v1';
-    const SUPPORTED_LANGS = ['ar', 'en', 'fr', 'es', 'de', 'tr'];
-    const LANG_LOCALES = { ar: 'ar-EG', en: 'en-US', fr: 'fr-FR', es: 'es-ES', de: 'de-DE', tr: 'tr-TR' };
+    const SUPPORTED_LANGS = ['ar', 'en', 'fr', 'es', 'de', 'tr', 'zh', 'ja', 'ko', 'pt', 'ru'];
+    const LANG_LOCALES = {
+      ar: 'ar-EG', en: 'en-US', fr: 'fr-FR', es: 'es-ES', de: 'de-DE', tr: 'tr-TR',
+      zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', pt: 'pt-BR', ru: 'ru-RU'
+    };
 
     const I18N = {
       ar: {
@@ -1076,6 +1089,7 @@
         sbLoginSuccess: 'تم تسجيل الدخول من Supabase واستعادة بياناتك — مرحباً {name}',
         sbLoginTableWarn: 'تم تسجيل الدخول، مع تنبيه بمزامنة الجدول: {err}',
         sbOAuthFileProtocol: 'تسجيل الدخول عبر {label} يتطلب فتح اللعبة عبر خادم ويب (http:// أو https://) وإضافة الرابط في Supabase Redirect URLs، وليس فتح الملف مباشرة عبر file://.',
+        sbOAuthEmbedded: 'تسجيل الدخول عبر {label} غير مدعوم من Google/Facebook داخل التطبيقات المدمجة (WebView) أو إطارات مدونة بلوجر. يرجى التسجيل أو الدخول بالبريد الإلكتروني وكلمة المرور أعلاه، أو فتح اللعبة في متصفح Chrome/Safari.',
         sbSignOutDone: 'تم تسجيل الخروج من Supabase — يرجى تسجيل الدخول أو إنشاء حساب',
         sbAvatarSaved: 'تم تحديث صورتك الشخصية وحفظها في Supabase',
         sbAvatarRestored: 'تمت استعادة صورة البريد الأصلية وحفظها في Supabase',
@@ -1307,6 +1321,7 @@
         sbLoginSuccess: 'Signed in via Supabase and profile restored — Welcome back, {name}',
         sbLoginTableWarn: 'Signed in, with a profile sync notice: {err}',
         sbOAuthFileProtocol: '{label} sign-in requires running on an http:// or https:// web server with Redirect URLs configured in Supabase (not file://).',
+        sbOAuthEmbedded: '{label} sign-in is blocked by Google/Facebook inside embedded app WebViews or Blogger iframes. Please register/sign in with Email & Password above, or open the game in Chrome/Safari.',
         sbSignOutDone: 'Signed out from Supabase — please sign in or create an account',
         sbAvatarSaved: 'Avatar updated and saved to Supabase',
         sbAvatarRestored: 'Original email avatar restored and saved to Supabase',
@@ -1538,6 +1553,7 @@
         sbLoginSuccess: 'Connecté via Supabase — Bon retour {name}',
         sbLoginTableWarn: 'Connecté avec avertissement profil : {err}',
         sbOAuthFileProtocol: 'La connexion {label} nécessite un serveur http:// ou https:// configuré dans Supabase (pas file://).',
+        sbOAuthEmbedded: 'La connexion {label} est bloquée dans les WebViews intégrées ou les iframes Blogger. Utilisez votre e-mail et mot de passe ci-dessus, ou ouvrez le jeu dans Chrome/Safari.',
         sbSignOutDone: 'Déconnecté de Supabase',
         sbAvatarSaved: 'Avatar mis à jour sur Supabase',
         sbAvatarRestored: 'Avatar d\'origine restauré sur Supabase',
@@ -1769,6 +1785,7 @@
         sbLoginSuccess: 'Sesión iniciada con Supabase — Bienvenido {name}',
         sbLoginTableWarn: 'Sesión iniciada con aviso de perfil: {err}',
         sbOAuthFileProtocol: 'El acceso con {label} requiere un servidor http:// o https:// configurado en Supabase (no file://).',
+        sbOAuthEmbedded: 'El acceso con {label} está bloqueado dentro de WebViews integradas o iframes de Blogger. Usa correo y contraseña arriba, o abre el juego en Chrome/Safari.',
         sbSignOutDone: 'Sesión cerrada en Supabase',
         sbAvatarSaved: 'Avatar actualizado en Supabase',
         sbAvatarRestored: 'Avatar original restaurado en Supabase',
@@ -2000,6 +2017,7 @@
         sbLoginSuccess: 'Über Supabase angemeldet — Willkommen {name}',
         sbLoginTableWarn: 'Angemeldet mit Profil-Hinweis: {err}',
         sbOAuthFileProtocol: '{label}-Login erfordert http:// oder https:// (nicht file://).',
+        sbOAuthEmbedded: '{label}-Login wird in eingebetteten App-WebViews oder Blogger-Iframes blockiert. Bitte registriere dich oben per E-Mail & Passwort oder öffne das Spiel in Chrome/Safari.',
         sbSignOutDone: 'Abgemeldet von Supabase',
         sbAvatarSaved: 'Avatar auf Supabase gespeichert',
         sbAvatarRestored: 'Original-Avatar auf Supabase wiederhergestellt',
@@ -2231,6 +2249,7 @@
         sbLoginSuccess: 'Supabase ile giriş yapıldı — Hoş geldin {name}',
         sbLoginTableWarn: 'Giriş yapıldı (profil uyarısı): {err}',
         sbOAuthFileProtocol: '{label} girişi için http:// veya https:// sunucusu gerekir (file:// desteklenmez).',
+        sbOAuthEmbedded: '{label} girişi uygulama içi WebView veya Blogger iframe içinde engellenir. Yukarıdan e-posta ve şifreyle kayıt olun veya Chrome/Safari ile açın.',
         sbSignOutDone: 'Supabase çıkışı yapıldı',
         sbAvatarSaved: 'Avatar Supabase\'e kaydedildi',
         sbAvatarRestored: 'Orijinal avatar Supabase\'e kaydedildi',
@@ -2247,6 +2266,1166 @@
         errRls: 'chess_profiles RLS güvenlik kuralı nedeniyle reddedildi.',
         errApiKey: 'Geçersiz Supabase API anahtarı ({msg}).',
         errNetwork: 'Supabase sunucusuna ulaşılamıyor.'
+      },
+      zh: {
+        brandTitle: 'Master Chess — شطرنج المستر',
+        brandTitleShort: 'MASTER CHESS',
+        pageTitle: 'Master Chess — شطرنج المستر',
+        globalEdition: '🌍 全球版',
+        authSubtitle: '注册或登录即可开始对弈并云端同步你的积分与战绩',
+        tabRegister: '✨ 创建账号',
+        tabLogin: '🔐 登录',
+        chooseAvatar: '选择头像',
+        presetRoyal: '👑 皇家',
+        presetKnight: '⚔️ 骑士',
+        fullNameLabel: '全名',
+        fullNamePlaceholder: '例如：李明',
+        emailLabel: '邮箱地址（Google 或 Facebook）',
+        emailPlaceholder: 'example@gmail.com',
+        emailHint: '建议使用您的 Google (@gmail.com) 或 Facebook 邮箱。',
+        passwordLabel: '密码',
+        passwordPlaceholder: '至少 6 位字符',
+        confirmPasswordLabel: '确认密码',
+        confirmPasswordPlaceholder: '再次输入密码',
+        regSubmit: '创建账号并开始游戏',
+        regBusy: '正在 Supabase 创建账号...',
+        orSocialReg: '或通过以下方式快速注册',
+        googleAccount: 'Google',
+        facebookAccount: 'Facebook',
+        loginEmailPlaceholder: 'name@gmail.com',
+        loginPasswordPlaceholder: '输入密码',
+        loginSubmit: '登录并开始游戏',
+        loginBusy: '正在通过 Supabase 验证...',
+        orSocialLogin: '或快速登录',
+        googleLogin: 'Google',
+        facebookLogin: 'Facebook',
+        roomCodeBadgePrefix: '📋 房间:',
+        newMatchBtn: '+ 新对局',
+        pieceStyleTitle: '切换棋子样式',
+        historyTitle: '走棋记录',
+        themeTitle: '切换棋盘主题',
+        coordTitle: '显示/隐藏坐标',
+        soundTitle: '开启/静音音效',
+        camTitle: '开启/关闭摄像头',
+        cameraBtnText: '摄像头',
+        languageTitle: '选择语言',
+        signOutTitle: '退出登录',
+        signOutShort: '退出',
+        choosePromotion: '选择升变棋子',
+        cancel: '取消',
+        vsBannerTitle: '正式对局 • 祝您好运！',
+        clickToDismiss: '点击任意位置继续',
+        gameOverBadge: '对局结束',
+        newMatchReplay: '🔄 再来一局',
+        inspectBoard: '查看棋盘',
+        flipBoardBtn: '🔄 翻转棋盘',
+        undoBtn: '↩️ 悔棋',
+        resignBtn: '🏳️ 认输',
+        resultCardBtn: '对局结果',
+        newMatchShort: '新对局',
+        moveHistoryTitle: '走棋记录',
+        emptyHistory: '走一步棋以查看记录',
+        liveChatTitle: '实时对局聊天',
+        chatWelcome: '在对局中向对手发送消息',
+        quickChat1: '祝你好运！👋',
+        quickChat2: '好棋！👏',
+        quickChat3: '思考中... 🤔',
+        quickChat4: '精彩的对局！🔥',
+        chatPlaceholder: '给对手发消息...',
+        sendBtn: '发送',
+        chatBubbleTitle: '对局聊天（可拖动）',
+        myCamTitle: '📹 我的摄像头',
+        oppCamDefault: '🎥 对手摄像头',
+        oppCamNamed: '🎥 {name}',
+        zoomOut: '缩小',
+        zoomIn: '放大',
+        close: '关闭',
+        resizeGrip: '拖动调整大小',
+        setupModalTitle: '设置新对局',
+        tabAi: '🤖 人机对战',
+        tabOnline: '🌐 在线好友',
+        tabOffline: '👥 本地双人',
+        timeControlLabel: '每方用时',
+        time3m: '3 分钟',
+        time5m: '5 分钟',
+        time10m: '10 分钟',
+        timeUnlimited: '不限时',
+        aiLevelLabel: '电脑难度',
+        diffEasy: '简单',
+        diffMedium: '中等',
+        diffHard: '困难',
+        chooseColorLabel: '选择执子颜色',
+        colorWhiteBtn: '♔ 白方',
+        colorBlackBtn: '♚ 黑方',
+        startAiBtn: '开始人机对战',
+        onlineCreateTitle: '1. 创建在线房间并邀请好友',
+        onlineCreateDesc: '创建房间获取邀请码与链接，或让好友按您的名称搜索。',
+        createRoomBtn: '立即创建房间',
+        roomCreatedHint: '房间已就绪！请将邀请码或链接分享给好友：',
+        copyLinkBtn: '复制链接',
+        onlineJoinTitle: '2. 输入房间号或搜索好友名称',
+        joinCodePlaceholder: '输入房间号（如 A7K9P2）',
+        joinBtn: '加入',
+        searchFriendPlaceholder: '搜索好友名称或邮箱...',
+        searchBtn: '搜索',
+        offlineDesc: '两位玩家在同一台设备上轮流对弈（白先黑后），配有双人计时器。',
+        startOfflineBtn: '开始本地对局',
+        profileModalTitle: '个人资料与云端账号',
+        accountStatusTitle: '账号状态',
+        cloudSyncDesc: '您的名称、头像、积分和历史战绩将同步至 Supabase 并在任意设备恢复。',
+        logoutFullBtn: '退出登录 / 切换账号',
+        editProfileHeading: '随时修改名称和头像',
+        uploadNewAvatar: '📷 上传新头像',
+        restoreAvatarBtn: '恢复原邮箱头像',
+        profileNamePlaceholder: '输入您的显示名称...',
+        saveBtn: '保存',
+        statEloLabel: 'ELO 积分',
+        statWinsLabel: '胜局',
+        statLossesLabel: '负局',
+        statWinRateLabel: '胜率',
+        savedMatchesTitle: '已保存的对局记录',
+        cloudSavedNote: '云端同步',
+        noSavedMatches: '暂无对局记录',
+        style_royal3d: '皇家 3D',
+        style_staunton: '经典斯汤顿',
+        style_neo: '现代新锐',
+        theme_walnut: '天然胡桃木',
+        theme_emerald: '锦标赛绿',
+        theme_ocean: '深海石板',
+        theme_obsidian: '黑曜石',
+        guest: '游客',
+        youShort: '你',
+        playerDefault: '棋手',
+        player1: '玩家 1',
+        player2: '玩家 2',
+        whiteWord: '白方',
+        blackWord: '黑方',
+        whiteBadge: '♔ 白方',
+        blackBadge: '♚ 黑方',
+        localBadge: '本地',
+        onlineBadge: '在线',
+        aiNameFull: '电脑 ({diff})',
+        aiShort: '电脑',
+        opponentDefault: '对手',
+        onlineFriendDefault: '在线玩家',
+        subtitleAi: '人机对战 ({diff})',
+        subtitleOnline: '在线房间 ({code})',
+        subtitleOffline: '本地对局（双人）',
+        readyWhiteTurn: '准备就绪 — 白方走棋',
+        turnWhite: '轮到白方',
+        turnBlack: '轮到黑方',
+        checkTurn: '将军！{turn}',
+        aiThinking: '电脑正在思考...',
+        waitingOpponentJoin: '正在等待对手加入...',
+        waitingFriend: '正在等待好友加入...',
+        connectingHost: '正在连接房主...',
+        checkmate: '将死！',
+        stalemate: '逼和（无子可动）',
+        threefold: '三次重复局面和棋',
+        insufficient: '子力不足和棋',
+        drawGeneric: '和棋',
+        whiteTimeout: '白方超时',
+        blackTimeout: '黑方超时',
+        resignReason: '认输',
+        opponentResigned: '{name} 已认输',
+        whiteWonTitle: '白方获胜！',
+        blackWonTitle: '黑方获胜！',
+        drawTitle: '对局和棋',
+        winnerLabel: '胜者 🏆',
+        loserLabel: '败方',
+        drawLabel: '和棋 🤝',
+        movesCount: '{n} 步',
+        recordWin: '胜',
+        recordLoss: '负',
+        recordDraw: '和',
+        recordAgainst: '对阵 {opp}',
+        recordMeta: '{reason} · {moves} 步',
+        emailLinked: '已绑定：{email}',
+        emailUnlinked: '尚未绑定邮箱',
+        providerGoogle: 'Google 已连接 ✓',
+        providerFacebook: 'Facebook 已连接 ✓',
+        providerEmail: '邮箱已验证 ✓',
+        pieceStyleStatus: '棋子样式：{name}',
+        boardThemeStatus: '棋盘主题：{name}',
+        undoStatus: '已悔棋',
+        matchStarted: '对局开始！',
+        offlineStarted: '本地对局已开始 — 白方先走',
+        onlineStarted: '已与 {name} 开始在线对局',
+        joinedChat: '加入了房间！👋',
+        oppDisconnected: '对手已断开连接',
+        oppCamClosed: '{name} 关闭了摄像头',
+        camError: '无法打开摄像头 — 请允许浏览器摄像头权限',
+        roomReady: '房间 {code} 已就绪 — 分享邀请码或链接给好友',
+        roomSaveWarn: '房间 {code} 已本地开启，Supabase 保存失败：{err}',
+        invalidRoomCode: '请输入有效的房间号',
+        roomNotFoundError: '未找到房间 — 请确认好友已创建房间',
+        noSupabaseRooms: '请创建房间并将邀请码发给好友。',
+        searchRoomsError: 'Supabase 搜索失败：{err}',
+        noOpenRooms: '未找到匹配的开放房间',
+        roomCodeLabel: '房间号：{code}',
+        inviteCopied: '已复制邀请链接 ({code})',
+        aiReply1: '很有趣的一步！🤖',
+        aiReply2: '正在计算下一步计划...',
+        aiReply3: '祝你这局好运！♟️',
+        fillAllReg: '请填写姓名、邮箱和密码。',
+        passMinLen: '密码长度至少为 6 位。',
+        passMismatch: '两次输入的密码不一致。',
+        fillLoginFields: '请输入邮箱和密码。',
+        sbMissing: 'Supabase 客户端加载失败或配置不完整。',
+        sbBootFail: 'Supabase 初始化失败，请检查网络连接。',
+        sbAlreadyReg: '该邮箱已在 Supabase 注册，请切换至“登录”。',
+        sbNoUserReturned: 'Supabase 未返回用户数据，请检查认证设置。',
+        sbConfirmEmailSent: 'Supabase 账号已创建！请先点击邮件中的验证链接确认邮箱，再登录。',
+        sbRegSuccess: '账号已创建并同步至 Supabase — 欢迎，{name}',
+        sbRegTableWarn: '注册成功，但保存至 chess_profiles 失败：{err}',
+        sbLoginSuccess: '已通过 Supabase 登录并恢复资料 — 欢迎回来，{name}',
+        sbLoginTableWarn: '登录成功，但资料同步提示：{err}',
+        sbOAuthFileProtocol: '{label} 登录需要在 http:// 或 https:// 服务器下运行并在 Supabase 配置回调地址（不支持 file://）。',
+        sbOAuthEmbedded: '应用内 WebView 或 Blogger 内嵌框架会拦截 {label} 登录。请使用上方的邮箱和密码注册/登录，或在 Chrome/Safari 浏览器中打开游戏。',
+        sbSignOutDone: '已从 Supabase 退出登录',
+        sbAvatarSaved: '头像已更新并保存至 Supabase',
+        sbAvatarRestored: '已恢复原邮箱头像并保存至 Supabase',
+        sbProfileSaved: '个人资料更改已保存至 Supabase',
+        sbSaveFailed: '保存至 Supabase 失败：{err}',
+        errGeneric: '与 Supabase 通信时发生意外错误。',
+        errBadCreds: '邮箱或密码错误。',
+        errNotConfirmed: '登录前请先确认您的邮箱地址。',
+        errWeakPass: '密码强度不足：至少需要 6 位字符。',
+        errInvalidEmail: '邮箱格式无效。',
+        errSignupDisabled: 'Supabase 当前已关闭新用户注册。',
+        errProviderDisabled: 'Supabase 认证设置中未启用此 OAuth 登录方式。',
+        errRateLimit: '请求过于频繁，请稍后再试。',
+        errRls: '被 chess_profiles 的 RLS 安全策略拒绝。',
+        errApiKey: 'Supabase API 密钥无效 ({msg})。',
+        errNetwork: '无法连接至 Supabase 服务器，请检查网络。'
+      },
+      ja: {
+        brandTitle: 'Master Chess — شطرنج المستر',
+        brandTitleShort: 'MASTER CHESS',
+        pageTitle: 'Master Chess — شطرنج المستر',
+        globalEdition: '🌍 グローバル版',
+        authSubtitle: '登録またはログインして対局し、レーティングや棋譜をクラウドに保存しましょう',
+        tabRegister: '✨ アカウント作成',
+        tabLogin: '🔐 ログイン',
+        chooseAvatar: 'アバターを選択',
+        presetRoyal: '👑 ロイヤル',
+        presetKnight: '⚔️ ナイト',
+        fullNameLabel: '氏名',
+        fullNamePlaceholder: '例：佐藤 健',
+        emailLabel: 'メールアドレス（Google / Facebook）',
+        emailPlaceholder: 'example@gmail.com',
+        emailHint: 'Google (@gmail.com) または Facebook のメールアドレスをご利用ください。',
+        passwordLabel: 'パスワード',
+        passwordPlaceholder: '6文字以上',
+        confirmPasswordLabel: 'パスワード（確認）',
+        confirmPasswordPlaceholder: 'パスワードを再入力',
+        regSubmit: 'アカウント作成してプレイ',
+        regBusy: 'Supabase でアカウント作成中...',
+        orSocialReg: 'またはSNSで簡単登録',
+        googleAccount: 'Google',
+        facebookAccount: 'Facebook',
+        loginEmailPlaceholder: 'name@gmail.com',
+        loginPasswordPlaceholder: 'パスワードを入力',
+        loginSubmit: 'ログインしてプレイ',
+        loginBusy: 'Supabase で認証中...',
+        orSocialLogin: 'またはクイックログイン',
+        googleLogin: 'Google',
+        facebookLogin: 'Facebook',
+        roomCodeBadgePrefix: '📋 ルーム:',
+        newMatchBtn: '+ 新しい対局',
+        pieceStyleTitle: '駒のデザインを変更',
+        historyTitle: '棋譜履歴',
+        themeTitle: '盤面テーマを切替',
+        coordTitle: '座標の表示/非表示',
+        soundTitle: '効果音オン/オフ',
+        camTitle: 'ライブカメラ切替',
+        cameraBtnText: 'カメラ',
+        languageTitle: '言語を選択',
+        signOutTitle: 'ログアウト',
+        signOutShort: 'ログアウト',
+        choosePromotion: 'プロモーションの駒を選択',
+        cancel: 'キャンセル',
+        vsBannerTitle: '公式対局 • 健闘を祈ります！',
+        clickToDismiss: 'クリックして続行',
+        gameOverBadge: '対局終了',
+        newMatchReplay: '🔄 新しい対局',
+        inspectBoard: '盤面を確認',
+        flipBoardBtn: '🔄 盤面反転',
+        undoBtn: '↩️ 待った',
+        resignBtn: '🏳️ 投了',
+        resultCardBtn: '結果カード',
+        newMatchShort: '新規対局',
+        moveHistoryTitle: '棋譜履歴',
+        emptyHistory: '駒を動かすと棋譜が表示されます',
+        liveChatTitle: '対局チャット',
+        chatWelcome: '対局中に相手へメッセージを送れます',
+        quickChat1: 'よろしくお願いします！👋',
+        quickChat2: '素晴らしい一手！👏',
+        quickChat3: '考え中... 🤔',
+        quickChat4: 'いい勝負ですね！🔥',
+        chatPlaceholder: 'メッセージを入力...',
+        sendBtn: '送信',
+        chatBubbleTitle: 'チャット（ドラッグで移動）',
+        myCamTitle: '📹 マイカメラ',
+        oppCamDefault: '🎥 相手のカメラ',
+        oppCamNamed: '🎥 {name}',
+        zoomOut: '縮小',
+        zoomIn: '拡大',
+        close: '閉じる',
+        resizeGrip: 'ドラッグでサイズ変更',
+        setupModalTitle: '新規対局の設定',
+        tabAi: '🤖 コンピュータ戦',
+        tabOnline: '🌐 オンライン / 友達',
+        tabOffline: '👥 ローカル対戦',
+        timeControlLabel: '持ち時間（各プレイヤー）',
+        time3m: '3分',
+        time5m: '5分',
+        time10m: '10分',
+        timeUnlimited: '無制限',
+        aiLevelLabel: 'コンピュータの強さ',
+        diffEasy: '初級',
+        diffMedium: '中級',
+        diffHard: '上級',
+        chooseColorLabel: '手番の色を選択',
+        colorWhiteBtn: '♔ 白',
+        colorBlackBtn: '♚ 黒',
+        startAiBtn: 'コンピュータと対局開始',
+        onlineCreateTitle: '1. ルームを作成して友達を招待',
+        onlineCreateDesc: 'ルームを作成し、招待コードやリンクを共有してください。',
+        createRoomBtn: 'ルームを作成',
+        roomCreatedHint: 'ルーム準備完了！コードまたはリンクを共有：',
+        copyLinkBtn: 'リンクをコピー',
+        onlineJoinTitle: '2. コードで参加 / 名前で検索',
+        joinCodePlaceholder: 'ルームコード（例：A7K9P2）',
+        joinBtn: '参加',
+        searchFriendPlaceholder: '友達の名前やメールで検索...',
+        searchBtn: '検索',
+        offlineDesc: '1台の端末で2人交互に対局します（白が先手、各時計付き）。',
+        startOfflineBtn: 'ローカル対局を開始',
+        profileModalTitle: 'プロフィール・クラウドアカウント',
+        accountStatusTitle: 'アカウント状態',
+        cloudSyncDesc: '名前、アバター、ELO、対戦履歴は Supabase にクラウド同期されます。',
+        logoutFullBtn: 'ログアウト / アカウント切替',
+        editProfileHeading: '名前とアバターを編集',
+        uploadNewAvatar: '📷 新しい画像をアップロード',
+        restoreAvatarBtn: '元のメール画像に戻す',
+        profileNamePlaceholder: '表示名を入力...',
+        saveBtn: '保存',
+        statEloLabel: 'ELO レート',
+        statWinsLabel: '勝利',
+        statLossesLabel: '敗北',
+        statWinRateLabel: '勝率',
+        savedMatchesTitle: '保存された対戦履歴',
+        cloudSavedNote: 'クラウド保存',
+        noSavedMatches: '対戦履歴はまだありません',
+        style_royal3d: 'ロイヤル 3D',
+        style_staunton: 'クラシック・スタントン',
+        style_neo: 'ネオ・モダン',
+        theme_walnut: 'ナチュラル・ウォルナット',
+        theme_emerald: 'トーナメント・グリーン',
+        theme_ocean: 'オーシャン・スレート',
+        theme_obsidian: 'オブシディアン・ダーク',
+        guest: 'ゲスト',
+        youShort: 'あなた',
+        playerDefault: 'プレイヤー',
+        player1: 'プレイヤー1',
+        player2: 'プレイヤー2',
+        whiteWord: '白',
+        blackWord: '黒',
+        whiteBadge: '♔ 白',
+        blackBadge: '♚ 黒',
+        localBadge: 'ローカル',
+        onlineBadge: 'オンライン',
+        aiNameFull: 'コンピュータ ({diff})',
+        aiShort: 'コンピュータ',
+        opponentDefault: '対戦相手',
+        onlineFriendDefault: 'オンライン相手',
+        subtitleAi: 'vs コンピュータ ({diff})',
+        subtitleOnline: 'オンラインルーム ({code})',
+        subtitleOffline: 'ローカル対戦（2人）',
+        readyWhiteTurn: '準備完了 — 白の手番',
+        turnWhite: '白の手番',
+        turnBlack: '黒の手番',
+        checkTurn: 'チェック！{turn}',
+        aiThinking: 'コンピュータが思考中...',
+        waitingOpponentJoin: '対戦相手の参加を待っています...',
+        waitingFriend: '友達の参加を待っています...',
+        connectingHost: 'ホストに接続中...',
+        checkmate: 'チェックメイト！',
+        stalemate: 'ステイルメイト（引き分け）',
+        threefold: '同形三復（引き分け）',
+        insufficient: '駒不足（引き分け）',
+        drawGeneric: '引き分け',
+        whiteTimeout: '白の時間切れ',
+        blackTimeout: '黒の時間切れ',
+        resignReason: '投了',
+        opponentResigned: '{name} が投了しました',
+        whiteWonTitle: '白の勝利！',
+        blackWonTitle: '黒の勝利！',
+        drawTitle: '引き分け',
+        winnerLabel: '勝者 🏆',
+        loserLabel: '敗者',
+        drawLabel: '引分 🤝',
+        movesCount: '{n} 手',
+        recordWin: '勝利',
+        recordLoss: '敗北',
+        recordDraw: '引分',
+        recordAgainst: 'vs {opp}',
+        recordMeta: '{reason} · {moves} 手',
+        emailLinked: '連携済み: {email}',
+        emailUnlinked: 'メール未連携',
+        providerGoogle: 'Google 連携済み ✓',
+        providerFacebook: 'Facebook 連携済み ✓',
+        providerEmail: 'メール認証済み ✓',
+        pieceStyleStatus: '駒スタイル: {name}',
+        boardThemeStatus: '盤面テーマ: {name}',
+        undoStatus: '1手戻しました',
+        matchStarted: '対局開始！',
+        offlineStarted: 'ローカル対局開始 — 白の手番',
+        onlineStarted: '{name} とのオンライン対局を開始しました',
+        joinedChat: '対局に参加しました！👋',
+        oppDisconnected: '対戦相手が切断しました',
+        oppCamClosed: '{name} がカメラをオフにしました',
+        camError: 'カメラにアクセスできません — ブラウザの許可を確認してください',
+        roomReady: 'ルーム {code} 準備完了 — コードまたはリンクを共有してください',
+        roomSaveWarn: 'ルーム {code} はローカルで有効ですが、Supabase 保存エラー: {err}',
+        invalidRoomCode: '有効なルームコードを入力してください',
+        roomNotFoundError: 'ルームが見つかりません — 作成済みか確認してください',
+        noSupabaseRooms: 'ルームを作成してコードを友達に共有してください。',
+        searchRoomsError: 'Supabase 検索エラー: {err}',
+        noOpenRooms: '該当する公開ルームが見つかりません',
+        roomCodeLabel: 'コード: {code}',
+        inviteCopied: '招待リンクをコピーしました ({code})',
+        aiReply1: '興味深い一手ですね！🤖',
+        aiReply2: '次の手を計算しています...',
+        aiReply3: '良い対局にしましょう！♟️',
+        fillAllReg: '氏名、メールアドレス、パスワードを入力してください。',
+        passMinLen: 'パスワードは6文字以上で入力してください。',
+        passMismatch: 'パスワードが一致しません。',
+        fillLoginFields: 'メールアドレスとパスワードを入力してください。',
+        sbMissing: 'Supabase クライアントの読み込みに失敗したか設定が不足しています。',
+        sbBootFail: 'Supabase の初期化に失敗しました。通信環境をご確認ください。',
+        sbAlreadyReg: 'このメールアドレスは既に登録されています。「ログイン」タブをご利用ください。',
+        sbNoUserReturned: 'Supabase からユーザー情報が返されませんでした。',
+        sbConfirmEmailSent: 'Supabase にアカウントを作成しました！確認メールのリンクを開いてからログインしてください。',
+        sbRegSuccess: 'アカウントを作成し Supabase に保存しました — ようこそ {name} さん',
+        sbRegTableWarn: '認証は完了しましたが、chess_profiles への保存に失敗: {err}',
+        sbLoginSuccess: 'Supabase でログインしました — おかえりなさい {name} さん',
+        sbLoginTableWarn: 'ログイン完了（プロフィール同期の注意）: {err}',
+        sbOAuthFileProtocol: '{label} ログインには http:// または https:// サーバーが必要です（file:// 不可）。',
+        sbOAuthEmbedded: 'アプリ内 WebView や Blogger の iframe 内では {label} ログインがブロックされます。上のメールアドレスとパスワードで登録・ログインするか、Chrome/Safari で開いてください。',
+        sbSignOutDone: 'Supabase からログアウトしました',
+        sbAvatarSaved: 'アバターを更新し Supabase に保存しました',
+        sbAvatarRestored: '元のアバターを復元し Supabase に保存しました',
+        sbProfileSaved: 'プロフィール変更を Supabase に保存しました',
+        sbSaveFailed: 'Supabase への保存に失敗しました: {err}',
+        errGeneric: 'Supabase との通信中に予期しないエラーが発生しました。',
+        errBadCreds: 'メールアドレスまたはパスワードが正しくありません。',
+        errNotConfirmed: 'ログイン前にメールアドレスの確認を完了してください。',
+        errWeakPass: 'パスワードが弱すぎます（6文字以上必要）。',
+        errInvalidEmail: 'メールアドレスの形式が正しくありません。',
+        errSignupDisabled: '現在 Supabase で新規登録が無効になっています。',
+        errProviderDisabled: 'この OAuth プロバイダーは Supabase で有効化されていません。',
+        errRateLimit: 'リクエストが多すぎます。しばらく待ってから再試行してください。',
+        errRls: 'chess_profiles の RLS ポリシーにより拒否されました。',
+        errApiKey: 'Supabase API キーが無効です ({msg})。',
+        errNetwork: 'Supabase サーバーに接続できません。'
+      },
+      ko: {
+        brandTitle: 'Master Chess — شطرنج المستر',
+        brandTitleShort: 'MASTER CHESS',
+        pageTitle: 'Master Chess — شطرنج المستر',
+        globalEdition: '🌍 글로벌 에디션',
+        authSubtitle: '가입하거나 로그인하여 대국을 시작하고 전적을 클라우드에 저장하세요',
+        tabRegister: '✨ 계정 만들기',
+        tabLogin: '🔐 로그인',
+        chooseAvatar: '아바타 선택',
+        presetRoyal: '👑 로열',
+        presetKnight: '⚔️ 나이트',
+        fullNameLabel: '이름',
+        fullNamePlaceholder: '예: 김민수',
+        emailLabel: '이메일 주소 (Google 또는 Facebook)',
+        emailPlaceholder: 'example@gmail.com',
+        emailHint: 'Google (@gmail.com) 또는 Facebook 계정 이메일을 사용하세요.',
+        passwordLabel: '비밀번호',
+        passwordPlaceholder: '최소 6자 이상',
+        confirmPasswordLabel: '비밀번호 확인',
+        confirmPasswordPlaceholder: '비밀번호 재입력',
+        regSubmit: '계정 만들고 플레이',
+        regBusy: 'Supabase에서 계정 생성 중...',
+        orSocialReg: '또는 간편 가입',
+        googleAccount: 'Google',
+        facebookAccount: 'Facebook',
+        loginEmailPlaceholder: 'name@gmail.com',
+        loginPasswordPlaceholder: '비밀번호 입력',
+        loginSubmit: '로그인하고 플레이',
+        loginBusy: 'Supabase 확인 중...',
+        orSocialLogin: '또는 간편 로그인',
+        googleLogin: 'Google',
+        facebookLogin: 'Facebook',
+        roomCodeBadgePrefix: '📋 방:',
+        newMatchBtn: '+ 새 대국',
+        pieceStyleTitle: '기물 스타일 변경',
+        historyTitle: '기보 기록',
+        themeTitle: '체스판 테마 변경',
+        coordTitle: '좌표 표시/숨기기',
+        soundTitle: '소리 켜기/끄기',
+        camTitle: '라이브 카메라 켜기/끄기',
+        cameraBtnText: '카메라',
+        languageTitle: '언어 선택',
+        signOutTitle: '로그아웃',
+        signOutShort: '로그아웃',
+        choosePromotion: '프로모션 기물 선택',
+        cancel: '취소',
+        vsBannerTitle: '공식 대국 • 행운을 빕니다!',
+        clickToDismiss: '계속하려면 클릭하세요',
+        gameOverBadge: '대국 종료',
+        newMatchReplay: '🔄 새 대국',
+        inspectBoard: '보드 보기',
+        flipBoardBtn: '🔄 보드 뒤집기',
+        undoBtn: '↩️ 무르기',
+        resignBtn: '🏳️ 기권',
+        resultCardBtn: '결과 카드',
+        newMatchShort: '새 대국',
+        moveHistoryTitle: '기보 기록',
+        emptyHistory: '기물을 움직이면 기보가 표시됩니다',
+        liveChatTitle: '실시간 대국 채팅',
+        chatWelcome: '대국 중 상대에게 메시지를 보내세요',
+        quickChat1: '행운을 빕니다! 👋',
+        quickChat2: '멋진 수입니다! 👏',
+        quickChat3: '고민 중... 🤔',
+        quickChat4: '정말 좋은 경기예요! 🔥',
+        chatPlaceholder: '상대에게 메시지 입력...',
+        sendBtn: '전송',
+        chatBubbleTitle: '채팅 (드래그하여 이동)',
+        myCamTitle: '📹 내 카메라',
+        oppCamDefault: '🎥 상대 카메라',
+        oppCamNamed: '🎥 {name}',
+        zoomOut: '축소',
+        zoomIn: '확대',
+        close: '닫기',
+        resizeGrip: '드래그하여 크기 조절',
+        setupModalTitle: '새 대국 설정',
+        tabAi: '🤖 컴퓨터 대전',
+        tabOnline: '🌐 온라인 / 친구',
+        tabOffline: '👥 로컬 대전 (2인)',
+        timeControlLabel: '제한 시간 (플레이어당)',
+        time3m: '3분',
+        time5m: '5분',
+        time10m: '10분',
+        timeUnlimited: '무제한',
+        aiLevelLabel: '컴퓨터 난이도',
+        diffEasy: '쉬움',
+        diffMedium: '보통',
+        diffHard: '어려움',
+        chooseColorLabel: '진영 선택',
+        colorWhiteBtn: '♔ 백',
+        colorBlackBtn: '♚ 흑',
+        startAiBtn: '컴퓨터 대전 시작',
+        onlineCreateTitle: '1. 온라인 방 만들기 및 초대',
+        onlineCreateDesc: '방을 만들어 코드와 초대 링크를 친구에게 공유하세요.',
+        createRoomBtn: '방 만들기',
+        roomCreatedHint: '방 준비 완료! 코드 또는 링크를 공유하세요:',
+        copyLinkBtn: '링크 복사',
+        onlineJoinTitle: '2. 코드로 참가 또는 이름 검색',
+        joinCodePlaceholder: '방 코드 입력 (예: A7K9P2)',
+        joinBtn: '참가',
+        searchFriendPlaceholder: '친구 이름 또는 이메일 검색...',
+        searchBtn: '검색',
+        offlineDesc: '한 기기에서 두 명이 번갈아 대국합니다 (백 선공, 듀얼 시계 지원).',
+        startOfflineBtn: '로컬 대국 시작',
+        profileModalTitle: '프로필 및 클라우드 계정',
+        accountStatusTitle: '계정 상태',
+        cloudSyncDesc: '이름, 아바타, ELO 레이팅, 전적이 Supabase에 동기화됩니다.',
+        logoutFullBtn: '로그아웃 / 계정 전환',
+        editProfileHeading: '이름 및 아바타 편집',
+        uploadNewAvatar: '📷 새 사진 업로드',
+        restoreAvatarBtn: '기본 이메일 아바타 복원',
+        profileNamePlaceholder: '표시 이름 입력...',
+        saveBtn: '저장',
+        statEloLabel: 'ELO 레이팅',
+        statWinsLabel: '승',
+        statLossesLabel: '패',
+        statWinRateLabel: '승률',
+        savedMatchesTitle: '저장된 대국 기록',
+        cloudSavedNote: '클라우드 동기화',
+        noSavedMatches: '아직 기록된 대국이 없습니다',
+        style_royal3d: '로열 3D',
+        style_staunton: '클래식 스턴턴',
+        style_neo: '네오 모던',
+        theme_walnut: '내추럴 월넛',
+        theme_emerald: '토너먼트 그린',
+        theme_ocean: '오션 슬레이트',
+        theme_obsidian: '옵시디언 다크',
+        guest: '게스트',
+        youShort: '나',
+        playerDefault: '플레이어',
+        player1: '플레이어 1',
+        player2: '플레이어 2',
+        whiteWord: '백',
+        blackWord: '흑',
+        whiteBadge: '♔ 백',
+        blackBadge: '♚ 흑',
+        localBadge: '로컬',
+        onlineBadge: '온라인',
+        aiNameFull: '컴퓨터 ({diff})',
+        aiShort: '컴퓨터',
+        opponentDefault: '상대',
+        onlineFriendDefault: '온라인 상대',
+        subtitleAi: 'vs 컴퓨터 ({diff})',
+        subtitleOnline: '온라인 방 ({code})',
+        subtitleOffline: '로컬 대국 (2인)',
+        readyWhiteTurn: '준비 완료 — 백 차례',
+        turnWhite: '백 차례',
+        turnBlack: '흑 차례',
+        checkTurn: '체크! {turn}',
+        aiThinking: '컴퓨터가 생각 중입니다...',
+        waitingOpponentJoin: '상대방의 입장을 기다리는 중...',
+        waitingFriend: '친구의 입장을 기다리는 중...',
+        connectingHost: '호스트에 연결 중...',
+        checkmate: '체크메이트!',
+        stalemate: '스테일메이트 무승부',
+        threefold: '3회 동형 반복 무승부',
+        insufficient: '기물 부족 무승부',
+        drawGeneric: '무승부',
+        whiteTimeout: '백 시간 초과',
+        blackTimeout: '흑 시간 초과',
+        resignReason: '기권',
+        opponentResigned: '{name} 님이 기권했습니다',
+        whiteWonTitle: '백 승리!',
+        blackWonTitle: '흑 승리!',
+        drawTitle: '무승부',
+        winnerLabel: '승자 🏆',
+        loserLabel: '패배',
+        drawLabel: '무승부 🤝',
+        movesCount: '{n} 수',
+        recordWin: '승리',
+        recordLoss: '패배',
+        recordDraw: '무승부',
+        recordAgainst: 'vs {opp}',
+        recordMeta: '{reason} · {moves} 수',
+        emailLinked: '연결됨: {email}',
+        emailUnlinked: '연결된 이메일 없음',
+        providerGoogle: 'Google 연결됨 ✓',
+        providerFacebook: 'Facebook 연결됨 ✓',
+        providerEmail: '이메일 인증됨 ✓',
+        pieceStyleStatus: '기물 스타일: {name}',
+        boardThemeStatus: '보드 테마: {name}',
+        undoStatus: '수를 물렀습니다',
+        matchStarted: '대국이 시작되었습니다!',
+        offlineStarted: '로컬 대국 시작 — 백 차례',
+        onlineStarted: '{name} 님과 온라인 대국 시작',
+        joinedChat: '대국에 참가했습니다! 👋',
+        oppDisconnected: '상대방의 연결이 끊어졌습니다',
+        oppCamClosed: '{name} 님이 카메라를 껐습니다',
+        camError: '카메라에 접근할 수 없습니다 — 브라우저 권한을 허용해 주세요',
+        roomReady: '방 {code} 준비 완료 — 친구에게 코드나 링크를 공유하세요',
+        roomSaveWarn: '방 {code} 로컬 활성화, Supabase 저장 오류: {err}',
+        invalidRoomCode: '유효한 방 코드를 입력하세요',
+        roomNotFoundError: '방을 찾을 수 없습니다 — 친구가 먼저 생성했는지 확인하세요',
+        noSupabaseRooms: '방을 만들어 친구에게 코드를 공유하세요.',
+        searchRoomsError: 'Supabase 검색 오류: {err}',
+        noOpenRooms: '일치하는 열린 방이 없습니다',
+        roomCodeLabel: '코드: {code}',
+        inviteCopied: '초대 링크가 복사되었습니다 ({code})',
+        aiReply1: '흥미로운 수네요! 🤖',
+        aiReply2: '다음 계획을 계산하고 있습니다...',
+        aiReply3: '좋은 경기 되세요! ♟️',
+        fillAllReg: '이름, 이메일, 비밀번호를 모두 입력해 주세요.',
+        passMinLen: '비밀번호는 최소 6자 이상이어야 합니다.',
+        passMismatch: '비밀번호가 일치하지 않습니다.',
+        fillLoginFields: '이메일과 비밀번호를 입력해 주세요.',
+        sbMissing: 'Supabase 클라이언트를 불러오지 못했거나 설정이 불완전합니다.',
+        sbBootFail: 'Supabase 초기화에 실패했습니다. 연결을 확인하세요.',
+        sbAlreadyReg: '이미 등록된 이메일입니다. "로그인" 탭으로 이동하세요.',
+        sbNoUserReturned: 'Supabase에서 사용자 정보를 반환하지 않았습니다.',
+        sbConfirmEmailSent: 'Supabase 계정이 생성되었습니다! 이메일 인증 링크를 확인한 후 로그인하세요.',
+        sbRegSuccess: '계정이 생성되어 Supabase에 저장되었습니다 — 환영합니다, {name} 님',
+        sbRegTableWarn: '인증 가입 완료, chess_profiles 저장 실패: {err}',
+        sbLoginSuccess: 'Supabase 로그인 완료 — 다시 오신 것을 환영합니다, {name} 님',
+        sbLoginTableWarn: '로그인 완료 (프로필 동기화 알림): {err}',
+        sbOAuthFileProtocol: '{label} 로그인은 http:// 또는 https:// 웹 서버 환경이 필요합니다 (file:// 불가).',
+        sbOAuthEmbedded: '앱 내 WebView 또는 Blogger iframe에서는 {label} 로그인이 차단됩니다. 위에서 이메일과 비밀번호로 가입/로그인하거나 Chrome/Safari에서 열어주세요.',
+        sbSignOutDone: 'Supabase에서 로그아웃되었습니다',
+        sbAvatarSaved: '아바타가 Supabase에 저장되었습니다',
+        sbAvatarRestored: '기존 아바타가 Supabase에 복원되었습니다',
+        sbProfileSaved: '프로필 변경사항이 Supabase에 저장되었습니다',
+        sbSaveFailed: 'Supabase 저장 실패: {err}',
+        errGeneric: 'Supabase 통신 중 예기치 않은 오류가 발생했습니다.',
+        errBadCreds: '이메일 또는 비밀번호가 올바르지 않습니다.',
+        errNotConfirmed: '로그인하기 전에 이메일 인증을 완료하세요.',
+        errWeakPass: '비밀번호가 너무 약합니다 (최소 6자 필요).',
+        errInvalidEmail: '잘못된 이메일 형식입니다.',
+        errSignupDisabled: 'Supabase 설정에서 신규 가입이 비활성화되어 있습니다.',
+        errProviderDisabled: '이 OAuth 공급자가 Supabase에서 활성화되지 않았습니다.',
+        errRateLimit: '요청이 너무 많습니다. 잠시 후 다시 시도하세요.',
+        errRls: 'chess_profiles의 RLS 보안 정책에 의해 차단되었습니다.',
+        errApiKey: '유효하지 않은 Supabase API 키입니다 ({msg}).',
+        errNetwork: 'Supabase 서버에 연결할 수 없습니다.'
+      },
+      pt: {
+        brandTitle: 'Master Chess — شطرنج المستر',
+        brandTitleShort: 'MASTER CHESS',
+        pageTitle: 'Master Chess — شطرنج المستر',
+        globalEdition: '🌍 Edição Global',
+        authSubtitle: 'Cadastre-se ou entre para jogar e salvar seu rating e partidas na nuvem',
+        tabRegister: '✨ Criar Conta',
+        tabLogin: '🔐 Entrar',
+        chooseAvatar: 'Escolher Avatar',
+        presetRoyal: '👑 Real',
+        presetKnight: '⚔️ Cavaleiro',
+        fullNameLabel: 'Nome Completo',
+        fullNamePlaceholder: 'ex. Lucas Silva',
+        emailLabel: 'E-mail (Google ou Facebook)',
+        emailPlaceholder: 'exemplo@gmail.com',
+        emailHint: 'Use sua conta do Google (@gmail.com) ou Facebook.',
+        passwordLabel: 'Senha',
+        passwordPlaceholder: 'Mínimo de 6 caracteres',
+        confirmPasswordLabel: 'Confirmar Senha',
+        confirmPasswordPlaceholder: 'Digite a senha novamente',
+        regSubmit: 'Criar Conta e Jogar',
+        regBusy: 'Criando conta no Supabase...',
+        orSocialReg: 'Ou cadastre-se rápido com',
+        googleAccount: 'Google',
+        facebookAccount: 'Facebook',
+        loginEmailPlaceholder: 'nome@gmail.com',
+        loginPasswordPlaceholder: 'Digite sua senha',
+        loginSubmit: 'Entrar e Jogar',
+        loginBusy: 'Verificando no Supabase...',
+        orSocialLogin: 'Ou login rápido',
+        googleLogin: 'Google',
+        facebookLogin: 'Facebook',
+        roomCodeBadgePrefix: '📋 Sala:',
+        newMatchBtn: '+ Nova Partida',
+        pieceStyleTitle: 'Alterar estilo das peças',
+        historyTitle: 'Histórico de lances',
+        themeTitle: 'Trocar tema do tabuleiro',
+        coordTitle: 'Mostrar/ocultar coordenadas',
+        soundTitle: 'Ativar/silenciar som',
+        camTitle: 'Ligar/desligar câmera',
+        cameraBtnText: 'Câmera',
+        languageTitle: 'Selecionar idioma',
+        signOutTitle: 'Sair',
+        signOutShort: 'Sair',
+        choosePromotion: 'Escolha a peça de promoção',
+        cancel: 'Cancelar',
+        vsBannerTitle: 'Partida Oficial • Boa Sorte!',
+        clickToDismiss: 'Clique para continuar',
+        gameOverBadge: 'Fim de Jogo',
+        newMatchReplay: '🔄 Nova Partida',
+        inspectBoard: 'Ver Tabuleiro',
+        flipBoardBtn: '🔄 Virar',
+        undoBtn: '↩️ Desfazer',
+        resignBtn: '🏳️ Desistir',
+        resultCardBtn: 'Resultado',
+        newMatchShort: 'Nova Partida',
+        moveHistoryTitle: 'Histórico de Lances',
+        emptyHistory: 'Faça um lance para ver o histórico',
+        liveChatTitle: 'Chat ao Vivo',
+        chatWelcome: 'Envie mensagens ao adversário durante o jogo',
+        quickChat1: 'Boa sorte! 👋',
+        quickChat2: 'Belo lance! 👏',
+        quickChat3: 'Pensando... 🤔',
+        quickChat4: 'Ótima partida! 🔥',
+        chatPlaceholder: 'Escreva uma mensagem...',
+        sendBtn: 'Enviar',
+        chatBubbleTitle: 'Chat (arraste para mover)',
+        myCamTitle: '📹 Minha Câmera',
+        oppCamDefault: '🎥 Câmera do Oponente',
+        oppCamNamed: '🎥 {name}',
+        zoomOut: 'Diminuir',
+        zoomIn: 'Aumentar',
+        close: 'Fechar',
+        resizeGrip: 'Arraste para redimensionar',
+        setupModalTitle: 'Configurar Nova Partida',
+        tabAi: '🤖 Computador',
+        tabOnline: '🌐 Online / Amigo',
+        tabOffline: '👥 Local (2 jogadores)',
+        timeControlLabel: 'Tempo por jogador',
+        time3m: '3 min',
+        time5m: '5 min',
+        time10m: '10 min',
+        timeUnlimited: 'Ilimitado',
+        aiLevelLabel: 'Nível do Computador',
+        diffEasy: 'Fácil',
+        diffMedium: 'Médio',
+        diffHard: 'Difícil',
+        chooseColorLabel: 'Escolha sua cor',
+        colorWhiteBtn: '♔ Brancas',
+        colorBlackBtn: '♚ Pretas',
+        startAiBtn: 'Jogar contra Computador',
+        onlineCreateTitle: '1. Criar Sala Online e Convidar',
+        onlineCreateDesc: 'Crie uma sala e compartilhe o código ou link com seu amigo.',
+        createRoomBtn: 'Criar Sala Agora',
+        roomCreatedHint: 'Sala pronta! Compartilhe o código ou link:',
+        copyLinkBtn: 'Copiar Link',
+        onlineJoinTitle: '2. Entrar por Código ou Nome',
+        joinCodePlaceholder: 'Código da sala (ex. A7K9P2)',
+        joinBtn: 'Entrar',
+        searchFriendPlaceholder: 'Buscar por nome ou e-mail...',
+        searchBtn: 'Buscar',
+        offlineDesc: 'Jogue no mesmo dispositivo (Brancas jogam primeiro) com relógios duplos.',
+        startOfflineBtn: 'Iniciar Partida Local',
+        profileModalTitle: 'Perfil e Conta na Nuvem',
+        accountStatusTitle: 'Status da Conta',
+        cloudSyncDesc: 'Seu nome, avatar, ELO e histórico são sincronizados com o Supabase.',
+        logoutFullBtn: 'Sair / Trocar de Conta',
+        editProfileHeading: 'Editar Nome e Avatar',
+        uploadNewAvatar: '📷 Enviar Nova Foto',
+        restoreAvatarBtn: 'Restaurar Avatar Original',
+        profileNamePlaceholder: 'Seu nome visível...',
+        saveBtn: 'Salvar',
+        statEloLabel: 'ELO',
+        statWinsLabel: 'Vitórias',
+        statLossesLabel: 'Derrotas',
+        statWinRateLabel: 'Taxa de Vitória',
+        savedMatchesTitle: 'Histórico Salvo',
+        cloudSavedNote: 'Na Nuvem',
+        noSavedMatches: 'Nenhuma partida registrada ainda',
+        style_royal3d: 'Real 3D',
+        style_staunton: 'Staunton Clássico',
+        style_neo: 'Neo Moderno',
+        theme_walnut: 'Nogueira Natural',
+        theme_emerald: 'Verde Torneio',
+        theme_ocean: 'Oceano Ardósia',
+        theme_obsidian: 'Obsidiana',
+        guest: 'Visitante',
+        youShort: 'Você',
+        playerDefault: 'Jogador',
+        player1: 'Jogador 1',
+        player2: 'Jogador 2',
+        whiteWord: 'Brancas',
+        blackWord: 'Pretas',
+        whiteBadge: '♔ Brancas',
+        blackBadge: '♚ Pretas',
+        localBadge: 'Local',
+        onlineBadge: 'Online',
+        aiNameFull: 'Computador ({diff})',
+        aiShort: 'Computador',
+        opponentDefault: 'Adversário',
+        onlineFriendDefault: 'Jogador Online',
+        subtitleAi: 'vs Computador ({diff})',
+        subtitleOnline: 'Sala Online ({code})',
+        subtitleOffline: 'Partida Local (2 jogadores)',
+        readyWhiteTurn: 'Pronto — Vez das Brancas',
+        turnWhite: 'Vez das Brancas',
+        turnBlack: 'Vez das Pretas',
+        checkTurn: 'Xeque! {turn}',
+        aiThinking: 'O computador está pensando...',
+        waitingOpponentJoin: 'Aguardando o adversário entrar...',
+        waitingFriend: 'Aguardando seu amigo...',
+        connectingHost: 'Conectando ao anfitrião...',
+        checkmate: 'Xeque-mate!',
+        stalemate: 'Empate por afogamento',
+        threefold: 'Empate por tripla repetição',
+        insufficient: 'Empate por material insuficiente',
+        drawGeneric: 'Empate',
+        whiteTimeout: 'Tempo das Brancas esgotado',
+        blackTimeout: 'Tempo das Pretas esgotado',
+        resignReason: 'Desistência',
+        opponentResigned: '{name} desistiu',
+        whiteWonTitle: 'Brancas Venceram!',
+        blackWonTitle: 'Pretas Venceram!',
+        drawTitle: 'Partida Empatada',
+        winnerLabel: 'VENCEDOR 🏆',
+        loserLabel: 'DERROTA',
+        drawLabel: 'EMPATE 🤝',
+        movesCount: '{n} lances',
+        recordWin: 'Vitória',
+        recordLoss: 'Derrota',
+        recordDraw: 'Empate',
+        recordAgainst: 'vs {opp}',
+        recordMeta: '{reason} · {moves} lances',
+        emailLinked: 'Vinculado a: {email}',
+        emailUnlinked: 'Nenhum e-mail vinculado',
+        providerGoogle: 'Google Conectado ✓',
+        providerFacebook: 'Facebook Conectado ✓',
+        providerEmail: 'E-mail Verificado ✓',
+        pieceStyleStatus: 'Peças: {name}',
+        boardThemeStatus: 'Tabuleiro: {name}',
+        undoStatus: 'Lance desfeito',
+        matchStarted: 'Partida iniciada!',
+        offlineStarted: 'Partida local iniciada — Brancas jogam',
+        onlineStarted: 'Partida online com {name}',
+        joinedChat: 'Entrou na partida! 👋',
+        oppDisconnected: 'O adversário desconectou',
+        oppCamClosed: '{name} desligou a câmera',
+        camError: 'Não foi possível abrir a câmera — permita o acesso no navegador',
+        roomReady: 'Sala {code} pronta — compartilhe o código ou link',
+        roomSaveWarn: 'Sala {code} ativa localmente, erro no Supabase: {err}',
+        invalidRoomCode: 'Digite um código de sala válido',
+        roomNotFoundError: 'Sala não encontrada — verifique se seu amigo a criou',
+        noSupabaseRooms: 'Crie uma sala e compartilhe o código com seu amigo.',
+        searchRoomsError: 'Erro na busca do Supabase: {err}',
+        noOpenRooms: 'Nenhuma sala aberta encontrada com esse nome',
+        roomCodeLabel: 'Código: {code}',
+        inviteCopied: 'Link copiado ({code})',
+        aiReply1: 'Lance interessante! 🤖',
+        aiReply2: 'Calculando meu próximo plano...',
+        aiReply3: 'Boa sorte nesta partida! ♟️',
+        fillAllReg: 'Preencha nome, e-mail e senha.',
+        passMinLen: 'A senha deve ter pelo menos 6 caracteres.',
+        passMismatch: 'As senhas não coincidem.',
+        fillLoginFields: 'Informe seu e-mail e senha.',
+        sbMissing: 'Falha ao carregar o Supabase ou configuração incompleta.',
+        sbBootFail: 'Erro ao iniciar o Supabase.',
+        sbAlreadyReg: 'Este e-mail já está cadastrado. Vá para "Entrar".',
+        sbNoUserReturned: 'O Supabase não retornou dados do usuário.',
+        sbConfirmEmailSent: 'Conta criada no Supabase! Confirme seu e-mail e depois faça login.',
+        sbRegSuccess: 'Conta criada e salva no Supabase — Bem-vindo, {name}',
+        sbRegTableWarn: 'Registrado no Auth, mas erro ao salvar em chess_profiles: {err}',
+        sbLoginSuccess: 'Login via Supabase concluído — Bem-vindo, {name}',
+        sbLoginTableWarn: 'Login realizado com aviso de perfil: {err}',
+        sbOAuthFileProtocol: 'O login com {label} requer servidor http:// ou https:// configurado no Supabase (não file://).',
+        sbOAuthEmbedded: 'O login com {label} é bloqueado dentro de WebViews de aplicativos ou iframes do Blogger. Cadastre-se ou entre com E-mail e Senha acima, ou abra no Chrome/Safari.',
+        sbSignOutDone: 'Sessão encerrada no Supabase',
+        sbAvatarSaved: 'Avatar atualizado no Supabase',
+        sbAvatarRestored: 'Avatar original restaurado no Supabase',
+        sbProfileSaved: 'Perfil salvo no Supabase',
+        sbSaveFailed: 'Falha ao salvar no Supabase: {err}',
+        errGeneric: 'Erro inesperado ao comunicar com o Supabase.',
+        errBadCreds: 'E-mail ou senha incorretos.',
+        errNotConfirmed: 'Confirme seu e-mail antes de entrar.',
+        errWeakPass: 'Senha fraca (mínimo 6 caracteres).',
+        errInvalidEmail: 'Formato de e-mail inválido.',
+        errSignupDisabled: 'Novos cadastros estão desativados no Supabase.',
+        errProviderDisabled: 'Provedor OAuth não habilitado no Supabase.',
+        errRateLimit: 'Muitas tentativas. Aguarde um momento.',
+        errRls: 'Bloqueado por políticas RLS em chess_profiles.',
+        errApiKey: 'Chave API do Supabase inválida ({msg}).',
+        errNetwork: 'Não foi possível conectar ao servidor Supabase.'
+      },
+      ru: {
+        brandTitle: 'Master Chess — شطرنج المستر',
+        brandTitleShort: 'MASTER CHESS',
+        pageTitle: 'Master Chess — شطرنج المستر',
+        globalEdition: '🌍 Международная версия',
+        authSubtitle: 'Зарегистрируйтесь или войдите, чтобы играть и сохранять рейтинг в облаке',
+        tabRegister: '✨ Создать аккаунт',
+        tabLogin: '🔐 Войти',
+        chooseAvatar: 'Выбрать аватар',
+        presetRoyal: '👑 Король',
+        presetKnight: '⚔️ Рыцарь',
+        fullNameLabel: 'Полное имя',
+        fullNamePlaceholder: 'напр. Алексей Смирнов',
+        emailLabel: 'Электронная почта (Google или Facebook)',
+        emailPlaceholder: 'example@gmail.com',
+        emailHint: 'Используйте почту Google (@gmail.com) или Facebook.',
+        passwordLabel: 'Пароль',
+        passwordPlaceholder: 'Минимум 6 символов',
+        confirmPasswordLabel: 'Подтвердите пароль',
+        confirmPasswordPlaceholder: 'Повторите пароль',
+        regSubmit: 'Создать аккаунт и играть',
+        regBusy: 'Создание аккаунта в Supabase...',
+        orSocialReg: 'Или быстрая регистрация через',
+        googleAccount: 'Google',
+        facebookAccount: 'Facebook',
+        loginEmailPlaceholder: 'name@gmail.com',
+        loginPasswordPlaceholder: 'Введите пароль',
+        loginSubmit: 'Войти и играть',
+        loginBusy: 'Проверка в Supabase...',
+        orSocialLogin: 'Или быстрый вход',
+        googleLogin: 'Google',
+        facebookLogin: 'Facebook',
+        roomCodeBadgePrefix: '📋 Комната:',
+        newMatchBtn: '+ Новая партия',
+        pieceStyleTitle: 'Стиль фигур',
+        historyTitle: 'История ходов',
+        themeTitle: 'Тема доски',
+        coordTitle: 'Показать/скрыть координаты',
+        soundTitle: 'Звук вкл/выкл',
+        camTitle: 'Камера вкл/выкл',
+        cameraBtnText: 'Камера',
+        languageTitle: 'Выбрать язык',
+        signOutTitle: 'Выйти',
+        signOutShort: 'Выйти',
+        choosePromotion: 'Выберите фигуру для превращения',
+        cancel: 'Отмена',
+        vsBannerTitle: 'Официальная партия • Удачи!',
+        clickToDismiss: 'Нажмите, чтобы продолжить',
+        gameOverBadge: 'Игра окончена',
+        newMatchReplay: '🔄 Новая партия',
+        inspectBoard: 'Осмотреть доску',
+        flipBoardBtn: '🔄 Перевернуть',
+        undoBtn: '↩️ Отменить',
+        resignBtn: '🏳️ Сдаться',
+        resultCardBtn: 'Итог партии',
+        newMatchShort: 'Новая партия',
+        moveHistoryTitle: 'История ходов',
+        emptyHistory: 'Сделайте ход, чтобы увидеть запись',
+        liveChatTitle: 'Чат партии',
+        chatWelcome: 'Напишите сопернику во время игры',
+        quickChat1: 'Удачи! 👋',
+        quickChat2: 'Отличный ход! 👏',
+        quickChat3: 'Думаю... 🤔',
+        quickChat4: 'Классная игра! 🔥',
+        chatPlaceholder: 'Введите сообщение...',
+        sendBtn: 'Отправить',
+        chatBubbleTitle: 'Чат (перетащите мышкой)',
+        myCamTitle: '📹 Моя камера',
+        oppCamDefault: '🎥 Камера соперника',
+        oppCamNamed: '🎥 {name}',
+        zoomOut: 'Уменьшить',
+        zoomIn: 'Увеличить',
+        close: 'Закрыть',
+        resizeGrip: 'Потяните для изменения размера',
+        setupModalTitle: 'Настройка новой партии',
+        tabAi: '🤖 Компьютер',
+        tabOnline: '🌐 Онлайн / Друг',
+        tabOffline: '👥 Локально (2 игрока)',
+        timeControlLabel: 'Контроль времени',
+        time3m: '3 мин',
+        time5m: '5 мин',
+        time10m: '10 мин',
+        timeUnlimited: 'Без лимита',
+        aiLevelLabel: 'Уровень компьютера',
+        diffEasy: 'Лёгкий',
+        diffMedium: 'Средний',
+        diffHard: 'Сложный',
+        chooseColorLabel: 'Ваш цвет фигур',
+        colorWhiteBtn: '♔ Белые',
+        colorBlackBtn: '♚ Чёрные',
+        startAiBtn: 'Играть против компьютера',
+        onlineCreateTitle: '1. Создать онлайн-комнату',
+        onlineCreateDesc: 'Создайте комнату и поделитесь кодом или ссылкой с другом.',
+        createRoomBtn: 'Создать комнату',
+        roomCreatedHint: 'Комната готова! Отправьте код или ссылку:',
+        copyLinkBtn: 'Копировать ссылку',
+        onlineJoinTitle: '2. Войти по коду или имени',
+        joinCodePlaceholder: 'Код комнаты (напр. A7K9P2)',
+        joinBtn: 'Войти',
+        searchFriendPlaceholder: 'Поиск по имени или почте...',
+        searchBtn: 'Найти',
+        offlineDesc: 'Игра вдвоём на одном устройстве (белые ходят первыми) с часами для каждого игрока.',
+        startOfflineBtn: 'Начать локальную партию',
+        profileModalTitle: 'Профиль и облачный аккаунт',
+        accountStatusTitle: 'Статус аккаунта',
+        cloudSyncDesc: 'Имя, аватар, рейтинг Эло и история партий синхронизируются с Supabase.',
+        logoutFullBtn: 'Выйти / Сменить аккаунт',
+        editProfileHeading: 'Изменить имя и аватар',
+        uploadNewAvatar: '📷 Загрузить фото',
+        restoreAvatarBtn: 'Восстановить исходный аватар',
+        profileNamePlaceholder: 'Отображаемое имя...',
+        saveBtn: 'Сохранить',
+        statEloLabel: 'Рейтинг Эло',
+        statWinsLabel: 'Победы',
+        statLossesLabel: 'Поражения',
+        statWinRateLabel: '% побед',
+        savedMatchesTitle: 'История партий',
+        cloudSavedNote: 'В облаке',
+        noSavedMatches: 'Партий пока нет',
+        style_royal3d: 'Королевский 3D',
+        style_staunton: 'Классический Стаунтон',
+        style_neo: 'Нео Модерн',
+        theme_walnut: 'Натуральный орех',
+        theme_emerald: 'Турнирный зелёный',
+        theme_ocean: 'Океанский сланец',
+        theme_obsidian: 'Тёмный обсидиан',
+        guest: 'Гость',
+        youShort: 'Вы',
+        playerDefault: 'Игрок',
+        player1: 'Игрок 1',
+        player2: 'Игрок 2',
+        whiteWord: 'Белые',
+        blackWord: 'Чёрные',
+        whiteBadge: '♔ Белые',
+        blackBadge: '♚ Чёрные',
+        localBadge: 'Локально',
+        onlineBadge: 'Онлайн',
+        aiNameFull: 'Компьютер ({diff})',
+        aiShort: 'Компьютер',
+        opponentDefault: 'Соперник',
+        onlineFriendDefault: 'Онлайн-игрок',
+        subtitleAi: 'против Компьютера ({diff})',
+        subtitleOnline: 'Онлайн-комната ({code})',
+        subtitleOffline: 'Локальная партия (2 игрока)',
+        readyWhiteTurn: 'Готово — Ход белых',
+        turnWhite: 'Ход белых',
+        turnBlack: 'Ход чёрных',
+        checkTurn: 'Шах! {turn}',
+        aiThinking: 'Компьютер думает...',
+        waitingOpponentJoin: 'Ожидание подключения соперника...',
+        waitingFriend: 'Ожидание друга...',
+        connectingHost: 'Подключение к хосту...',
+        checkmate: 'Шах и мат!',
+        stalemate: 'Пат (ничья)',
+        threefold: 'Ничья троекратным повторением',
+        insufficient: 'Ничья из-за нехватки материала',
+        drawGeneric: 'Ничья',
+        whiteTimeout: 'У белых закончилось время',
+        blackTimeout: 'У чёрных закончилось время',
+        resignReason: 'Сдача партии',
+        opponentResigned: '{name} сдался',
+        whiteWonTitle: 'Белые победили!',
+        blackWonTitle: 'Чёрные победили!',
+        drawTitle: 'Ничья',
+        winnerLabel: 'ПОБЕДИТЕЛЬ 🏆',
+        loserLabel: 'ПОРАЖЕНИЕ',
+        drawLabel: 'НИЧЬЯ 🤝',
+        movesCount: '{n} ходов',
+        recordWin: 'Победа',
+        recordLoss: 'Поражение',
+        recordDraw: 'Ничья',
+        recordAgainst: 'против {opp}',
+        recordMeta: '{reason} · {moves} ходов',
+        emailLinked: 'Привязано к: {email}',
+        emailUnlinked: 'Почта не привязана',
+        providerGoogle: 'Google подключён ✓',
+        providerFacebook: 'Facebook подключён ✓',
+        providerEmail: 'Почта подтверждена ✓',
+        pieceStyleStatus: 'Фигуры: {name}',
+        boardThemeStatus: 'Доска: {name}',
+        undoStatus: 'Ход отменён',
+        matchStarted: 'Партия началась!',
+        offlineStarted: 'Локальная партия началась — ход белых',
+        onlineStarted: 'Онлайн-партия с {name}',
+        joinedChat: 'Присоединился к партии! 👋',
+        oppDisconnected: 'Соперник отключился',
+        oppCamClosed: '{name} выключил(а) камеру',
+        camError: 'Не удалось включить камеру — разрешите доступ в браузере',
+        roomReady: 'Комната {code} готова — отправьте код или ссылку другу',
+        roomSaveWarn: 'Комната {code} работает локально, ошибка Supabase: {err}',
+        invalidRoomCode: 'Введите корректный код комнаты',
+        roomNotFoundError: 'Комната не найдена — проверьте, создал ли её друг',
+        noSupabaseRooms: 'Создайте комнату и отправьте код другу.',
+        searchRoomsError: 'Ошибка поиска в Supabase: {err}',
+        noOpenRooms: 'Открытых комнат с таким именем не найдено',
+        roomCodeLabel: 'Код: {code}',
+        inviteCopied: 'Ссылка скопирована ({code})',
+        aiReply1: 'Интересный ход! 🤖',
+        aiReply2: 'Просчитываю следующий план...',
+        aiReply3: 'Удачи в этой партии! ♟️',
+        fillAllReg: 'Заполните имя, почту и пароль.',
+        passMinLen: 'Пароль должен содержать не менее 6 символов.',
+        passMismatch: 'Пароли не совпадают.',
+        fillLoginFields: 'Введите почту и пароль.',
+        sbMissing: 'Не удалось загрузить Supabase или неполная конфигурация.',
+        sbBootFail: 'Ошибка инициализации Supabase.',
+        sbAlreadyReg: 'Эта почта уже зарегистрирована. Перейдите во вкладку «Войти».',
+        sbNoUserReturned: 'Supabase не вернул данные пользователя.',
+        sbConfirmEmailSent: 'Аккаунт создан в Supabase! Подтвердите почту по ссылке в письме и войдите.',
+        sbRegSuccess: 'Аккаунт создан и сохранён в Supabase — Добро пожаловать, {name}',
+        sbRegTableWarn: 'Вход выполнен, но ошибка сохранения в chess_profiles: {err}',
+        sbLoginSuccess: 'Вход через Supabase выполнен — С возвращением, {name}',
+        sbLoginTableWarn: 'Вход выполнен с предупреждением профиля: {err}',
+        sbOAuthFileProtocol: 'Вход через {label} требует работы по http:// или https:// (не file://).',
+        sbOAuthEmbedded: 'Вход через {label} заблокирован внутри WebView приложения или iframe Blogger. Зарегистрируйтесь/войдите по почте и паролю выше либо откройте игру в Chrome/Safari.',
+        sbSignOutDone: 'Выход из Supabase выполнен',
+        sbAvatarSaved: 'Аватар обновлён в Supabase',
+        sbAvatarRestored: 'Исходный аватар восстановлен в Supabase',
+        sbProfileSaved: 'Профиль сохранён в Supabase',
+        sbSaveFailed: 'Ошибка сохранения в Supabase: {err}',
+        errGeneric: 'Неожиданная ошибка связи с Supabase.',
+        errBadCreds: 'Неверная почта или пароль.',
+        errNotConfirmed: 'Подтвердите электронную почту перед входом.',
+        errWeakPass: 'Слишком слабый пароль (минимум 6 символов).',
+        errInvalidEmail: 'Неверный формат электронной почты.',
+        errSignupDisabled: 'Регистрация отключена в настройках Supabase.',
+        errProviderDisabled: 'Этот OAuth-провайдер не включён в Supabase.',
+        errRateLimit: 'Слишком много запросов. Подождите немного.',
+        errRls: 'Отклонено политикой RLS для chess_profiles.',
+        errApiKey: 'Недействительный API-ключ Supabase ({msg}).',
+        errNetwork: 'Не удаётся подключиться к серверу Supabase.'
       }
     };
 
@@ -2785,12 +3964,63 @@
     // =========================================================================
     const SUPABASE_URL = window.CHESS_SUPABASE_URL || "https://ogfailaylzsxaztbvcqu.supabase.co";
     const SUPABASE_ANON_KEY = window.CHESS_SUPABASE_ANON_KEY || "sb_publishable_-uT3GjC3kAHdodtfWV-DoQ_xDfdxnoD";
+
+    const safeAuthStorage = (() => {
+      const mem = Object.create(null);
+      try {
+        const testKey = "__master_chess_ls_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        return window.localStorage;
+      } catch {
+        return {
+          getItem: (k) => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
+          setItem: (k, v) => { mem[k] = String(v); },
+          removeItem: (k) => { delete mem[k]; }
+        };
+      }
+    })();
+
+    let _authLockChain = Promise.resolve();
+    function safeAuthLock(_name, _acquireTimeout, fn) {
+      const run = _authLockChain.then(() => fn(), () => fn());
+      _authLockChain = run.then(() => undefined, () => undefined);
+      return run;
+    }
+
+    function isEmbeddedOrWebView() {
+      let inIframe = false;
+      try { inIframe = window.self !== window.top; } catch { inIframe = true; }
+      const ua = navigator.userAgent || "";
+      const isWebView = /;\s*wv\)|FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat|WebView/i.test(ua) ||
+        (/Android/i.test(ua) && /Version\/\d+\.\d+/i.test(ua) && !/Chrome\/\d+/i.test(ua));
+      return inIframe || isWebView;
+    }
+
+    function getSafeEmailRedirectUrl() {
+      try {
+        const proto = window.location.protocol || "";
+        const origin = window.location.origin || "";
+        const host = (window.location.hostname || "").toLowerCase();
+        if (!/^https?:$/i.test(proto)) return "";
+        if (!origin || origin === "null" || origin.startsWith("file:")) return "";
+        if (host.includes("googleusercontent.com") || host === "blogger.com" || host === "www.blogger.com") return "";
+        const path = window.location.pathname || "/";
+        if (path === "blank" || path === "srcdoc") return "";
+        return `${origin}${path}`;
+      } catch {
+        return "";
+      }
+    }
+
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
           auth: {
+            storage: safeAuthStorage,
+            lock: safeAuthLock,
             persistSession: true,
             autoRefreshToken: true,
-            detectSessionInUrl: true
+            detectSessionInUrl: /^https?:$/i.test(window.location.protocol || "") && window.location.origin !== "null"
           }
         })
       : null;
@@ -2927,6 +4157,7 @@
       } else {
         el.className = "mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300";
       }
+      try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
     }
 
     function switchAuthGateTab(tab) {
@@ -3120,7 +4351,8 @@
     }
 
     async function handleRegisterSubmit(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      if (isManualAuthFlow) return;
       setAuthGateAlert("");
 
       if (!sb) {
@@ -3153,19 +4385,38 @@
       }
 
       const signUpOptions = { data: metadataPayload };
-      if (window.location.protocol.startsWith("http")) {
-        signUpOptions.emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
+      const safeRedirect = getSafeEmailRedirectUrl();
+      if (safeRedirect) {
+        signUpOptions.emailRedirectTo = safeRedirect;
       }
 
       setAuthButtonsBusy(true, "register");
       isManualAuthFlow = true;
 
       try {
-        const { data: signUpData, error: signUpError } = await sb.auth.signUp({
+        let { data: signUpData, error: signUpError } = await sb.auth.signUp({
           email,
           password: pass,
           options: signUpOptions
         });
+
+        // If emailRedirectTo was rejected in an embedded WebView / Blogger host not in Redirect URLs, retry without it
+        if (signUpError && signUpOptions.emailRedirectTo) {
+          const errMsgLower = String(signUpError.message || "").toLowerCase();
+          if (
+            errMsgLower.includes("redirect") ||
+            errMsgLower.includes("url") ||
+            signUpError.status === 400
+          ) {
+            const retryRes = await sb.auth.signUp({
+              email,
+              password: pass,
+              options: { data: metadataPayload }
+            });
+            signUpData = retryRes.data;
+            signUpError = retryRes.error;
+          }
+        }
 
         if (signUpError) {
           setAuthGateAlert(formatSupabaseError(signUpError));
@@ -3220,7 +4471,8 @@
     }
 
     async function handleLoginSubmit(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      if (isManualAuthFlow) return;
       setAuthGateAlert("");
 
       if (!sb) {
@@ -3295,13 +4547,18 @@
         return;
       }
 
-      if (!window.location.protocol.startsWith("http")) {
+      const redirectUrl = getSafeEmailRedirectUrl();
+      if (!redirectUrl) {
         setAuthGateAlert(t("sbOAuthFileProtocol", { label }));
         return;
       }
 
+      if (isEmbeddedOrWebView()) {
+        setAuthGateAlert(t("sbOAuthEmbedded", { label }));
+        return;
+      }
+
       try {
-        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
         const { error } = await sb.auth.signInWithOAuth({
           provider,
           options: { redirectTo: redirectUrl }
@@ -3982,7 +5239,7 @@
     }
 
     function handleSendChat(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
       if (!text) return;
@@ -4519,5 +5776,6 @@
       showAuthGate();
     })();
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"5ca50edf193e40e69588f2d05d6f512d","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
