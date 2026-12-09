@@ -739,9 +739,10 @@
       <div id="panelAi" class="space-y-4 text-xs">
         <div>
           <label class="mb-1.5 block font-bold text-slate-300" data-i18n="aiLevelLabel">مستوى الذكاء الاصطناعي</label>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-diff="random" onclick="selectDiff('random')" class="diff-btn rounded-xl border border-[#d4a843] bg-[#d4a843]/15 py-2 font-extrabold text-[#e7c56a]" data-i18n="diffRandom">عشوائي</button>
             <button type="button" data-diff="easy" onclick="selectDiff('easy')" class="diff-btn rounded-xl border border-[#2d333d] bg-[#20242b] py-2 font-bold text-slate-300" data-i18n="diffEasy">سهل</button>
-            <button type="button" data-diff="medium" onclick="selectDiff('medium')" class="diff-btn rounded-xl border border-[#d4a843] bg-[#d4a843]/15 py-2 font-extrabold text-[#e7c56a]" data-i18n="diffMedium">متوسط</button>
+            <button type="button" data-diff="medium" onclick="selectDiff('medium')" class="diff-btn rounded-xl border border-[#2d333d] bg-[#20242b] py-2 font-bold text-slate-300" data-i18n="diffMedium">متوسط</button>
             <button type="button" data-diff="hard" onclick="selectDiff('hard')" class="diff-btn rounded-xl border border-[#2d333d] bg-[#20242b] py-2 font-bold text-slate-300" data-i18n="diffHard">صعب</button>
           </div>
         </div>
@@ -968,6 +969,7 @@
         time10m: '10 دقائق',
         timeUnlimited: 'مفتوح',
         aiLevelLabel: 'مستوى الذكاء الاصطناعي',
+        diffRandom: 'عشوائي',
         diffEasy: 'سهل',
         diffMedium: 'متوسط',
         diffHard: 'صعب',
@@ -1033,6 +1035,7 @@
         turnBlack: 'دور الأسود',
         checkTurn: 'كش ملك! {turn}',
         aiThinking: 'الذكاء الاصطناعي يفكر...',
+        aiThinkingNamed: '{name} يفكر في نقلته...',
         waitingOpponentJoin: 'بانتظار انضمام خصمك إلى الغرفة...',
         waitingFriend: 'بانتظار انضمام صديقك...',
         connectingHost: 'جاري الاتصال بالمضيف...',
@@ -1200,6 +1203,7 @@
         time10m: '10 min',
         timeUnlimited: 'Unlimited',
         aiLevelLabel: 'Computer Difficulty',
+        diffRandom: 'Random',
         diffEasy: 'Easy',
         diffMedium: 'Medium',
         diffHard: 'Hard',
@@ -1265,6 +1269,7 @@
         turnBlack: 'Black to move',
         checkTurn: 'Check! {turn}',
         aiThinking: 'Computer is thinking...',
+        aiThinkingNamed: '{name} is thinking...',
         waitingOpponentJoin: 'Waiting for opponent to join...',
         waitingFriend: 'Waiting for friend to join...',
         connectingHost: 'Connecting to host...',
@@ -1432,6 +1437,7 @@
         time10m: '10 min',
         timeUnlimited: 'Illimité',
         aiLevelLabel: 'Niveau de l\'ordinateur',
+        diffRandom: 'Aléatoire',
         diffEasy: 'Facile',
         diffMedium: 'Moyen',
         diffHard: 'Difficile',
@@ -1497,6 +1503,7 @@
         turnBlack: 'Trait aux Noirs',
         checkTurn: 'Échec ! {turn}',
         aiThinking: 'L\'ordinateur réfléchit...',
+        aiThinkingNamed: '{name} réfléchit...',
         waitingOpponentJoin: 'En attente de l\'adversaire...',
         waitingFriend: 'En attente d\'un ami...',
         connectingHost: 'Connexion à l\'hôte...',
@@ -1664,6 +1671,7 @@
         time10m: '10 min',
         timeUnlimited: 'Sin límite',
         aiLevelLabel: 'Nivel de la computadora',
+        diffRandom: 'Aleatorio',
         diffEasy: 'Fácil',
         diffMedium: 'Medio',
         diffHard: 'Difícil',
@@ -1729,6 +1737,7 @@
         turnBlack: 'Turno de Negras',
         checkTurn: '¡Jaque! {turn}',
         aiThinking: 'La computadora está pensando...',
+        aiThinkingNamed: '{name} está pensando...',
         waitingOpponentJoin: 'Esperando a que se una tu rival...',
         waitingFriend: 'Esperando a tu amigo...',
         connectingHost: 'Conectando con el anfitrión...',
@@ -1896,6 +1905,7 @@
         time10m: '10 Min',
         timeUnlimited: 'Unbegrenzt',
         aiLevelLabel: 'Computer-Stärke',
+        diffRandom: 'Zufällig',
         diffEasy: 'Leicht',
         diffMedium: 'Mittel',
         diffHard: 'Schwer',
@@ -1961,6 +1971,7 @@
         turnBlack: 'Schwarz am Zug',
         checkTurn: 'Schach! {turn}',
         aiThinking: 'Computer denkt nach...',
+        aiThinkingNamed: '{name} denkt nach...',
         waitingOpponentJoin: 'Warte auf Gegner...',
         waitingFriend: 'Warte auf Freund...',
         connectingHost: 'Verbinde mit Host...',
@@ -2128,6 +2139,7 @@
         time10m: '10 dk',
         timeUnlimited: 'Süresiz',
         aiLevelLabel: 'Bilgisayar Zorluğu',
+        diffRandom: 'Rastgele',
         diffEasy: 'Kolay',
         diffMedium: 'Orta',
         diffHard: 'Zor',
@@ -2193,6 +2205,7 @@
         turnBlack: 'Sıra Siyahta',
         checkTurn: 'Şah! {turn}',
         aiThinking: 'Bilgisayar düşünüyor...',
+        aiThinkingNamed: '{name} düşünüyor...',
         waitingOpponentJoin: 'Rakibin katılması bekleniyor...',
         waitingFriend: 'Arkadaş bekleniyor...',
         connectingHost: 'Odaya bağlanılıyor...',
@@ -2360,6 +2373,7 @@
         time10m: '10 分钟',
         timeUnlimited: '不限时',
         aiLevelLabel: '电脑难度',
+        diffRandom: '随机',
         diffEasy: '简单',
         diffMedium: '中等',
         diffHard: '困难',
@@ -2425,6 +2439,7 @@
         turnBlack: '轮到黑方',
         checkTurn: '将军！{turn}',
         aiThinking: '电脑正在思考...',
+        aiThinkingNamed: '{name} 正在思考...',
         waitingOpponentJoin: '正在等待对手加入...',
         waitingFriend: '正在等待好友加入...',
         connectingHost: '正在连接房主...',
@@ -2592,6 +2607,7 @@
         time10m: '10分',
         timeUnlimited: '無制限',
         aiLevelLabel: 'コンピュータの強さ',
+        diffRandom: 'ランダム',
         diffEasy: '初級',
         diffMedium: '中級',
         diffHard: '上級',
@@ -2657,6 +2673,7 @@
         turnBlack: '黒の手番',
         checkTurn: 'チェック！{turn}',
         aiThinking: 'コンピュータが思考中...',
+        aiThinkingNamed: '{name} が考えています...',
         waitingOpponentJoin: '対戦相手の参加を待っています...',
         waitingFriend: '友達の参加を待っています...',
         connectingHost: 'ホストに接続中...',
@@ -2824,6 +2841,7 @@
         time10m: '10분',
         timeUnlimited: '무제한',
         aiLevelLabel: '컴퓨터 난이도',
+        diffRandom: '랜덤',
         diffEasy: '쉬움',
         diffMedium: '보통',
         diffHard: '어려움',
@@ -2889,6 +2907,7 @@
         turnBlack: '흑 차례',
         checkTurn: '체크! {turn}',
         aiThinking: '컴퓨터가 생각 중입니다...',
+        aiThinkingNamed: '{name}님이 생각 중...',
         waitingOpponentJoin: '상대방의 입장을 기다리는 중...',
         waitingFriend: '친구의 입장을 기다리는 중...',
         connectingHost: '호스트에 연결 중...',
@@ -3056,6 +3075,7 @@
         time10m: '10 min',
         timeUnlimited: 'Ilimitado',
         aiLevelLabel: 'Nível do Computador',
+        diffRandom: 'Aleatório',
         diffEasy: 'Fácil',
         diffMedium: 'Médio',
         diffHard: 'Difícil',
@@ -3121,6 +3141,7 @@
         turnBlack: 'Vez das Pretas',
         checkTurn: 'Xeque! {turn}',
         aiThinking: 'O computador está pensando...',
+        aiThinkingNamed: '{name} está pensando...',
         waitingOpponentJoin: 'Aguardando o adversário entrar...',
         waitingFriend: 'Aguardando seu amigo...',
         connectingHost: 'Conectando ao anfitrião...',
@@ -3288,6 +3309,7 @@
         time10m: '10 мин',
         timeUnlimited: 'Без лимита',
         aiLevelLabel: 'Уровень компьютера',
+        diffRandom: 'Случайно',
         diffEasy: 'Лёгкий',
         diffMedium: 'Средний',
         diffHard: 'Сложный',
@@ -3353,6 +3375,7 @@
         turnBlack: 'Ход чёрных',
         checkTurn: 'Шах! {turn}',
         aiThinking: 'Компьютер думает...',
+        aiThinkingNamed: '{name} думает...',
         waitingOpponentJoin: 'Ожидание подключения соперника...',
         waitingFriend: 'Ожидание друга...',
         connectingHost: 'Подключение к хосту...',
@@ -3459,8 +3482,9 @@
       const el = document.getElementById('modeSubtitle');
       if (!el) return;
       if (mode === 'ai') {
+        if (!currentAiBot) pickRandomAiOpponent('random');
         const diffKey = aiDifficulty === 'easy' ? 'diffEasy' : aiDifficulty === 'medium' ? 'diffMedium' : 'diffHard';
-        el.textContent = t('subtitleAi', { diff: t(diffKey) });
+        el.textContent = `${getAiDisplayName()} · ${t(diffKey)}`;
       } else if (mode === 'online') {
         el.textContent = t('subtitleOnline', { code: onlineRoom?.code || '' });
       } else {
@@ -3835,23 +3859,223 @@
     // =========================================================================
     let vsIntroTimer = null;
 
+    const COUNTRY_FLAG_SVG = {
+      US: '<rect width="24" height="24" fill="#b91c1c"/><rect y="3" width="24" height="3" fill="#fff"/><rect y="9" width="24" height="3" fill="#fff"/><rect y="15" width="24" height="3" fill="#fff"/><rect y="21" width="24" height="3" fill="#fff"/><rect width="12" height="12" fill="#1e3a8a"/><circle cx="4" cy="4" r="1" fill="#fff"/><circle cx="8" cy="4" r="1" fill="#fff"/><circle cx="6" cy="7" r="1" fill="#fff"/><circle cx="4" cy="9" r="1" fill="#fff"/><circle cx="8" cy="9" r="1" fill="#fff"/>',
+      GB: '<rect width="24" height="24" fill="#1e3a8a"/><path d="M0 0L24 24M24 0L0 24" stroke="#fff" stroke-width="4"/><path d="M0 0L24 24M24 0L0 24" stroke="#dc2626" stroke-width="2"/><path d="M12 0V24M0 12H24" stroke="#fff" stroke-width="6"/><path d="M12 0V24M0 12H24" stroke="#dc2626" stroke-width="3.2"/>',
+      EG: '<rect width="24" height="8" fill="#ce1126"/><rect y="8" width="24" height="8" fill="#ffffff"/><rect y="16" width="24" height="8" fill="#111111"/><circle cx="12" cy="12" r="2.2" fill="#c09300"/>',
+      SA: '<rect width="24" height="24" fill="#006c35"/><rect x="5" y="14" width="14" height="2" rx="1" fill="#fff"/><rect x="7" y="8" width="10" height="3" rx="1" fill="#fff"/>',
+      FR: '<rect width="8" height="24" fill="#1d4ed8"/><rect x="8" width="8" height="24" fill="#ffffff"/><rect x="16" width="8" height="24" fill="#dc2626"/>',
+      ES: '<rect width="24" height="6" fill="#c60b1e"/><rect y="6" width="24" height="12" fill="#ffc400"/><rect y="18" width="24" height="6" fill="#c60b1e"/><circle cx="8" cy="12" r="2.3" fill="#c60b1e"/>',
+      DE: '<rect width="24" height="8" fill="#111111"/><rect y="8" width="24" height="8" fill="#dd0000"/><rect y="16" width="24" height="8" fill="#ffce00"/>',
+      TR: '<rect width="24" height="24" fill="#e30a17"/><circle cx="10.5" cy="12" r="5" fill="#fff"/><circle cx="12" cy="12" r="4" fill="#e30a17"/><circle cx="16.5" cy="12" r="1.7" fill="#fff"/>',
+      BR: '<rect width="24" height="24" fill="#009c3b"/><polygon points="12,3 22,12 12,21 2,12" fill="#ffdf00"/><circle cx="12" cy="12" r="4.2" fill="#002776"/>',
+      JP: '<rect width="24" height="24" fill="#ffffff"/><circle cx="12" cy="12" r="5.5" fill="#bc002d"/>',
+      KR: '<rect width="24" height="24" fill="#ffffff"/><circle cx="12" cy="12" r="5.5" fill="#cd2e3a"/><path d="M6.5 12a5.5 5.5 0 0 0 11 0z" fill="#0047a0"/>',
+      RU: '<rect width="24" height="8" fill="#ffffff"/><rect y="8" width="24" height="8" fill="#0039a6"/><rect y="16" width="24" height="8" fill="#d52b1e"/>',
+      CN: '<rect width="24" height="24" fill="#de2910"/><circle cx="6.5" cy="7" r="2.6" fill="#ffde00"/><circle cx="11" cy="4.5" r="0.9" fill="#ffde00"/><circle cx="12.5" cy="7" r="0.9" fill="#ffde00"/><circle cx="11" cy="9.5" r="0.9" fill="#ffde00"/>'
+    };
+
+    const AI_OPPONENTS = [
+      { id: 'us_liam', name: 'Liam Carter', country: 'USA', cc: 'US', flag: '🇺🇸', lang: 'en', skill: 'easy', elo: 890, bg1: '#1e3a8a', bg2: '#7f1d1d', skin: '#f1c27d', hair: '#5c3c24', shirt: '#1d4ed8', style: 'short', glasses: false, beard: false },
+      { id: 'us_ethan', name: 'Ethan Brooks', country: 'USA', cc: 'US', flag: '🇺🇸', lang: 'en', skill: 'medium', elo: 1320, bg1: '#172554', bg2: '#991b1b', skin: '#e0ac69', hair: '#271811', shirt: '#b91c1c', style: 'quiff', glasses: true, beard: false },
+      { id: 'us_mason', name: 'Mason Reed', country: 'USA', cc: 'US', flag: '🇺🇸', lang: 'en', skill: 'hard', elo: 1760, bg1: '#1e293b', bg2: '#7f1d1d', skin: '#8d5524', hair: '#111827', shirt: '#1e3a8a', style: 'fade', glasses: false, beard: true },
+      { id: 'gb_oliver', name: 'Oliver Bennett', country: 'UK', cc: 'GB', flag: '🇬🇧', lang: 'en', skill: 'easy', elo: 940, bg1: '#1e3a8a', bg2: '#991b1b', skin: '#ffdbac', hair: '#7c4d2b', shirt: '#1e40af', style: 'part', glasses: false, beard: false },
+      { id: 'gb_arthur', name: 'Arthur Pendelton', country: 'UK', cc: 'GB', flag: '🇬🇧', lang: 'en', skill: 'medium', elo: 1410, bg1: '#0f172a', bg2: '#7f1d1d', skin: '#f1c27d', hair: '#6b7280', shirt: '#7f1d1d', style: 'short', glasses: true, beard: true },
+      { id: 'eg_youssef', name: 'يوسف المصري', country: 'Egypt', cc: 'EG', flag: '🇪🇬', lang: 'ar', skill: 'easy', elo: 910, bg1: '#7f1d1d', bg2: '#1f2937', skin: '#d2996c', hair: '#18181b', shirt: '#111827', style: 'short', glasses: false, beard: false },
+      { id: 'eg_omar', name: 'عمر المنصور', country: 'Egypt', cc: 'EG', flag: '🇪🇬', lang: 'ar', skill: 'medium', elo: 1360, bg1: '#991b1b', bg2: '#111827', skin: '#c68642', hair: '#171717', shirt: '#991b1b', style: 'fade', glasses: false, beard: true },
+      { id: 'sa_faisal', name: 'فيصل الحربي', country: 'Saudi Arabia', cc: 'SA', flag: '🇸🇦', lang: 'ar', skill: 'medium', elo: 1420, bg1: '#064e3b', bg2: '#14532d', skin: '#c68642', hair: '#111111', shirt: '#065f46', style: 'short', glasses: false, beard: true },
+      { id: 'fr_lucas', name: 'Lucas Dubois', country: 'France', cc: 'FR', flag: '🇫🇷', lang: 'fr', skill: 'easy', elo: 870, bg1: '#1d4ed8', bg2: '#991b1b', skin: '#ffdbac', hair: '#4a3728', shirt: '#1e40af', style: 'curly', glasses: false, beard: false },
+      { id: 'fr_claire', name: 'Claire Moreau', country: 'France', cc: 'FR', flag: '🇫🇷', lang: 'fr', skill: 'medium', elo: 1340, bg1: '#1e3a8a', bg2: '#be123c', skin: '#f1c27d', hair: '#3b2214', shirt: '#be123c', style: 'bob', glasses: false, beard: false },
+      { id: 'es_carlos', name: 'Carlos Mendoza', country: 'Spain', cc: 'ES', flag: '🇪🇸', lang: 'es', skill: 'easy', elo: 950, bg1: '#991b1b', bg2: '#b45309', skin: '#e0ac69', hair: '#18181b', shirt: '#b91c1c', style: 'quiff', glasses: false, beard: false },
+      { id: 'es_sofia', name: 'Sofía Navarro', country: 'Spain', cc: 'ES', flag: '🇪🇸', lang: 'es', skill: 'medium', elo: 1390, bg1: '#b91c1c', bg2: '#ca8a04', skin: '#f1c27d', hair: '#271811', shirt: '#991b1b', style: 'bob', glasses: true, beard: false },
+      { id: 'de_hannah', name: 'Hannah Becker', country: 'Germany', cc: 'DE', flag: '🇩🇪', lang: 'de', skill: 'easy', elo: 920, bg1: '#1f2937', bg2: '#991b1b', skin: '#ffdbac', hair: '#9a6b3b', shirt: '#374151', style: 'bob', glasses: false, beard: false },
+      { id: 'de_lukas', name: 'Lukas Weber', country: 'Germany', cc: 'DE', flag: '🇩🇪', lang: 'de', skill: 'medium', elo: 1440, bg1: '#111827', bg2: '#b45309', skin: '#ffdbac', hair: '#b78b4b', shirt: '#1f2937', style: 'part', glasses: true, beard: false },
+      { id: 'tr_emre', name: 'Emre Yılmaz', country: 'Turkey', cc: 'TR', flag: '🇹🇷', lang: 'tr', skill: 'easy', elo: 930, bg1: '#b91c1c', bg2: '#7f1d1d', skin: '#e0ac69', hair: '#1c1917', shirt: '#dc2626', style: 'short', glasses: false, beard: true },
+      { id: 'tr_deniz', name: 'Deniz Kaya', country: 'Turkey', cc: 'TR', flag: '🇹🇷', lang: 'tr', skill: 'medium', elo: 1370, bg1: '#991b1b', bg2: '#450a0a', skin: '#f1c27d', hair: '#292524', shirt: '#991b1b', style: 'fade', glasses: false, beard: false },
+      { id: 'br_mateus', name: 'Mateus Silva', country: 'Brazil', cc: 'BR', flag: '🇧🇷', lang: 'pt', skill: 'easy', elo: 880, bg1: '#15803d', bg2: '#a16207', skin: '#c68642', hair: '#18181b', shirt: '#15803d', style: 'curly', glasses: false, beard: false },
+      { id: 'br_gabriel', name: 'Gabriel Costa', country: 'Brazil', cc: 'BR', flag: '🇧🇷', lang: 'pt', skill: 'medium', elo: 1330, bg1: '#166534', bg2: '#1e3a8a', skin: '#8d5524', hair: '#111111', shirt: '#ca8a04', style: 'fade', glasses: false, beard: true },
+      { id: 'jp_haruka', name: 'Haruka Tanaka', country: 'Japan', cc: 'JP', flag: '🇯🇵', lang: 'ja', skill: 'easy', elo: 960, bg1: '#1e293b', bg2: '#9f1239', skin: '#f5cfa0', hair: '#1c1917', shirt: '#be123c', style: 'bob', glasses: false, beard: false },
+      { id: 'jp_kenji', name: 'Kenji Sato', country: 'Japan', cc: 'JP', flag: '🇯🇵', lang: 'ja', skill: 'medium', elo: 1460, bg1: '#0f172a', bg2: '#881337', skin: '#f5cfa0', hair: '#171717', shirt: '#1e293b', style: 'part', glasses: true, beard: false },
+      { id: 'kr_minjun', name: 'Min-jun Park', country: 'South Korea', cc: 'KR', flag: '🇰🇷', lang: 'ko', skill: 'medium', elo: 1430, bg1: '#1e3a8a', bg2: '#991b1b', skin: '#f5cfa0', hair: '#18181b', shirt: '#1d4ed8', style: 'part', glasses: false, beard: false },
+      { id: 'ru_ivan', name: 'Ivan Sokolov', country: 'Russia', cc: 'RU', flag: '🇷🇺', lang: 'ru', skill: 'medium', elo: 1450, bg1: '#1e3a8a', bg2: '#991b1b', skin: '#ffdbac', hair: '#4a3728', shirt: '#334155', style: 'part', glasses: false, beard: false },
+      { id: 'ru_dmitry', name: 'Dmitry Volkov', country: 'Russia', cc: 'RU', flag: '🇷🇺', lang: 'ru', skill: 'hard', elo: 1820, bg1: '#0f172a', bg2: '#7f1d1d', skin: '#ffdbac', hair: '#6b5344', shirt: '#1e3a8a', style: 'short', glasses: true, beard: true },
+      { id: 'cn_lin', name: 'Lin Chen', country: 'China', cc: 'CN', flag: '🇨🇳', lang: 'zh', skill: 'easy', elo: 940, bg1: '#991b1b', bg2: '#92400e', skin: '#f1c27d', hair: '#18181b', shirt: '#dc2626', style: 'bob', glasses: false, beard: false },
+      { id: 'cn_wei', name: 'Wei Zhang', country: 'China', cc: 'CN', flag: '🇨🇳', lang: 'zh', skill: 'hard', elo: 1790, bg1: '#7f1d1d', bg2: '#78350f', skin: '#f1c27d', hair: '#171717', shirt: '#b91c1c', style: 'short', glasses: true, beard: false }
+    ];
+
+    const AI_NATIVE_CHAT = {
+      en: {
+        greet: ['Hey! Good luck and have a great game 👋', 'Hello! Ready for a fun chess match? ♟️', 'Good luck! Let the best player win!'],
+        compliment: ['Nice move! That caught my eye 👏', 'Sharp play! You know your tactics.', 'Well played! That makes things interesting 🔥'],
+        thinking: ['Hmm, let me think about this position... 🤔', 'Interesting setup, calculating my response...', 'Give me a moment to look closely here.'],
+        general: ['Enjoying this game so far! ♟️', 'Nice rhythm! Keep going.', 'Watch out, this position is heating up 🔥']
+      },
+      ar: {
+        greet: ['أهلاً بك! بالتوفيق في هذه المباراة 👋', 'مرحباً! أتمنى لك مباراة ممتعة وقوية ♟️', 'حظاً موفقاً! لنستمتع بالشطرنج!'],
+        compliment: ['نقلة ذكية وجميلة جداً 👏', 'لعب قوي ما شاء الله! أحسنت.', 'حركة رائعة، زادت المباراة متعة 🔥'],
+        thinking: ['همم، دعني أفكر في الرد المناسب... 🤔', 'وضعية مثيرة، أحسب الخطوة القادمة...', 'لحظة واحدة لأراجع الرقعة جيداً.'],
+        general: ['مباراة ممتعة جداً حتى الآن! ♟️', 'أداء ممتاز، واصل اللعب!', 'انتبه للمركز الآن، الأمور تزداد حماساً 🔥']
+      },
+      fr: {
+        greet: ['Salut ! Bonne chance pour cette partie 👋', 'Bonjour ! Prêt pour une belle partie ? ♟️', 'Bonne chance et bon jeu !'],
+        compliment: ['Joli coup ! Très bien joué 👏', 'Quelle précision ! Coup intéressant.', 'Bien vu ! La partie devient passionnante 🔥'],
+        thinking: ['Hmm, je réfléchis à mon prochain coup... 🤔', 'Position intéressante, je calcule...', 'Un instant, j’analyse l’échiquier.'],
+        general: ['Super partie jusqu’ici ! ♟️', 'Beau rythme, continuons !', 'Attention au centre, ça chauffe 🔥']
+      },
+      es: {
+        greet: ['¡Hola! ¡Buena suerte en la partida! 👋', '¡Saludos! Disfrutemos un buen ajedrez ♟️', '¡Mucha suerte! Que gane el mejor.'],
+        compliment: ['¡Buena jugada! Muy astuto 👏', '¡Gran movimiento! Me haces pensar.', '¡Excelente! La partida se pone intensa 🔥'],
+        thinking: ['Hmm, déjame analizar esta posición... 🤔', 'Interesante jugada, estoy calculando...', 'Un segundo, revisando mis opciones.'],
+        general: ['¡Qué partida tan entretenida! ♟️', 'Buen ritmo, sigamos adelante.', 'Cuidado con esa diagonal 😉']
+      },
+      de: {
+        greet: ['Hallo! Viel Glück für diese Partie 👋', 'Hi! Auf ein spannendes Schachspiel ♟️', 'Viel Erfolg! Möge der Bessere gewinnen.'],
+        compliment: ['Starker Zug! Gut gesehen 👏', 'Clever gespielt! Das wird spannend.', 'Klasse! Eine echte Herausforderung 🔥'],
+        thinking: ['Hmm, ich überlege noch... 🤔', 'Interessante Stellung, ich rechne kurz...', 'Einen Moment, ich prüfe meinen Plan.'],
+        general: ['Macht richtig Spaß bis jetzt! ♟️', 'Gutes Tempo! Weiter so.', 'Die Stellung wird immer heißer 🔥']
+      },
+      tr: {
+        greet: ['Merhaba! İyi şanslar, güzel bir oyun olsun 👋', 'Selam! Keyifli bir satranç maçı dilerim ♟️', 'Başarılar! İyi oynayan kazansın.'],
+        compliment: ['Çok iyi hamle! Tebrikler 👏', 'Keskin bir oyun! Beni düşündürdün.', 'Harika hamle! Oyun kızışıyor 🔥'],
+        thinking: ['Hmm, bu konumu biraz düşüneyim... 🤔', 'İlginç bir durum, hesaplıyorum...', 'Bir saniye, en iyi yanıtı arıyorum.'],
+        general: ['Şu ana kadar harika bir maç! ♟️', 'Güzel tempo, devam edelim.', 'Merkeze dikkat, oyun ısınıyor 🔥']
+      },
+      pt: {
+        greet: ['Olá! Boa sorte na partida 👋', 'Oi! Vamos jogar um ótimo xadrez ♟️', 'Boa sorte! Que vença o melhor.'],
+        compliment: ['Belo lance! Muito bem jogado 👏', 'Jogada inteligente! Gostei disso.', 'Excelente! O jogo está ficando ótimo 🔥'],
+        thinking: ['Hmm, deixe-me pensar nessa posição... 🤔', 'Posição interessante, calculando...', 'Só um instante, analisando o tabuleiro.'],
+        general: ['Partida muito divertida até agora! ♟️', 'Bom ritmo! Vamos continuar.', 'Atenção no centro, está esquentando 🔥']
+      },
+      ja: {
+        greet: ['こんにちは！よろしくお願いします 👋', '良い対局にしましょう！♟️', 'よろしくお願いします、頑張りましょう！'],
+        compliment: ['素晴らしい一手ですね！👏', '鋭い手です！よく見えていますね。', 'ナイスムーブ！面白くなってきました 🔥'],
+        thinking: ['うーん、少し考えさせてください… 🤔', '興味深い局面ですね、読んでいます…', '次の一手を慎重に考えています。'],
+        general: ['ここまで楽しい対局ですね！♟️', '良いペースですね！', 'ここからが勝負どころですね 🔥']
+      },
+      ko: {
+        greet: ['안녕하세요! 좋은 경기 하세요 👋', '반갑습니다! 즐거운 체스 한 판 둡시다 ♟️', '행운을 빕니다! 멋진 대국 기대할게요.'],
+        compliment: ['좋은 수네요! 정말 날카롭습니다 👏', '멋진 플레이입니다! 고민되네요.', '훌륭해요! 경기가 아주 흥미로워졌어요 🔥'],
+        thinking: ['음, 이 포지션을 좀 생각해 볼게요... 🤔', '흥미로운 수네요, 다음 수를 계산 중입니다...', '잠시만요, 보드를 살펴보고 있어요.'],
+        general: ['지금까지 정말 재밌는 경기네요! ♟️', '좋은 흐름입니다! 계속 가시죠.', '이제부터가 진짜 승부처네요 🔥']
+      },
+      ru: {
+        greet: ['Привет! Удачи в этой партии 👋', 'Здравствуй! Сыграем отличную партию ♟️', 'Удачи за доской! Пусть победит сильнейший.'],
+        compliment: ['Сильный ход! Отлично сыграно 👏', 'Хитрая задумка! Заставил задуматься.', 'Браво! Партия становится жаркой 🔥'],
+        thinking: ['Хм, дай-ка подумать над позицией... 🤔', 'Интересно, просчитываю варианты...', 'Секунду, оцениваю лучший ответ.'],
+        general: ['Отличная партия пока получается! ♟️', 'Хороший темп, продолжаем!', 'Внимание в центре, позиция обостряется 🔥']
+      },
+      zh: {
+        greet: ['你好！祝你这局好运 👋', '嗨！一起来下盘精彩的国际象棋吧 ♟️', '祝你好运，享受这场比赛！'],
+        compliment: ['走得真妙！非常精彩的一步 👏', '好棋！这一步很有威胁。', '太棒了！局势越来越精彩了 🔥'],
+        thinking: ['嗯，让我仔细想想这个局面… 🤔', '有意思的走法，我正在计算应对…', '稍等一下，我在看接下来的变化。'],
+        general: ['到目前为止下得非常开心！♟️', '节奏不错，继续加油！', '中局战斗越来越激烈了 🔥']
+      }
+    };
+
+    function makeBotAvatarSvg(bot) {
+      const flagInner = COUNTRY_FLAG_SVG[bot.cc] || COUNTRY_FLAG_SVG.US;
+      let hairPath = '';
+      if (bot.style === 'bob') {
+        hairPath = `<path d="M22 46c0-20 12-30 26-30s26 10 26 30v14c-4-4-7-8-8-14-6 3-30 3-36 0-1 6-4 10-8 14z" fill="${bot.hair}"/>`;
+      } else if (bot.style === 'curly') {
+        hairPath = `<path d="M24 44c-3-16 9-28 24-28s27 12 24 28c-3-8-10-12-24-12s-21 4-24 12z" fill="${bot.hair}"/><circle cx="30" cy="28" r="7" fill="${bot.hair}"/><circle cx="48" cy="22" r="8" fill="${bot.hair}"/><circle cx="65" cy="28" r="7" fill="${bot.hair}"/>`;
+      } else if (bot.style === 'quiff') {
+        hairPath = `<path d="M25 45c0-18 11-29 25-31 12-2 22 9 21 31-4-10-14-14-23-13-10 1-18 5-23 13z" fill="${bot.hair}"/>`;
+      } else if (bot.style === 'part') {
+        hairPath = `<path d="M25 46c0-19 10-29 23-29s23 10 23 29c-4-9-11-13-22-14-11-1-19 5-24 14z" fill="${bot.hair}"/>`;
+      } else if (bot.style === 'fade') {
+        hairPath = `<path d="M27 42c1-15 10-24 21-24s20 9 21 24c-5-7-11-9-21-9s-16 2-21 9z" fill="${bot.hair}"/>`;
+      } else {
+        hairPath = `<path d="M26 44c0-16 10-26 22-26s22 10 22 26c-4-8-11-11-22-11s-18 3-22 11z" fill="${bot.hair}"/>`;
+      }
+      const glassesSvg = bot.glasses
+        ? `<rect x="33" y="44" width="12" height="8" rx="3" fill="none" stroke="#1e293b" stroke-width="1.8"/><rect x="51" y="44" width="12" height="8" rx="3" fill="none" stroke="#1e293b" stroke-width="1.8"/><line x1="45" y1="48" x2="51" y2="48" stroke="#1e293b" stroke-width="1.8"/>`
+        : '';
+      const beardSvg = bot.beard
+        ? `<path d="M32 52c2 11 9 16 16 16s14-5 16-16c-3 5-8 8-16 8s-13-3-16-8z" fill="${bot.hair}" opacity="0.88"/>`
+        : '';
+      const uid = bot.id.replace(/[^a-z0-9]/gi, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bot.bg1}"/><stop offset="100%" stop-color="${bot.bg2}"/></linearGradient><clipPath id="c${uid}"><circle cx="76" cy="76" r="14"/></clipPath></defs><circle cx="48" cy="48" r="46" fill="url(#g${uid})"/><path d="M18 92c3-16 15-24 30-24s27 8 30 24z" fill="${bot.shirt}"/><path d="M40 68l8 10 8-10" fill="#f8fafc" opacity="0.9"/><rect x="42" y="59" width="12" height="12" rx="5" fill="${bot.skin}"/><circle cx="48" cy="47" r="18" fill="${bot.skin}"/>${hairPath}${beardSvg}<circle cx="40" cy="48" r="2.1" fill="#1e293b"/><circle cx="56" cy="48" r="2.1" fill="#1e293b"/>${glassesSvg}<path d="M43 56c3 2.5 7 2.5 10 0" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/><circle cx="76" cy="76" r="15.5" fill="#121417"/><g clip-path="url(#c${uid})" transform="translate(64,64) scale(1)">${flagInner}</g></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    let currentAiBot = null;
+    let lastAiBotId = '';
+    let aiBotGreetedMatch = false;
+
+    function pickRandomAiOpponent(requestedDiff = 'random') {
+      let pool = AI_OPPONENTS;
+      if (requestedDiff === 'easy' || requestedDiff === 'medium' || requestedDiff === 'hard') {
+        pool = AI_OPPONENTS.filter(b => b.skill === requestedDiff);
+      } else {
+        pool = AI_OPPONENTS.filter(b => b.skill === 'easy' || b.skill === 'medium');
+      }
+      const candidates = pool.filter(b => b.id !== lastAiBotId);
+      const list = candidates.length ? candidates : pool;
+      const picked = list[Math.floor(Math.random() * list.length)];
+      lastAiBotId = picked.id;
+      currentAiBot = {
+        ...picked,
+        avatarUrl: makeBotAvatarSvg(picked)
+      };
+      aiDifficulty = currentAiBot.skill;
+      aiBotGreetedMatch = false;
+      return currentAiBot;
+    }
+
+    function getAiDisplayName() {
+      if (!currentAiBot) pickRandomAiOpponent('random');
+      return `${currentAiBot.flag} ${currentAiBot.name}`;
+    }
+
+    function getAiNativeReply(userText = '') {
+      if (!currentAiBot) pickRandomAiOpponent('random');
+      const bank = AI_NATIVE_CHAT[currentAiBot.lang] || AI_NATIVE_CHAT.en;
+      const lower = String(userText || '').toLowerCase();
+      let bucket = bank.general;
+      if (/(بالتوفيق|مرحب|اهلا|أهلا|سلام|hello|hi|hey|luck|gl|👋|salut|hola|hallo|merhaba|olá|привет|안녕|こんに|你好)/i.test(lower)) {
+        bucket = bank.greet;
+      } else if (/(قوي|رائع|ممتاز|حلو|جميل|ممتع|nice|good|great|sharp|bravo|👏|🔥|супер|すごい|멋져|harika)/i.test(lower)) {
+        bucket = bank.compliment;
+      } else if (/(افكر|أفكر|think|hmm|🤔|calcul|überleg|düşün)/i.test(lower)) {
+        bucket = bank.thinking;
+      }
+      return bucket[Math.floor(Math.random() * bucket.length)];
+    }
+
+    function scheduleBotGreeting() {
+      if (mode !== 'ai' || aiBotGreetedMatch || !currentAiBot) return;
+      aiBotGreetedMatch = true;
+      const botSnapshotId = currentAiBot.id;
+      setTimeout(() => {
+        if (!isAuthenticated || mode !== 'ai' || !currentAiBot || currentAiBot.id !== botSnapshotId) return;
+        const bank = AI_NATIVE_CHAT[currentAiBot.lang] || AI_NATIVE_CHAT.en;
+        const msg = bank.greet[Math.floor(Math.random() * bank.greet.length)];
+        appendChatMessage(getAiDisplayName(), msg, false);
+      }, 2800 + Math.floor(Math.random() * 900));
+    }
+
     function getMatchParticipants() {
-      const diffKey = aiDifficulty === 'easy' ? 'diffEasy' : aiDifficulty === 'medium' ? 'diffMedium' : 'diffHard';
       const myName = mode === 'offline' ? `${userProfile.displayName} (1)` : userProfile.displayName;
       const myAvatar = userProfile.avatarUrl || '';
       const myCol = mode === 'offline' ? 'w' : playerColor;
 
+      if (mode === 'ai' && !currentAiBot) pickRandomAiOpponent('random');
       const oppName = mode === 'ai'
-        ? t('aiNameFull', { diff: t(diffKey) })
+        ? getAiDisplayName()
         : mode === 'offline'
           ? t('player2')
           : (onlineRoom?.opponentName || t('opponentDefault'));
-      const oppAvatar = mode === 'online' ? (onlineRoom?.opponentAvatar || '') : '';
+      const oppAvatar = mode === 'ai'
+        ? (currentAiBot?.avatarUrl || '')
+        : mode === 'online'
+          ? (onlineRoom?.opponentAvatar || '')
+          : '';
       const oppCol = myCol === 'w' ? 'b' : 'w';
 
       return {
         p1: { name: myName, avatar: myAvatar, color: myCol, fallbackIcon: myCol === 'w' ? '♔' : '♚' },
-        p2: { name: oppName, avatar: oppAvatar, color: oppCol, fallbackIcon: mode === 'ai' ? '🤖' : (oppCol === 'w' ? '♔' : '♚') }
+        p2: { name: oppName, avatar: oppAvatar, color: oppCol, fallbackIcon: mode === 'ai' ? (currentAiBot?.flag || '♟️') : (oppCol === 'w' ? '♔' : '♚') }
       };
     }
 
@@ -4255,7 +4479,7 @@
       }
       if (
         /^data:image\/svg\+xml;charset=UTF-8,/i.test(s) &&
-        s.length <= 2000 &&
+        s.length <= 6000 &&
         !/script|onload|onerror|javascript:|foreignObject|<iframe/i.test(s)
       ) {
         return s;
@@ -4755,9 +4979,8 @@
       else if (myResult === "loss") { userProfile.losses++; userProfile.elo = Math.max(400, userProfile.elo - 10); }
       else { userProfile.draws++; }
 
-      const diffKey = aiDifficulty === "easy" ? "diffEasy" : aiDifficulty === "medium" ? "diffMedium" : "diffHard";
       const oppName = mode === "ai"
-        ? t("aiNameFull", { diff: t(diffKey) })
+        ? getAiDisplayName()
         : (onlineRoom?.opponentName || t("onlineFriendDefault"));
 
       userProfile.records.unshift({
@@ -4804,7 +5027,7 @@
     let blackTimeMs = 600000;
     let clockInterval = null;
 
-    let setupDiff = 'medium';
+    let setupDiff = 'random';
     let setupColor = 'w';
     let setupTime = 600;
 
@@ -4911,9 +5134,18 @@
 
     function triggerAIMove() {
       if (!isAuthenticated || mode !== 'ai' || gameOver || chess.turn() === playerColor) return;
+      if (!currentAiBot) pickRandomAiOpponent('random');
       isAiThinking = true;
       updateControls();
-      showStatus(t('aiThinking'));
+      showStatus(t('aiThinkingNamed', { name: getAiDisplayName() }));
+
+      const moveCount = chess.history().length;
+      const baseDelay = aiDifficulty === 'easy'
+        ? 1650 + Math.floor(Math.random() * 1400)
+        : aiDifficulty === 'medium'
+          ? 2100 + Math.floor(Math.random() * 1600)
+          : 2500 + Math.floor(Math.random() * 1700);
+      const thinkMs = moveCount < 2 ? Math.min(baseDelay, 1900) : baseDelay;
 
       setTimeout(() => {
         if (!isAuthenticated || gameOver || chess.turn() === playerColor) {
@@ -4924,24 +5156,37 @@
         const moves = chess.moves({ verbose: true });
         if (moves.length === 0) { isAiThinking = false; return; }
 
+        const isMax = chess.turn() === 'w';
         let chosen = moves[Math.floor(Math.random() * moves.length)];
-        if (aiDifficulty !== 'easy') {
+
+        if (aiDifficulty === 'easy') {
+          const scored = moves.map(mv => {
+            chess.move(mv);
+            const ev = evaluateBoard(chess) + (Math.random() * 140 - 70);
+            chess.undo();
+            return { mv, ev };
+          });
+          scored.sort((a, b) => isMax ? (b.ev - a.ev) : (a.ev - b.ev));
+          const topPool = scored.slice(0, Math.min(4, scored.length));
+          chosen = topPool[Math.floor(Math.random() * topPool.length)].mv;
+        } else {
           const depth = aiDifficulty === 'hard' ? 2 : 1;
-          const isMax = chess.turn() === 'w';
-          let bestVal = isMax ? -Infinity : Infinity;
+          const scored = [];
           for (const mv of moves) {
             chess.move(mv);
             const val = minimax(chess, depth, -Infinity, Infinity, !isMax);
             chess.undo();
-            if ((isMax && val > bestVal) || (!isMax && val < bestVal)) {
-              bestVal = val;
-              chosen = mv;
-            }
+            scored.push({ mv, val });
           }
+          scored.sort((a, b) => isMax ? (b.val - a.val) : (a.val - b.val));
+          const bestScore = scored[0].val;
+          const closeTop = scored.filter(x => Math.abs(x.val - bestScore) <= (aiDifficulty === 'hard' ? 12 : 35));
+          chosen = closeTop[Math.floor(Math.random() * closeTop.length)].mv;
         }
+
         isAiThinking = false;
         executeMove(chosen.from, chosen.to, chosen.promotion || 'q', false);
-      }, 360);
+      }, thinkMs);
     }
 
     function executeMove(from, to, promotion, isRemote = false) {
@@ -5357,7 +5602,7 @@
             <span>${escapeHtml(sender)}</span>
             <span class="text-slate-500 font-normal">${time}</span>
           </div>
-          <p class="mt-0.5 break-words leading-relaxed">${escapeHtml(text)}</p>
+          <p dir="auto" class="mt-0.5 break-words leading-relaxed">${escapeHtml(text)}</p>
         </div>
       `;
       box.appendChild(wrap);
@@ -5394,10 +5639,15 @@
       if (mode === 'online' && dataConn && dataConn.open) {
         dataConn.send({ type: 'chat', sender: userProfile.displayName, text });
       } else if (mode === 'ai') {
+        if (!currentAiBot) pickRandomAiOpponent('random');
+        const botSnapshotId = currentAiBot.id;
+        const botNameSnapshot = getAiDisplayName();
+        const replyText = getAiNativeReply(text);
+        const replyDelay = 950 + Math.floor(Math.random() * 1050);
         setTimeout(() => {
-          const replies = [t('aiReply1'), t('aiReply2'), t('aiReply3')];
-          appendChatMessage(t('aiShort'), replies[Math.floor(Math.random() * replies.length)], false);
-        }, 500);
+          if (mode !== 'ai' || !currentAiBot || currentAiBot.id !== botSnapshotId) return;
+          appendChatMessage(botNameSnapshot, replyText, false);
+        }, replyDelay);
       }
     }
 
@@ -5583,37 +5833,43 @@
       const bottomColor = orientation;
       const isBottomMe = bottomColor === playerColor || mode === 'offline';
 
+      if (mode === 'ai' && !currentAiBot) pickRandomAiOpponent('random');
       const diffKey = aiDifficulty === 'easy' ? 'diffEasy' : aiDifficulty === 'medium' ? 'diffMedium' : 'diffHard';
       const oppName = mode === 'ai'
-        ? t('aiNameFull', { diff: t(diffKey) })
+        ? getAiDisplayName()
         : mode === 'offline' ? t('player2') : (onlineRoom?.opponentName || t('opponentDefault'));
       const oppElo = mode === 'ai'
-        ? (aiDifficulty === 'easy' ? 900 : aiDifficulty === 'medium' ? 1350 : 1750)
+        ? (currentAiBot?.elo || 1350)
         : (onlineRoom?.opponentElo || 1200);
+      const oppAvatar = mode === 'ai'
+        ? (currentAiBot?.avatarUrl || '')
+        : (onlineRoom?.opponentAvatar || '');
 
       const myDisplayName = userProfile.displayName || t('playerDefault');
       document.getElementById('topName').textContent = isBottomMe ? oppName : myDisplayName;
       document.getElementById('topBadge').textContent = isBottomMe
-        ? (mode === 'ai' ? 'AI' : mode === 'offline' ? t('localBadge') : t('onlineBadge'))
+        ? (mode === 'ai' ? t(diffKey) : mode === 'offline' ? t('localBadge') : t('onlineBadge'))
         : (topColor === 'w' ? t('whiteWord') : t('blackWord'));
       document.getElementById('topElo').textContent = isBottomMe ? oppElo : userProfile.elo;
 
-      const topAvatarUrl = isBottomMe ? onlineRoom?.opponentAvatar : userProfile.avatarUrl;
+      const topAvatarUrl = isBottomMe ? oppAvatar : userProfile.avatarUrl;
       const topImg = document.getElementById('topAvatarImg');
       const topFb = document.getElementById('topAvatarFallback');
       if (topAvatarUrl) { topImg.src = topAvatarUrl; topImg.classList.remove("hidden"); topFb.classList.add("hidden"); }
-      else { topImg.classList.add("hidden"); topFb.classList.remove("hidden"); topFb.textContent = isBottomMe ? (mode === 'ai' ? 'AI' : '2') : t('youShort'); }
+      else { topImg.classList.add("hidden"); topFb.classList.remove("hidden"); topFb.textContent = isBottomMe ? (mode === 'ai' ? (currentAiBot?.flag || 'AI') : '2') : t('youShort'); }
 
       document.getElementById('bottomName').textContent = isBottomMe
         ? (mode === 'offline' ? `${myDisplayName} (1)` : myDisplayName) : oppName;
-      document.getElementById('bottomBadge').textContent = bottomColor === 'w' ? t('whiteWord') : t('blackWord');
+      document.getElementById('bottomBadge').textContent = isBottomMe
+        ? (bottomColor === 'w' ? t('whiteWord') : t('blackWord'))
+        : (mode === 'ai' ? t(diffKey) : (bottomColor === 'w' ? t('whiteWord') : t('blackWord')));
       document.getElementById('bottomElo').textContent = isBottomMe ? userProfile.elo : oppElo;
 
-      const bottomAvatarUrl = isBottomMe ? userProfile.avatarUrl : onlineRoom?.opponentAvatar;
+      const bottomAvatarUrl = isBottomMe ? userProfile.avatarUrl : oppAvatar;
       const botImg = document.getElementById('bottomAvatarImg');
       const botFb = document.getElementById('bottomAvatarFallback');
       if (bottomAvatarUrl) { botImg.src = bottomAvatarUrl; botImg.classList.remove("hidden"); botFb.classList.add("hidden"); }
-      else { botImg.classList.add("hidden"); botFb.classList.remove("hidden"); botFb.textContent = isBottomMe ? t('youShort') : 'AI'; }
+      else { botImg.classList.add("hidden"); botFb.classList.remove("hidden"); botFb.textContent = isBottomMe ? t('youShort') : (currentAiBot?.flag || 'AI'); }
 
       const captured = computeCaptured();
       document.getElementById('topCaptured').innerHTML = (topColor === 'w' ? captured.byWhite : captured.byBlack).join('');
@@ -5779,7 +6035,7 @@
       onlineRoom = null;
       document.getElementById('roomCodeBadge').classList.add('hidden');
       mode = 'ai';
-      aiDifficulty = setupDiff;
+      pickRandomAiOpponent(setupDiff);
       playerColor = setupColor;
       orientation = playerColor;
       resetMatchBoard();
@@ -5788,9 +6044,10 @@
       startClock();
       renderAll();
       showVsIntro();
+      scheduleBotGreeting();
       showStatus(t('matchStarted'));
       if (playerColor === 'b') {
-        setTimeout(() => triggerAIMove(), 900);
+        setTimeout(() => triggerAIMove(), 2700);
       }
     }
 
@@ -5812,6 +6069,7 @@
     }
 
     // Boot
+    pickRandomAiOpponent('random');
     enableFreeDrag(document.getElementById('myCamBox'), document.getElementById('myCamHeader'));
     enableFreeDrag(document.getElementById('oppCamBox'), document.getElementById('oppCamHeader'));
     enableFreeDrag(document.getElementById('messengerBubble'), document.getElementById('chatBubbleBtn'), true);
@@ -5829,7 +6087,7 @@
         joinRoomByCode(safeInvite);
       } else if (!hasShownInitialVs) {
         hasShownInitialVs = true;
-        setTimeout(() => showVsIntro(), 250);
+        setTimeout(() => { showVsIntro(); scheduleBotGreeting(); }, 250);
       }
     }
 
