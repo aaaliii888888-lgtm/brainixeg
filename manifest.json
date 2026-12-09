@@ -2,7 +2,7 @@
   "id": "/brainixeg/",
   "name": "شطرنج المستر - Master Chess",
   "short_name": "Master Chess",
-  "description": "Master Chess global multiplayer chess arena with AI difficulty levels, private online rooms, live camera & chat, and Supabase cloud ELO rating.",
+  "description": "Master Chess global chess arena with random international opponents, private online rooms, live camera & chat, and Supabase cloud ELO rating.",
   "start_url": "/brainixeg/",
   "scope": "/brainixeg/",
   "display": "standalone",
