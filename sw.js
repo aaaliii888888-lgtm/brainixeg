@@ -1,7 +1,8 @@
-const CACHE_NAME = 'master-chess-pwa-v6';
+const CACHE_NAME = 'master-chess-pwa-v7';
 const APP_SHELL_URLS = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
