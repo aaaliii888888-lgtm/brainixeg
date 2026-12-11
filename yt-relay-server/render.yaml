@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: master-chess-yt-relay
+    runtime: docker
+    plan: free
+    rootDir: yt-relay-server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGIN
+        value: "*"

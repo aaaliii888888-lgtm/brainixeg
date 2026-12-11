@@ -1,0 +1,15 @@
+{
+  "name": "master-chess-yt-relay",
+  "version": "1.0.0",
+  "description": "Lightweight WebSocket-to-RTMPS FFmpeg Relay for Master Chess YouTube Live",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
