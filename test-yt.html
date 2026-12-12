@@ -7826,7 +7826,11 @@
 
     let ytIsStreaming = false;
     let ytBroadcastId = '';
+    let ytStreamId = '';
     let ytLiveChatId = '';
+    let ytHealthTimer = null;
+    let ytRelayKbSent = 0;
+    let ytCorsAvatarCache = new Map();
     let ytWatchUrl = '';
     let ytRelayWs = null;
     let ytMediaRecorder = null;
@@ -8184,6 +8188,22 @@
       ctx.restore();
     }
 
+    function getSafeCorsAvatarImg(imgEl) {
+      if (!imgEl || !imgEl.src || imgEl.classList.contains('hidden')) return null;
+      const src = imgEl.getAttribute('src') || '';
+      if (!src) return null;
+      if (src.startsWith('data:') || src.startsWith('blob:')) return imgEl;
+      const cached = ytCorsAvatarCache.get(src);
+      if (cached) return cached.ok ? cached.img : null;
+      const entry = { img: new Image(), ok: false };
+      entry.img.crossOrigin = 'anonymous';
+      entry.img.onload = () => { entry.ok = true; };
+      entry.img.onerror = () => { entry.ok = false; };
+      entry.img.src = src;
+      ytCorsAvatarCache.set(src, entry);
+      return null;
+    }
+
     function drawPlayerPlate(ctx, x, y, w, h, info, isActiveTurn) {
       ctx.save();
       drawRoundRect(ctx, x, y, w, h, 14);
@@ -8201,8 +8221,17 @@
       ctx.fillStyle = '#252a34';
       ctx.fill();
       ctx.clip();
-      if (info.imgEl && info.imgEl.complete && info.imgEl.naturalWidth > 0) {
-        ctx.drawImage(info.imgEl, avX - avR, avY - avR, avR * 2, avR * 2);
+      const safeAvatar = getSafeCorsAvatarImg(info.imgEl);
+      if (safeAvatar && safeAvatar.complete && safeAvatar.naturalWidth > 0) {
+        try {
+          ctx.drawImage(safeAvatar, avX - avR, avY - avR, avR * 2, avR * 2);
+        } catch (_) {
+          ctx.fillStyle = '#e7c56a';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText((info.name || 'P').slice(0, 1).toUpperCase(), avX, avY);
+        }
       } else {
         ctx.fillStyle = '#e7c56a';
         ctx.font = 'bold 18px sans-serif';
@@ -8496,7 +8525,7 @@
         throw new Error(bJson?.error?.message || 'Failed to create YouTube broadcast');
       }
 
-      const sRes = await fetch('https://www.googleapis.com/youtube/v3/liveStreams?part=snippet,cdn', {
+      const sRes = await fetch('https://www.googleapis.com/youtube/v3/liveStreams?part=snippet,cdn,status', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + ytAccessToken,
@@ -8505,9 +8534,9 @@
         body: JSON.stringify({
           snippet: { title: 'Master Chess Stream - ' + Date.now() },
           cdn: {
-            frameRate: '30fps',
+            frameRate: 'variable',
             ingestionType: 'rtmp',
-            resolution: '720p'
+            resolution: 'variable'
           }
         })
       });
@@ -8530,16 +8559,19 @@
 
       return {
         broadcastId: bJson.id,
+        streamId: sJson.id,
         liveChatId: bJson.snippet?.liveChatId || '',
         streamKey: sJson.cdn?.ingestionInfo?.streamName || '',
+        ingestAddress: sJson.cdn?.ingestionInfo?.ingestionAddress || 'rtmp://a.rtmp.youtube.com/live2',
         watchUrl: 'https://www.youtube.com/watch?v=' + bJson.id
       };
     }
 
-    function openRelaySocket(relayUrl, streamKey) {
+    function openRelaySocket(relayUrl, streamKey, ingestAddress) {
       return new Promise((resolve, reject) => {
         const sep = relayUrl.includes('?') ? '&' : '?';
-        const fullUrl = relayUrl + sep + 'key=' + encodeURIComponent(streamKey);
+        const fullUrl = relayUrl + sep + 'key=' + encodeURIComponent(streamKey) +
+          (ingestAddress ? '&ingest=' + encodeURIComponent(ingestAddress) : '');
         const ws = new WebSocket(fullUrl);
         let settled = false;
 
@@ -8558,6 +8590,12 @@
               settled = true;
               clearTimeout(timeout);
               resolve(ws);
+            } else if (msg.type === 'stats') {
+              ytRelayKbSent = Number(msg.kbSent || 0);
+              const statEl = document.getElementById('ytChatStatusText');
+              if (statEl && ytIsStreaming) {
+                statEl.textContent = '📡 ' + ytRelayKbSent + ' KB';
+              }
             } else if (msg.type === 'error') {
               if (!settled) {
                 settled = true;
@@ -8614,7 +8652,7 @@
         const privacy = document.getElementById('ytPrivacySelect').value || 'public';
         const bc = await createYouTubeBroadcastAndStream(title, privacy);
 
-        ytRelayWs = await openRelaySocket(relayUrl, bc.streamKey);
+        ytRelayWs = await openRelaySocket(relayUrl, bc.streamKey, bc.ingestAddress);
 
         ytOrientationMode = detectBroadcastOrientation();
         if (!ytCanvas) ytCanvas = document.createElement('canvas');
@@ -8624,14 +8662,18 @@
 
         ytIsStreaming = true;
         ytBroadcastId = bc.broadcastId;
+        ytStreamId = bc.streamId;
         ytLiveChatId = bc.liveChatId;
         ytWatchUrl = bc.watchUrl;
+        ytRelayKbSent = 0;
         ytNextPageToken = '';
         ytSeenChatIds.clear();
 
         ensureYtAudioMixer();
-        drawYtBroadcastFrame();
-        ytDrawTimer = setInterval(drawYtBroadcastFrame, 40);
+        try { drawYtBroadcastFrame(); } catch (_) {}
+        ytDrawTimer = setInterval(() => {
+          try { drawYtBroadcastFrame(); } catch (_) {}
+        }, 40);
 
         const videoStream = ytCanvas.captureStream(25);
         const combinedTracks = [
@@ -8655,7 +8697,10 @@
             ytRelayWs.send(ev.data);
           }
         };
-        ytMediaRecorder.start(1000);
+        ytMediaRecorder.onerror = (ev) => {
+          setYtActiveAlert('Recorder error: ' + (ev.error?.message || 'unknown'));
+        };
+        ytMediaRecorder.start(500);
 
         // Update UI to Active Live Chat state
         document.getElementById('ytWatchLink').href = ytWatchUrl;
@@ -8674,7 +8719,9 @@
 
         setYtHeaderBtnActive(true);
         updateYtModalUI();
+        setYtActiveAlert('⏳ جاري إرسال البث إلى يوتيوب وتفعيله تلقائياً...');
         startYtChatPolling();
+        startYtHealthMonitor();
       } catch (err) {
         setYtSetupAlert(err.message || 'Could not start broadcast');
         cleanupYtStreamResources();
@@ -8720,6 +8767,62 @@
 
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
+    }
+
+    function startYtHealthMonitor() {
+      clearInterval(ytHealthTimer);
+      if (!ytIsStreaming || !ytBroadcastId || !ytStreamId) return;
+
+      const checkHealth = async () => {
+        if (!ytIsStreaming || !ytBroadcastId || !ytStreamId) return;
+        try {
+          const [sRes, bRes] = await Promise.all([
+            fetch('https://www.googleapis.com/youtube/v3/liveStreams?part=status&id=' + encodeURIComponent(ytStreamId), {
+              headers: { Authorization: 'Bearer ' + ytAccessToken }
+            }),
+            fetch('https://www.googleapis.com/youtube/v3/liveBroadcasts?part=status&id=' + encodeURIComponent(ytBroadcastId), {
+              headers: { Authorization: 'Bearer ' + ytAccessToken }
+            })
+          ]);
+          const sData = await sRes.json();
+          const bData = await bRes.json();
+          const streamStatus = sData.items?.[0]?.status?.streamStatus || 'created';
+          const lifeCycle = bData.items?.[0]?.status?.lifeCycleStatus || 'created';
+
+          if (lifeCycle === 'live') {
+            setYtActiveAlert('');
+            const statEl = document.getElementById('ytChatStatusText');
+            if (statEl) statEl.textContent = '🔴 مباشر على يوتيوب · ' + ytRelayKbSent + ' KB';
+            return;
+          }
+
+          if (streamStatus === 'active') {
+            setYtActiveAlert('📡 وصل الفيديو ليوتيوب! جاري تحويل البث إلى مباشر...');
+            if (lifeCycle === 'ready') {
+              const tRes = await fetch(
+                'https://www.googleapis.com/youtube/v3/liveBroadcasts/transition?broadcastStatus=live&id=' + encodeURIComponent(ytBroadcastId) + '&part=status',
+                { method: 'POST', headers: { Authorization: 'Bearer ' + ytAccessToken } }
+              );
+              if (!tRes.ok) {
+                await fetch(
+                  'https://www.googleapis.com/youtube/v3/liveBroadcasts/transition?broadcastStatus=testing&id=' + encodeURIComponent(ytBroadcastId) + '&part=status',
+                  { method: 'POST', headers: { Authorization: 'Bearer ' + ytAccessToken } }
+                );
+              }
+            } else if (lifeCycle === 'testing') {
+              await fetch(
+                'https://www.googleapis.com/youtube/v3/liveBroadcasts/transition?broadcastStatus=live&id=' + encodeURIComponent(ytBroadcastId) + '&part=status',
+                { method: 'POST', headers: { Authorization: 'Bearer ' + ytAccessToken } }
+              );
+            }
+          } else {
+            setYtActiveAlert('⏳ جاري ضخ الفيديو ليوتيوب (' + ytRelayKbSent + ' KB) · حالة القناة: ' + streamStatus);
+          }
+        } catch (_) {}
+      };
+
+      checkHealth();
+      ytHealthTimer = setInterval(checkHealth, 3500);
     }
 
     function startYtChatPolling() {
@@ -8815,6 +8918,7 @@
       clearInterval(ytDrawTimer); ytDrawTimer = null;
       clearInterval(ytDurationTimer); ytDurationTimer = null;
       clearTimeout(ytChatPollTimer); ytChatPollTimer = null;
+      clearInterval(ytHealthTimer); ytHealthTimer = null;
 
       if (ytMediaRecorder) {
         try {
