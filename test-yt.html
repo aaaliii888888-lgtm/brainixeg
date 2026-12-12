@@ -1056,7 +1056,7 @@
     </div>
   </div>
 
-  <video id="ytOppShadowVid" autoplay playsinline muted style="position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;"></video>
+  <video id="ytOppShadowVid" autoplay playsinline muted style="position:fixed;bottom:0;right:0;width:4px;height:4px;opacity:0.02;pointer-events:none;z-index:1;"></video>
   <!-- YouTube Live Broadcast & Chat Modal -->
   <div id="ytLiveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
     <div class="surface-card w-full max-w-lg rounded-2xl border border-rose-500/35 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -5428,6 +5428,9 @@
       frame.classList.add('board-shake');
 
       playSound('vs');
+      if (typeof triggerYtVsIntroOverlay === 'function') {
+        triggerYtVsIntroOverlay(p1, p2);
+      }
 
       vsIntroTimer = setTimeout(() => { hideVsIntro(); }, 2500);
     }
@@ -5435,6 +5438,7 @@
     function hideVsIntro() {
       if (vsIntroTimer) { clearTimeout(vsIntroTimer); vsIntroTimer = null; }
       document.getElementById('vsIntroOverlay').classList.add('hidden');
+      if (typeof clearYtVsIntroOverlay === 'function') clearYtVsIntroOverlay();
     }
 
     function spawnConfetti() {
@@ -5498,13 +5502,22 @@
       }
 
       document.getElementById('gameOverOverlay').classList.remove('hidden');
+      if (typeof triggerYtGameOverOverlay === 'function') {
+        triggerYtGameOverOverlay(winner, reason, winPlayer, losePlayer, isDraw);
+      }
     }
 
-    function dismissGameOverOverlay() { document.getElementById('gameOverOverlay').classList.add('hidden'); }
-    function reopenGameOverOverlay() { document.getElementById('gameOverOverlay').classList.remove('hidden'); }
+    function dismissGameOverOverlay() {
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      if (typeof clearYtGameOverOverlay === 'function') clearYtGameOverOverlay();
+    }
+    function reopenGameOverOverlay() {
+      document.getElementById('gameOverOverlay').classList.remove('hidden');
+    }
     function hideGameOverOverlay() {
       document.getElementById('gameOverOverlay').classList.add('hidden');
       document.getElementById('confettiContainer').innerHTML = '';
+      if (typeof clearYtGameOverOverlay === 'function') clearYtGameOverOverlay();
     }
 
     // =========================================================================
@@ -6882,6 +6895,14 @@
         oppVid.srcObject = remoteStream;
         oppVid.play().catch(() => {});
         document.getElementById('oppCamBox').classList.remove('hidden');
+        if (remoteStream && !remoteStream._ytTrackHooked) {
+          remoteStream._ytTrackHooked = true;
+          remoteStream.addEventListener('addtrack', () => {
+            oppVid.play().catch(() => {});
+            if (typeof bindYtOppStreamMirror === 'function') bindYtOppStreamMirror(remoteStream);
+            if (typeof syncYtAudioSources === 'function') syncYtAudioSources();
+          });
+        }
         if (typeof bindYtOppStreamMirror === 'function') bindYtOppStreamMirror(remoteStream);
         if (typeof syncYtAudioSources === 'function') syncYtAudioSources();
       });
@@ -7950,14 +7971,47 @@
     let ytSelectedThumbPreviewUrl = '';
     let ytInGameChatFeed = [];
 
-    // Opponent video mirror state (guarantees remote WebRTC frame capture on Android/iOS/Desktop)
-    let ytOppLatestFrame = null;
+    // Opponent video mirror state (converts WebRTC hardware frames to RGBA ImageBitmap for guaranteed canvas draw)
+    let ytOppLatestBitmap = null;
     let ytOppPumpAbort = null;
     let ytOppTrackId = '';
+    let ytOppVideoPollTimer = null;
+    let ytOppProbeCanvas = null;
+    let ytOppProbeCtx = null;
 
-    // Canvas Broadcast VFX state
+    // Canvas Broadcast VFX & Match Overlays
     let ytMoveVfx = null;      // { from, to, start, duration }
     let ytExplosionVfx = null; // { sq, start, duration }
+    let ytVsIntroState = null; // { p1, p2, start, duration }
+    let ytGameOverState = null;// { winner, reason, winPlayer, losePlayer, isDraw, start, confetti }
+
+    function triggerYtVsIntroOverlay(p1, p2) {
+      ytGameOverState = null;
+      ytVsIntroState = { p1, p2, start: performance.now(), duration: 2600 };
+    }
+    function clearYtVsIntroOverlay() {
+      ytVsIntroState = null;
+    }
+    function triggerYtGameOverOverlay(winner, reason, winPlayer, losePlayer, isDraw) {
+      ytVsIntroState = null;
+      const cols = ['#d4a843', '#e7c56a', '#34d399', '#f43f5e', '#38bdf8'];
+      const confetti = [];
+      for (let i = 0; i < 34; i++) {
+        confetti.push({
+          rx: Math.random(),
+          ry: Math.random() * 0.4,
+          speed: 0.18 + Math.random() * 0.28,
+          w: 6 + Math.random() * 5,
+          h: 10 + Math.random() * 6,
+          col: cols[i % cols.length],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      ytGameOverState = { winner, reason, winPlayer, losePlayer, isDraw, start: performance.now(), confetti };
+    }
+    function clearYtGameOverOverlay() {
+      ytGameOverState = null;
+    }
 
     function triggerYtBoardVfx(type, data) {
       const now = performance.now();
@@ -7969,15 +8023,53 @@
       }
     }
 
+    function isDrawableNonBlank(src) {
+      try {
+        if (!ytOppProbeCanvas) {
+          ytOppProbeCanvas = document.createElement('canvas');
+          ytOppProbeCanvas.width = 8;
+          ytOppProbeCanvas.height = 8;
+          ytOppProbeCtx = ytOppProbeCanvas.getContext('2d', { willReadFrequently: true });
+        }
+        ytOppProbeCtx.clearRect(0, 0, 8, 8);
+        ytOppProbeCtx.drawImage(src, 0, 0, 8, 8);
+        const data = ytOppProbeCtx.getImageData(0, 0, 8, 8).data;
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] > 5) sum += data[i] + data[i + 1] + data[i + 2];
+        }
+        return sum > 16;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    function storeOppBitmap(bmp) {
+      if (!bmp) return;
+      if (!isDrawableNonBlank(bmp)) {
+        try { if (typeof bmp.close === 'function') bmp.close(); } catch (_) {}
+        return;
+      }
+      const old = ytOppLatestBitmap;
+      ytOppLatestBitmap = bmp;
+      if (old && typeof old.close === 'function') {
+        try { old.close(); } catch (_) {}
+      }
+    }
+
     function clearYtOppStreamMirror() {
       if (ytOppPumpAbort) {
         try { ytOppPumpAbort.abort(); } catch (_) {}
         ytOppPumpAbort = null;
       }
+      if (ytOppVideoPollTimer) {
+        clearInterval(ytOppVideoPollTimer);
+        ytOppVideoPollTimer = null;
+      }
       ytOppTrackId = '';
-      if (ytOppLatestFrame) {
-        try { if (typeof ytOppLatestFrame.close === 'function') ytOppLatestFrame.close(); } catch (_) {}
-        ytOppLatestFrame = null;
+      if (ytOppLatestBitmap) {
+        try { if (typeof ytOppLatestBitmap.close === 'function') ytOppLatestBitmap.close(); } catch (_) {}
+        ytOppLatestBitmap = null;
       }
       const shadowVid = document.getElementById('ytOppShadowVid');
       if (shadowVid) shadowVid.srcObject = null;
@@ -8002,14 +8094,39 @@
       if (ytOppPumpAbort) {
         try { ytOppPumpAbort.abort(); } catch (_) {}
       }
+      if (ytOppVideoPollTimer) {
+        clearInterval(ytOppVideoPollTimer);
+        ytOppVideoPollTimer = null;
+      }
+
       ytOppTrackId = vTrack.id;
       ytOppPumpAbort = new AbortController();
       const signal = ytOppPumpAbort.signal;
 
-      if (typeof window.MediaStreamTrackProcessor === 'function') {
+      // Universal 22fps createImageBitmap poll from oppCamVideo / shadowVid (works even if TrackProcessor returns opaque GPU NV12 frames)
+      let pollBusy = false;
+      ytOppVideoPollTimer = setInterval(async () => {
+        if (signal.aborted || pollBusy) return;
+        const oppVid = document.getElementById('oppCamVideo');
+        const srcVid = (oppVid && oppVid.readyState >= 2 && oppVid.videoWidth > 0)
+          ? oppVid
+          : ((shadowVid && shadowVid.readyState >= 2 && shadowVid.videoWidth > 0) ? shadowVid : null);
+        if (!srcVid || typeof createImageBitmap !== 'function') return;
+        pollBusy = true;
+        try {
+          const bmp = await createImageBitmap(srcVid);
+          if (signal.aborted) { bmp.close(); }
+          else { storeOppBitmap(bmp); }
+        } catch (_) {}
+        pollBusy = false;
+      }, 45);
+
+      // Also convert MediaStreamTrackProcessor VideoFrame -> RGBA ImageBitmap (throttled ~24fps)
+      if (typeof window.MediaStreamTrackProcessor === 'function' && typeof createImageBitmap === 'function') {
         try {
           const processor = new MediaStreamTrackProcessor({ track: vTrack });
           const reader = processor.readable.getReader();
+          let lastTs = 0;
           (async () => {
             while (!signal.aborted) {
               const { value: frame, done } = await reader.read();
@@ -8017,11 +8134,16 @@
                 if (frame) try { frame.close(); } catch (_) {}
                 break;
               }
-              const old = ytOppLatestFrame;
-              ytOppLatestFrame = frame;
-              if (old && typeof old.close === 'function') {
-                try { old.close(); } catch (_) {}
+              const now = performance.now();
+              if (now - lastTs >= 38) {
+                lastTs = now;
+                try {
+                  const bmp = await createImageBitmap(frame);
+                  if (!signal.aborted) storeOppBitmap(bmp);
+                  else bmp.close();
+                } catch (_) {}
               }
+              try { frame.close(); } catch (_) {}
             }
           })().catch(() => {});
           return;
@@ -8036,11 +8158,7 @@
               try {
                 const bmp = await cap.grabFrame();
                 if (signal.aborted) { bmp.close(); break; }
-                const old = ytOppLatestFrame;
-                ytOppLatestFrame = bmp;
-                if (old && typeof old.close === 'function') {
-                  try { old.close(); } catch (_) {}
-                }
+                storeOppBitmap(bmp);
               } catch (_) {}
               await new Promise(r => setTimeout(r, 45));
             }
@@ -8453,29 +8571,43 @@
       ctx.clip();
 
       let drawn = false;
-      if (isOpp && ytOppLatestFrame) {
-        const fw = ytOppLatestFrame.displayWidth || ytOppLatestFrame.codedWidth || ytOppLatestFrame.width || 0;
-        const fh = ytOppLatestFrame.displayHeight || ytOppLatestFrame.codedHeight || ytOppLatestFrame.height || 0;
-        if (fw > 0 && fh > 0) {
-          try {
-            drawVideoSourceCover(ctx, ytOppLatestFrame, fw, fh, x, y, w, h);
-            drawn = true;
-          } catch (_) {}
-        }
+      if (isOpp && ytOppLatestBitmap && ytOppLatestBitmap.width > 0 && ytOppLatestBitmap.height > 0) {
+        try {
+          drawVideoSourceCover(ctx, ytOppLatestBitmap, ytOppLatestBitmap.width, ytOppLatestBitmap.height, x, y, w, h);
+          drawn = true;
+        } catch (_) {}
       }
       if (!drawn && isOpp) {
         const shadowVid = document.getElementById('ytOppShadowVid');
         if (shadowVid && shadowVid.srcObject && shadowVid.readyState >= 2 && shadowVid.videoWidth > 0) {
           try {
-            drawVideoSourceCover(ctx, shadowVid, shadowVid.videoWidth, shadowVid.videoHeight, x, y, w, h);
-            drawn = true;
+            if (isDrawableNonBlank(shadowVid)) {
+              drawVideoSourceCover(ctx, shadowVid, shadowVid.videoWidth, shadowVid.videoHeight, x, y, w, h);
+              drawn = true;
+            }
           } catch (_) {}
         }
       }
       if (!drawn && videoEl && videoEl.srcObject && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
         try {
           drawVideoSourceCover(ctx, videoEl, videoEl.videoWidth, videoEl.videoHeight, x, y, w, h);
+          drawn = true;
         } catch (_) {}
+      }
+      if (!drawn && isOpp) {
+        const avEl = document.getElementById('topAvatarImg');
+        const safeAv = getSafeCorsAvatarImg(avEl);
+        if (safeAv && safeAv.complete && safeAv.naturalWidth > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          drawVideoSourceCover(ctx, safeAv, safeAv.naturalWidth, safeAv.naturalHeight, x, y, w, h);
+          ctx.restore();
+        }
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 16px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎙️ LIVE VOICE', x + w / 2, y + h / 2 - 8);
       }
       ctx.restore();
 
@@ -8826,6 +8958,191 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⚡ ' + (chess.in_checkmate() ? t('checkmate') : t('checkTurn', { turn: '' }).replace(/\s+/g, ' ').trim()), bx + bSize / 2, bY + bH / 2);
+        ctx.restore();
+      }
+
+      // Pre-Match VS Challenge Intro Overlay
+      if (ytVsIntroState) {
+        const vp = (now - ytVsIntroState.start) / ytVsIntroState.duration;
+        if (vp >= 1) {
+          ytVsIntroState = null;
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(10, 12, 16, 0.86)';
+          ctx.fillRect(bx, by, bSize, bSize);
+
+          const pulse = 0.88 + 0.14 * Math.sin(now * 0.015);
+          const cardW = bSize * 0.37, cardH = bSize * 0.42;
+          const cy = by + (bSize - cardH) / 2;
+          const slide = Math.max(0, 1 - Math.min(1, vp * 4.5)) * 60;
+
+          const drawVsCard = (pInfo, cx, borderC, badgeBg) => {
+            drawRoundRect(ctx, cx, cy, cardW, cardH, 16);
+            ctx.fillStyle = '#181c24';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = borderC;
+            ctx.stroke();
+
+            const avR = cardW * 0.26;
+            const avX = cx + cardW / 2, avY = cy + cardH * 0.36;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avX, avY, avR, 0, Math.PI * 2);
+            ctx.fillStyle = '#252a34';
+            ctx.fill();
+            ctx.clip();
+            let avImg = null;
+            if (pInfo.avatar) {
+              const tmp = { src: pInfo.avatar, classList: { contains: () => false }, getAttribute: () => pInfo.avatar };
+              avImg = getSafeCorsAvatarImg(tmp);
+            }
+            if (avImg && avImg.complete && avImg.naturalWidth > 0) {
+              try { ctx.drawImage(avImg, avX - avR, avY - avR, avR * 2, avR * 2); } catch (_) {}
+            } else {
+              ctx.fillStyle = '#e7c56a';
+              ctx.font = 'bold ' + Math.round(avR * 0.9) + 'px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText((pInfo.name || 'P').slice(0, 1).toUpperCase(), avX, avY);
+            }
+            ctx.restore();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold ' + Math.round(bSize * 0.032) + 'px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((pInfo.name || '').slice(0, 16), cx + cardW / 2, cy + cardH * 0.71, cardW - 18);
+
+            drawRoundRect(ctx, cx + cardW * 0.2, cy + cardH * 0.81, cardW * 0.6, 26, 13);
+            ctx.fillStyle = badgeBg;
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 13px Cairo, sans-serif';
+            ctx.fillText(pInfo.color === 'w' ? t('whiteBadge') : t('blackBadge'), cx + cardW / 2, cy + cardH * 0.81 + 13);
+          };
+
+          drawVsCard(ytVsIntroState.p1, bx + bSize * 0.05 - slide, '#d4a843', '#92400e');
+          drawVsCard(ytVsIntroState.p2, bx + bSize * 0.58 + slide, '#10b981', '#065f46');
+
+          // Center VS badge
+          ctx.save();
+          ctx.translate(bx + bSize / 2, by + bSize / 2);
+          ctx.scale(pulse, pulse);
+          ctx.beginPath();
+          ctx.arc(0, 0, bSize * 0.085, 0, Math.PI * 2);
+          ctx.fillStyle = '#d4a843';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.fillStyle = '#121417';
+          ctx.font = '900 ' + Math.round(bSize * 0.06) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('VS', 0, 2);
+          ctx.restore();
+
+          ctx.fillStyle = '#e7c56a';
+          ctx.font = '900 ' + Math.round(bSize * 0.044) + 'px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚔️ ' + t('brandTitleShort'), bx + bSize / 2, by + bSize * 0.14);
+          ctx.restore();
+        }
+      }
+
+      // End-of-Match Winner & Loser Overlay on Broadcast Canvas
+      if (ytGameOverState) {
+        const elapsedSec = (now - ytGameOverState.start) / 1000;
+        ctx.save();
+        ctx.fillStyle = 'rgba(9, 11, 15, 0.86)';
+        ctx.fillRect(bx, by, bSize, bSize);
+
+        // Confetti animation for winner
+        if (!ytGameOverState.isDraw && Array.isArray(ytGameOverState.confetti)) {
+          ytGameOverState.confetti.forEach(cf => {
+            const cyPos = by + (((cf.ry + elapsedSec * cf.speed) % 1) * bSize);
+            const cxPos = bx + cf.rx * bSize + Math.sin(elapsedSec * 3 + cf.phase) * 14;
+            ctx.fillStyle = cf.col;
+            ctx.globalAlpha = 0.82;
+            ctx.fillRect(cxPos, cyPos, cf.w, cf.h);
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        // Main Modal Card
+        const mW = bSize * 0.86, mH = bSize * 0.68;
+        const mX = bx + (bSize - mW) / 2, mY = by + (bSize - mH) / 2;
+        drawRoundRect(ctx, mX, mY, mW, mH, 20);
+        ctx.fillStyle = '#161922';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = ytGameOverState.isDraw ? '#d4a843' : '#10b981';
+        ctx.stroke();
+
+        ctx.fillStyle = '#e7c56a';
+        ctx.font = '900 ' + Math.round(bSize * 0.05) + 'px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ytGameOverState.isDraw ? ('🤝 ' + t('drawLabel')) : ('🏆 ' + t('gameOverBadge')), bx + bSize / 2, mY + mH * 0.13);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold ' + Math.round(bSize * 0.03) + 'px Cairo, sans-serif';
+        ctx.fillText(ytGameOverState.reason || '', bx + bSize / 2, mY + mH * 0.24, mW - 30);
+
+        const drawEndCard = (pInfo, cx, cw, ch, isWin) => {
+          const cy = mY + mH * 0.34;
+          drawRoundRect(ctx, cx, cy, cw, ch, 14);
+          ctx.fillStyle = isWin ? 'rgba(16, 185, 129, 0.16)' : 'rgba(244, 63, 94, 0.12)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = ytGameOverState.isDraw ? '#d4a843' : (isWin ? '#10b981' : '#f43f5e');
+          ctx.stroke();
+
+          ctx.fillStyle = ytGameOverState.isDraw ? '#e7c56a' : (isWin ? '#34d399' : '#fb7185');
+          ctx.font = '900 ' + Math.round(bSize * 0.032) + 'px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            ytGameOverState.isDraw ? ('🤝 ' + t('drawLabel')) : (isWin ? ('👑 ' + t('winnerLabel')) : ('💔 ' + t('loserLabel'))),
+            cx + cw / 2, cy + ch * 0.16
+          );
+
+          const avR = cw * 0.22;
+          const avX = cx + cw / 2, avY = cy + ch * 0.45;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avX, avY, avR, 0, Math.PI * 2);
+          ctx.fillStyle = '#252a34';
+          ctx.fill();
+          ctx.clip();
+          let avImg = null;
+          if (pInfo && pInfo.avatar) {
+            const tmp = { src: pInfo.avatar, classList: { contains: () => false }, getAttribute: () => pInfo.avatar };
+            avImg = getSafeCorsAvatarImg(tmp);
+          }
+          if (avImg && avImg.complete && avImg.naturalWidth > 0) {
+            try { ctx.drawImage(avImg, avX - avR, avY - avR, avR * 2, avR * 2); } catch (_) {}
+          } else {
+            ctx.fillStyle = '#e7c56a';
+            ctx.font = 'bold ' + Math.round(avR * 0.9) + 'px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(((pInfo && pInfo.name) || 'P').slice(0, 1).toUpperCase(), avX, avY);
+          }
+          ctx.restore();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold ' + Math.round(bSize * 0.03) + 'px Cairo, sans-serif';
+          ctx.fillText(((pInfo && pInfo.name) || '').slice(0, 16), cx + cw / 2, cy + ch * 0.74, cw - 16);
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(ytGameOverState.isDraw ? '⭐ ⭐' : (isWin ? '⭐ ⭐ ⭐' : '—'), cx + cw / 2, cy + ch * 0.89);
+        };
+
+        const ecW = mW * 0.42, ecH = mH * 0.56;
+        drawEndCard(ytGameOverState.winPlayer, mX + mW * 0.055, ecW, ecH, true);
+        drawEndCard(ytGameOverState.losePlayer, mX + mW * 0.525, ecW, ecH, false);
         ctx.restore();
       }
 
