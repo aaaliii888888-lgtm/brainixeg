@@ -7971,13 +7971,19 @@
     let ytSelectedThumbPreviewUrl = '';
     let ytInGameChatFeed = [];
 
-    // Opponent video mirror state (converts WebRTC hardware frames to RGBA ImageBitmap for guaranteed canvas draw)
+    // Opponent video mirror state (WebGL external texture + VideoFrame YUV/RGBA copyTo + ImageBitmap)
     let ytOppLatestBitmap = null;
     let ytOppPumpAbort = null;
     let ytOppTrackId = '';
     let ytOppVideoPollTimer = null;
     let ytOppProbeCanvas = null;
     let ytOppProbeCtx = null;
+    let ytOppGlCanvas = null;
+    let ytOppGl = null;
+    let ytOppGlProg = null;
+    let ytOppGlTex = null;
+    let ytOppCpuCanvas = null;
+    let ytOppCpuCtx = null;
 
     // Canvas Broadcast VFX & Match Overlays
     let ytMoveVfx = null;      // { from, to, start, duration }
@@ -8040,7 +8046,161 @@
         }
         return sum > 16;
       } catch (_) {
+        return false;
+      }
+    }
+
+    function ensureOppGlBlitter() {
+      if (ytOppGl && ytOppGlProg && ytOppGlTex) return true;
+      try {
+        ytOppGlCanvas = document.createElement('canvas');
+        ytOppGlCanvas.width = 360;
+        ytOppGlCanvas.height = 270;
+        const gl = ytOppGlCanvas.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false })
+          || ytOppGlCanvas.getContext('experimental-webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
+        if (!gl) return false;
+
+        const vsSrc = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = vec2(aPos.x*0.5+0.5, 0.5-aPos.y*0.5); gl_Position = vec4(aPos, 0.0, 1.0); }';
+        const fsSrc = 'precision mediump float; varying vec2 vUv; uniform sampler2D uTex; void main(){ gl_FragColor = texture2D(uTex, vUv); }';
+        const mk = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, mk(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        ytOppGl = gl;
+        ytOppGlProg = prog;
+        ytOppGlTex = tex;
         return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function blitViaWebGL(src, sw, sh) {
+      if (!src || !sw || !sh) return null;
+      if (!ensureOppGlBlitter()) return null;
+      try {
+        const tw = Math.min(480, sw);
+        const th = Math.max(2, Math.round((tw * sh) / sw));
+        if (ytOppGlCanvas.width !== tw || ytOppGlCanvas.height !== th) {
+          ytOppGlCanvas.width = tw;
+          ytOppGlCanvas.height = th;
+        }
+        const gl = ytOppGl;
+        gl.viewport(0, 0, tw, th);
+        gl.bindTexture(gl.TEXTURE_2D, ytOppGlTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (isDrawableNonBlank(ytOppGlCanvas)) {
+          return ytOppGlCanvas;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function decodeVideoFrameToCpuCanvas(frame) {
+      if (!frame || !frame.codedWidth || !frame.codedHeight || typeof frame.copyTo !== 'function') return null;
+      const w = frame.codedWidth;
+      const h = frame.codedHeight;
+      const fmt = frame.format;
+      try {
+        const size = frame.allocationSize();
+        const raw = new Uint8Array(size);
+        await frame.copyTo(raw);
+
+        if (!ytOppCpuCanvas) {
+          ytOppCpuCanvas = document.createElement('canvas');
+          ytOppCpuCtx = ytOppCpuCanvas.getContext('2d');
+        }
+        if (ytOppCpuCanvas.width !== w || ytOppCpuCanvas.height !== h) {
+          ytOppCpuCanvas.width = w;
+          ytOppCpuCanvas.height = h;
+        }
+        const imgData = ytOppCpuCtx.createImageData(w, h);
+        const out = imgData.data;
+
+        if (fmt === 'RGBA' || fmt === 'RGBX') {
+          const len = Math.min(out.length, raw.length);
+          out.set(raw.subarray(0, len));
+          if (fmt === 'RGBX') {
+            for (let i = 3; i < out.length; i += 4) out[i] = 255;
+          }
+        } else if (fmt === 'BGRA' || fmt === 'BGRX') {
+          for (let i = 0; i < out.length; i += 4) {
+            out[i] = raw[i + 2];
+            out[i + 1] = raw[i + 1];
+            out[i + 2] = raw[i];
+            out[i + 3] = fmt === 'BGRX' ? 255 : raw[i + 3];
+          }
+        } else if (fmt === 'NV12' || fmt === 'NV21') {
+          const ySize = w * h;
+          const uvOffset = ySize;
+          const isNv21 = fmt === 'NV21';
+          for (let y = 0; y < h; y++) {
+            const yRow = y * w;
+            const uvRow = uvOffset + (y >> 1) * w;
+            for (let x = 0; x < w; x++) {
+              const Y = raw[yRow + x] - 16;
+              const uvIdx = uvRow + (x & ~1);
+              const U = (isNv21 ? raw[uvIdx + 1] : raw[uvIdx]) - 128;
+              const V = (isNv21 ? raw[uvIdx] : raw[uvIdx + 1]) - 128;
+              const c = 1.164 * (Y < 0 ? 0 : Y);
+              const idx = (yRow + x) * 4;
+              out[idx] = Math.max(0, Math.min(255, c + 1.596 * V));
+              out[idx + 1] = Math.max(0, Math.min(255, c - 0.392 * U - 0.813 * V));
+              out[idx + 2] = Math.max(0, Math.min(255, c + 2.017 * U));
+              out[idx + 3] = 255;
+            }
+          }
+        } else if (fmt === 'I420' || fmt === 'I420A') {
+          const ySize = w * h;
+          const cw = w >> 1;
+          const ch = h >> 1;
+          const uOff = ySize;
+          const vOff = ySize + cw * ch;
+          for (let y = 0; y < h; y++) {
+            const yRow = y * w;
+            const uvRow = (y >> 1) * cw;
+            for (let x = 0; x < w; x++) {
+              const Y = raw[yRow + x] - 16;
+              const U = raw[uOff + uvRow + (x >> 1)] - 128;
+              const V = raw[vOff + uvRow + (x >> 1)] - 128;
+              const c = 1.164 * (Y < 0 ? 0 : Y);
+              const idx = (yRow + x) * 4;
+              out[idx] = Math.max(0, Math.min(255, c + 1.596 * V));
+              out[idx + 1] = Math.max(0, Math.min(255, c - 0.392 * U - 0.813 * V));
+              out[idx + 2] = Math.max(0, Math.min(255, c + 2.017 * U));
+              out[idx + 3] = 255;
+            }
+          }
+        } else {
+          return null;
+        }
+        ytOppCpuCtx.putImageData(imgData, 0, 0);
+        return isDrawableNonBlank(ytOppCpuCanvas) ? ytOppCpuCanvas : null;
+      } catch (_) {
+        return null;
       }
     }
 
@@ -8103,7 +8263,7 @@
       ytOppPumpAbort = new AbortController();
       const signal = ytOppPumpAbort.signal;
 
-      // Universal 22fps createImageBitmap poll from oppCamVideo / shadowVid (works even if TrackProcessor returns opaque GPU NV12 frames)
+      // Layer A: Poll oppCamVideo / shadowVid via createImageBitmap AND WebGL texImage2D
       let pollBusy = false;
       ytOppVideoPollTimer = setInterval(async () => {
         if (signal.aborted || pollBusy) return;
@@ -8111,18 +8271,32 @@
         const srcVid = (oppVid && oppVid.readyState >= 2 && oppVid.videoWidth > 0)
           ? oppVid
           : ((shadowVid && shadowVid.readyState >= 2 && shadowVid.videoWidth > 0) ? shadowVid : null);
-        if (!srcVid || typeof createImageBitmap !== 'function') return;
+        if (!srcVid) return;
         pollBusy = true;
         try {
-          const bmp = await createImageBitmap(srcVid);
-          if (signal.aborted) { bmp.close(); }
-          else { storeOppBitmap(bmp); }
+          if (typeof createImageBitmap === 'function') {
+            const bmp = await createImageBitmap(srcVid);
+            if (signal.aborted) { bmp.close(); }
+            else if (isDrawableNonBlank(bmp)) {
+              storeOppBitmap(bmp);
+              pollBusy = false;
+              return;
+            } else {
+              try { bmp.close(); } catch (_) {}
+            }
+          }
+          const glCanvas = blitViaWebGL(srcVid, srcVid.videoWidth, srcVid.videoHeight);
+          if (glCanvas && typeof createImageBitmap === 'function') {
+            const glBmp = await createImageBitmap(glCanvas);
+            if (!signal.aborted) storeOppBitmap(glBmp);
+            else glBmp.close();
+          }
         } catch (_) {}
         pollBusy = false;
       }, 45);
 
-      // Also convert MediaStreamTrackProcessor VideoFrame -> RGBA ImageBitmap (throttled ~24fps)
-      if (typeof window.MediaStreamTrackProcessor === 'function' && typeof createImageBitmap === 'function') {
+      // Layer B: MediaStreamTrackProcessor -> createImageBitmap(frame) OR WebGL(frame) OR CPU YUV/NV12 copyTo(frame)
+      if (typeof window.MediaStreamTrackProcessor === 'function') {
         try {
           const processor = new MediaStreamTrackProcessor({ track: vTrack });
           const reader = processor.readable.getReader();
@@ -8137,11 +8311,38 @@
               const now = performance.now();
               if (now - lastTs >= 38) {
                 lastTs = now;
-                try {
-                  const bmp = await createImageBitmap(frame);
-                  if (!signal.aborted) storeOppBitmap(bmp);
-                  else bmp.close();
-                } catch (_) {}
+                let captured = false;
+                if (typeof createImageBitmap === 'function') {
+                  try {
+                    const bmp = await createImageBitmap(frame);
+                    if (!signal.aborted && isDrawableNonBlank(bmp)) {
+                      storeOppBitmap(bmp);
+                      captured = true;
+                    } else {
+                      try { bmp.close(); } catch (_) {}
+                    }
+                  } catch (_) {}
+                }
+                if (!captured && !signal.aborted) {
+                  const glCanvas = blitViaWebGL(frame, frame.displayWidth || frame.codedWidth, frame.displayHeight || frame.codedHeight);
+                  if (glCanvas && typeof createImageBitmap === 'function') {
+                    try {
+                      const glBmp = await createImageBitmap(glCanvas);
+                      if (!signal.aborted) { storeOppBitmap(glBmp); captured = true; }
+                      else glBmp.close();
+                    } catch (_) {}
+                  }
+                }
+                if (!captured && !signal.aborted) {
+                  const cpuCanvas = await decodeVideoFrameToCpuCanvas(frame);
+                  if (cpuCanvas && typeof createImageBitmap === 'function') {
+                    try {
+                      const cpuBmp = await createImageBitmap(cpuCanvas);
+                      if (!signal.aborted) storeOppBitmap(cpuBmp);
+                      else cpuBmp.close();
+                    } catch (_) {}
+                  }
+                }
               }
               try { frame.close(); } catch (_) {}
             }
@@ -8577,18 +8778,32 @@
           drawn = true;
         } catch (_) {}
       }
-      if (!drawn && isOpp) {
+      if (!drawn && isOpp && videoEl && videoEl.srcObject) {
+        bindYtOppStreamMirror(videoEl.srcObject);
         const shadowVid = document.getElementById('ytOppShadowVid');
-        if (shadowVid && shadowVid.srcObject && shadowVid.readyState >= 2 && shadowVid.videoWidth > 0) {
+        if (shadowVid && shadowVid.srcObject && shadowVid.readyState >= 2 && shadowVid.videoWidth > 0 && isDrawableNonBlank(shadowVid)) {
           try {
-            if (isDrawableNonBlank(shadowVid)) {
-              drawVideoSourceCover(ctx, shadowVid, shadowVid.videoWidth, shadowVid.videoHeight, x, y, w, h);
-              drawn = true;
-            }
+            drawVideoSourceCover(ctx, shadowVid, shadowVid.videoWidth, shadowVid.videoHeight, x, y, w, h);
+            drawn = true;
           } catch (_) {}
         }
+        if (!drawn && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && isDrawableNonBlank(videoEl)) {
+          try {
+            drawVideoSourceCover(ctx, videoEl, videoEl.videoWidth, videoEl.videoHeight, x, y, w, h);
+            drawn = true;
+          } catch (_) {}
+        }
+        if (!drawn && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+          const glFallback = blitViaWebGL(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+          if (glFallback) {
+            try {
+              drawVideoSourceCover(ctx, glFallback, glFallback.width, glFallback.height, x, y, w, h);
+              drawn = true;
+            } catch (_) {}
+          }
+        }
       }
-      if (!drawn && videoEl && videoEl.srcObject && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+      if (!drawn && !isOpp && videoEl && videoEl.srcObject && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
         try {
           drawVideoSourceCover(ctx, videoEl, videoEl.videoWidth, videoEl.videoHeight, x, y, w, h);
           drawn = true;
@@ -8629,10 +8844,25 @@
     }
 
     function getSafeCorsAvatarImg(imgEl) {
-      if (!imgEl || !imgEl.src || imgEl.classList.contains('hidden')) return null;
-      const src = imgEl.getAttribute('src') || '';
+      if (!imgEl) return null;
+      const src = typeof imgEl === 'string'
+        ? imgEl
+        : (imgEl.classList && imgEl.classList.contains('hidden') ? '' : ((imgEl.getAttribute && imgEl.getAttribute('src')) || imgEl.src || ''));
       if (!src) return null;
-      if (src.startsWith('data:') || src.startsWith('blob:')) return imgEl;
+      if (src.startsWith('data:') || src.startsWith('blob:')) {
+        if (typeof imgEl === 'object' && imgEl.tagName === 'IMG' && imgEl.complete && imgEl.naturalWidth > 0) {
+          return imgEl;
+        }
+        const cachedData = ytCorsAvatarCache.get(src);
+        if (cachedData) return cachedData.ok ? cachedData.img : null;
+        const entryD = { img: new Image(), ok: false };
+        entryD.img.onload = () => { entryD.ok = true; };
+        entryD.img.onerror = () => { entryD.ok = false; };
+        entryD.img.src = src;
+        if (entryD.img.complete && entryD.img.naturalWidth > 0) entryD.ok = true;
+        ytCorsAvatarCache.set(src, entryD);
+        return entryD.ok ? entryD.img : null;
+      }
       const cached = ytCorsAvatarCache.get(src);
       if (cached) return cached.ok ? cached.img : null;
       const entry = { img: new Image(), ok: false };
@@ -8992,11 +9222,7 @@
             ctx.fillStyle = '#252a34';
             ctx.fill();
             ctx.clip();
-            let avImg = null;
-            if (pInfo.avatar) {
-              const tmp = { src: pInfo.avatar, classList: { contains: () => false }, getAttribute: () => pInfo.avatar };
-              avImg = getSafeCorsAvatarImg(tmp);
-            }
+            const avImg = pInfo.avatar ? getSafeCorsAvatarImg(pInfo.avatar) : null;
             if (avImg && avImg.complete && avImg.naturalWidth > 0) {
               try { ctx.drawImage(avImg, avX - avR, avY - avR, avR * 2, avR * 2); } catch (_) {}
             } else {
@@ -9115,11 +9341,7 @@
           ctx.fillStyle = '#252a34';
           ctx.fill();
           ctx.clip();
-          let avImg = null;
-          if (pInfo && pInfo.avatar) {
-            const tmp = { src: pInfo.avatar, classList: { contains: () => false }, getAttribute: () => pInfo.avatar };
-            avImg = getSafeCorsAvatarImg(tmp);
-          }
+          const avImg = (pInfo && pInfo.avatar) ? getSafeCorsAvatarImg(pInfo.avatar) : null;
           if (avImg && avImg.complete && avImg.naturalWidth > 0) {
             try { ctx.drawImage(avImg, avX - avR, avY - avR, avR * 2, avR * 2); } catch (_) {}
           } else {
