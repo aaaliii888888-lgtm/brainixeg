@@ -1056,6 +1056,7 @@
     </div>
   </div>
 
+  <video id="ytOppShadowVid" autoplay playsinline muted style="position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;"></video>
   <!-- YouTube Live Broadcast & Chat Modal -->
   <div id="ytLiveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
     <div class="surface-card w-full max-w-lg rounded-2xl border border-rose-500/35 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -1099,19 +1100,36 @@
           </div>
         </div>
 
-        <!-- Title & Privacy -->
+        <!-- Title, Description, Thumbnail & Privacy -->
         <div class="surface-inset rounded-xl border p-3 space-y-2.5 text-xs">
           <div>
-            <label class="mb-1 block text-[11px] font-bold text-slate-300" data-i18n="ytStreamTitleLabel">عنوان البث المباشر</label>
-            <input id="ytStreamTitleInput" type="text" maxlength="100" value="شطرنج المستر - بث مباشر | Master Chess Live" class="w-full rounded-lg border border-[#2f3642] bg-[#1a1d22] px-3 py-2 text-xs text-white focus:border-rose-500 focus:outline-none" />
+            <label class="mb-1 block text-[11px] font-bold text-slate-300" data-i18n="ytStreamTitleLabel">عنوان البث المباشر (يُحفظ تلقائياً)</label>
+            <input id="ytStreamTitleInput" type="text" maxlength="100" oninput="saveYtMetaDraft()" value="شطرنج المستر - بث مباشر | Master Chess Live" class="w-full rounded-lg border border-[#2f3642] bg-[#1a1d22] px-3 py-2 text-xs text-white focus:border-rose-500 focus:outline-none" />
           </div>
           <div>
-            <label class="mb-1 block text-[11px] font-bold text-slate-300" data-i18n="ytPrivacyLabel">الخصوصية</label>
-            <select id="ytPrivacySelect" class="w-full rounded-lg border border-[#2f3642] bg-[#1a1d22] px-3 py-2 text-xs font-bold text-white focus:border-rose-500 focus:outline-none">
-              <option value="public" data-i18n="ytPrivacyPublic">🌍 علني (Public)</option>
-              <option value="unlisted" data-i18n="ytPrivacyUnlisted">🔗 غير مدرج (Unlisted)</option>
-              <option value="private" data-i18n="ytPrivacyPrivate">🔒 خاص (Private - للتجربة)</option>
-            </select>
+            <label class="mb-1 block text-[11px] font-bold text-slate-300" data-i18n="ytStreamDescLabel">وصف البث المباشر (يُحفظ تلقائياً)</label>
+            <textarea id="ytStreamDescInput" rows="2" maxlength="1000" oninput="saveYtMetaDraft()" placeholder="اكتب وصف البث وروابط قناتك أو مدونتك..." data-i18n-placeholder="ytStreamDescPlaceholder" class="w-full rounded-lg border border-[#2f3642] bg-[#1a1d22] px-3 py-2 text-xs text-white focus:border-rose-500 focus:outline-none resize-y"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+            <div>
+              <label class="mb-1 block text-[11px] font-bold text-slate-300" data-i18n="ytThumbLabel">صورة مصغرة للبث (اختياري)</label>
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer rounded-lg border border-[#2f3642] bg-[#1e222a] px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-[#282d36]">
+                  <span data-i18n="ytPickThumbBtn">🖼️ اختر صورة</span>
+                  <input id="ytThumbInput" type="file" accept="image/*" onchange="handleYtThumbChange(event)" class="hidden" />
+                </label>
+                <button id="ytThumbClearBtn" type="button" onclick="clearYtThumb()" class="hidden rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1.5 text-[11px] font-bold text-rose-300 hover:bg-rose-500/20">✕</button>
+              </div>
+              <img id="ytThumbPreview" src="" alt="" class="hidden mt-2 h-16 w-28 rounded-lg border border-rose-500/40 object-cover" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-bold text-slate-300" data-i18n="ytPrivacyLabel">الخصوصية</label>
+              <select id="ytPrivacySelect" class="w-full rounded-lg border border-[#2f3642] bg-[#1a1d22] px-3 py-2 text-xs font-bold text-white focus:border-rose-500 focus:outline-none">
+                <option value="public" data-i18n="ytPrivacyPublic">🌍 علني (Public)</option>
+                <option value="unlisted" data-i18n="ytPrivacyUnlisted">🔗 غير مدرج (Unlisted)</option>
+                <option value="private" data-i18n="ytPrivacyPrivate">🔒 خاص (Private - للتجربة)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -1429,6 +1447,11 @@
         ytConnectBtn: '🔗 ربط إيميل اليوتيوب',
         ytSwitchAccountBtn: 'تغيير الحساب',
         ytStreamTitleLabel: 'عنوان البث المباشر',
+        ytStreamDescLabel: 'وصف البث المباشر (يُحفظ تلقائياً)',
+        ytStreamDescPlaceholder: 'اكتب وصف البث المباشر وروابط قناتك أو مدونتك...',
+        ytThumbLabel: 'صورة مصغرة للبث (اختياري)',
+        ytPickThumbBtn: '🖼️ اختر صورة',
+        ytInGameChatTitle: '💬 محادثة المباراة',
         ytPrivacyLabel: 'الخصوصية',
         ytPrivacyPublic: '🌍 علني (Public)',
         ytPrivacyUnlisted: '🔗 غير مدرج (Unlisted)',
@@ -1729,6 +1752,56 @@
         ytConnectBtn: '🔗 Link YouTube Email',
         ytSwitchAccountBtn: 'Switch Account',
         ytStreamTitleLabel: 'Broadcast Title',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
+        ytStreamDescLabel: 'Broadcast Description (Auto-saved)',
+        ytStreamDescPlaceholder: 'Write stream description, links, or notes...',
+        ytThumbLabel: 'Stream Thumbnail (Optional)',
+        ytPickThumbBtn: '🖼️ Choose Image',
+        ytInGameChatTitle: '💬 Match Chat',
         ytPrivacyLabel: 'Privacy',
         ytPrivacyPublic: '🌍 Public',
         ytPrivacyUnlisted: '🔗 Unlisted',
@@ -4837,7 +4910,7 @@
 
     function playDominoStartSound() {
       if (!soundEnabled) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
 
       const hits = [
@@ -4910,7 +4983,7 @@
 
     function playVictoryFanfare(isDraw = false) {
       if (!soundEnabled) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
 
       const notes = isDraw
@@ -4950,7 +5023,7 @@
 
     function playDominoTurnSound() {
       if (!soundEnabled) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
       const offsets = [0, 0.065];
       const freqs = [1320, 1580];
@@ -4972,7 +5045,7 @@
 
     function playSound(type) {
       if (!soundEnabled) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
       const now = audioCtx.currentTime;
 
       if (type === 'vs') { playDominoStartSound(); return; }
@@ -6447,6 +6520,9 @@
       legalMoves = [];
       lastMove = { from: mv.from, to: mv.to };
 
+      if (typeof triggerYtBoardVfx === 'function') {
+        triggerYtBoardVfx('move', { from: mv.from, to: mv.to, captured: Boolean(mv.captured), check: chess.in_check() });
+      }
       if (mv.captured) {
         explosionSquare = mv.to;
         playSound('capture');
@@ -6619,6 +6695,7 @@
       seenOnlineMsgIds.clear();
       setOnlineJoinStatus('');
       document.getElementById('oppCamBox').classList.add('hidden');
+      if (typeof clearYtOppStreamMirror === 'function') clearYtOppStreamMirror();
       if (typeof syncYtAudioSources === 'function') syncYtAudioSources();
     }
 
@@ -6801,8 +6878,11 @@
     function attachOpponentStream(call) {
       mediaCall = call;
       call.on('stream', (remoteStream) => {
-        document.getElementById('oppCamVideo').srcObject = remoteStream;
+        const oppVid = document.getElementById('oppCamVideo');
+        oppVid.srcObject = remoteStream;
+        oppVid.play().catch(() => {});
         document.getElementById('oppCamBox').classList.remove('hidden');
+        if (typeof bindYtOppStreamMirror === 'function') bindYtOppStreamMirror(remoteStream);
         if (typeof syncYtAudioSources === 'function') syncYtAudioSources();
       });
     }
@@ -7049,6 +7129,10 @@
       `;
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
+      if (typeof ytInGameChatFeed !== 'undefined') {
+        ytInGameChatFeed.push({ sender: String(sender || ''), text: String(text || ''), isMe: Boolean(isMe), ts: Date.now() });
+        if (ytInGameChatFeed.length > 5) ytInGameChatFeed.shift();
+      }
 
       const win = document.getElementById('chatPopupWindow');
       if (!isMe && win.classList.contains('hidden')) {
@@ -7582,6 +7666,12 @@
       document.getElementById('undoRequestModal')?.classList.add('hidden');
       hideGameOverOverlay();
       document.getElementById('gameOverBanner').classList.add('hidden');
+      const chatBox = document.getElementById('chatMessagesBox');
+      if (chatBox) chatBox.innerHTML = '';
+      unreadChatCount = 0;
+      const badge = document.getElementById('unreadChatBadge');
+      if (badge) { badge.textContent = '0'; badge.classList.add('hidden'); }
+      if (typeof ytInGameChatFeed !== 'undefined') ytInGameChatFeed = [];
     }
 
     function startAiGame() {
@@ -7807,11 +7897,13 @@
 
 
     // =========================================================================
-    // 9. YOUTUBE LIVE STREAMING, SMART ORIENTATION COMPOSITOR & LIVE CHAT
+    // 9. YOUTUBE LIVE STREAMING, SMART ORIENTATION COMPOSITOR, VFX & LIVE CHAT
     // =========================================================================
     const YT_CLIENT_ID_STORAGE = 'mc_yt_client_id_v1';
     const YT_RELAY_URL_STORAGE = 'mc_yt_relay_url_v1';
     const YT_CHANNEL_STORAGE = 'mc_yt_channel_v1';
+    const YT_TITLE_STORAGE = 'mc_yt_title_v1';
+    const YT_DESC_STORAGE = 'mc_yt_desc_v1';
     const YT_DEFAULT_CLIENT_ID = window.CHESS_YT_CLIENT_ID || '98099565070-aapoiu2ac12vtfrootm26fca3dfvjaef.apps.googleusercontent.com';
     const YT_DEFAULT_RELAY_URL = window.CHESS_YT_RELAY_URL || 'wss://brainixeg-production.up.railway.app/live';
 
@@ -7828,9 +7920,6 @@
     let ytBroadcastId = '';
     let ytStreamId = '';
     let ytLiveChatId = '';
-    let ytHealthTimer = null;
-    let ytRelayKbSent = 0;
-    let ytCorsAvatarCache = new Map();
     let ytWatchUrl = '';
     let ytRelayWs = null;
     let ytMediaRecorder = null;
@@ -7841,16 +7930,191 @@
     let ytDurationTimer = null;
     let ytStartTimestamp = 0;
     let ytChatPollTimer = null;
+    let ytHealthTimer = null;
+    let ytRelayKbSent = 0;
     let ytNextPageToken = '';
     let ytSeenChatIds = new Set();
 
     let ytAudioDest = null;
+    let ytAudioComp = null;
+    let ytSfxGain = null;
     let ytSfxConnected = false;
     let ytKeepAliveOsc = null;
     let ytKeepAliveGain = null;
     let ytMyAudioSrc = null;
     let ytOppAudioSrc = null;
     let ytPieceImgCache = new Map();
+    let ytCorsAvatarCache = new Map();
+
+    let ytSelectedThumbBlob = null;
+    let ytSelectedThumbPreviewUrl = '';
+    let ytInGameChatFeed = [];
+
+    // Opponent video mirror state (guarantees remote WebRTC frame capture on Android/iOS/Desktop)
+    let ytOppLatestFrame = null;
+    let ytOppPumpAbort = null;
+    let ytOppTrackId = '';
+
+    // Canvas Broadcast VFX state
+    let ytMoveVfx = null;      // { from, to, start, duration }
+    let ytExplosionVfx = null; // { sq, start, duration }
+
+    function triggerYtBoardVfx(type, data) {
+      const now = performance.now();
+      if (type === 'move' && data) {
+        ytMoveVfx = { from: data.from, to: data.to, start: now, duration: 360 };
+        if (data.captured) {
+          ytExplosionVfx = { sq: data.to, start: now, duration: 720 };
+        }
+      }
+    }
+
+    function clearYtOppStreamMirror() {
+      if (ytOppPumpAbort) {
+        try { ytOppPumpAbort.abort(); } catch (_) {}
+        ytOppPumpAbort = null;
+      }
+      ytOppTrackId = '';
+      if (ytOppLatestFrame) {
+        try { if (typeof ytOppLatestFrame.close === 'function') ytOppLatestFrame.close(); } catch (_) {}
+        ytOppLatestFrame = null;
+      }
+      const shadowVid = document.getElementById('ytOppShadowVid');
+      if (shadowVid) shadowVid.srcObject = null;
+    }
+
+    function bindYtOppStreamMirror(remoteStream) {
+      if (!remoteStream) return;
+      const vTracks = remoteStream.getVideoTracks();
+      if (!vTracks.length) return;
+      const vTrack = vTracks[0];
+
+      const shadowVid = document.getElementById('ytOppShadowVid');
+      if (shadowVid) {
+        try {
+          shadowVid.srcObject = new MediaStream([vTrack]);
+          shadowVid.muted = true;
+          shadowVid.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      if (ytOppTrackId === vTrack.id && ytOppPumpAbort) return;
+      if (ytOppPumpAbort) {
+        try { ytOppPumpAbort.abort(); } catch (_) {}
+      }
+      ytOppTrackId = vTrack.id;
+      ytOppPumpAbort = new AbortController();
+      const signal = ytOppPumpAbort.signal;
+
+      if (typeof window.MediaStreamTrackProcessor === 'function') {
+        try {
+          const processor = new MediaStreamTrackProcessor({ track: vTrack });
+          const reader = processor.readable.getReader();
+          (async () => {
+            while (!signal.aborted) {
+              const { value: frame, done } = await reader.read();
+              if (done || signal.aborted) {
+                if (frame) try { frame.close(); } catch (_) {}
+                break;
+              }
+              const old = ytOppLatestFrame;
+              ytOppLatestFrame = frame;
+              if (old && typeof old.close === 'function') {
+                try { old.close(); } catch (_) {}
+              }
+            }
+          })().catch(() => {});
+          return;
+        } catch (_) {}
+      }
+
+      if (typeof window.ImageCapture === 'function') {
+        try {
+          const cap = new ImageCapture(vTrack);
+          const pumpGrab = async () => {
+            while (!signal.aborted && vTrack.readyState === 'live') {
+              try {
+                const bmp = await cap.grabFrame();
+                if (signal.aborted) { bmp.close(); break; }
+                const old = ytOppLatestFrame;
+                ytOppLatestFrame = bmp;
+                if (old && typeof old.close === 'function') {
+                  try { old.close(); } catch (_) {}
+                }
+              } catch (_) {}
+              await new Promise(r => setTimeout(r, 45));
+            }
+          };
+          pumpGrab();
+        } catch (_) {}
+      }
+    }
+
+    function saveYtMetaDraft() {
+      const tIn = document.getElementById('ytStreamTitleInput');
+      const dIn = document.getElementById('ytStreamDescInput');
+      try {
+        if (tIn) localStorage.setItem(YT_TITLE_STORAGE, tIn.value);
+        if (dIn) localStorage.setItem(YT_DESC_STORAGE, dIn.value);
+      } catch (_) {}
+    }
+
+    function loadYtMetaDraft() {
+      const tIn = document.getElementById('ytStreamTitleInput');
+      const dIn = document.getElementById('ytStreamDescInput');
+      try {
+        const savedTitle = localStorage.getItem(YT_TITLE_STORAGE);
+        const savedDesc = localStorage.getItem(YT_DESC_STORAGE);
+        if (tIn && savedTitle !== null && savedTitle !== '') tIn.value = savedTitle;
+        if (dIn && savedDesc !== null) dIn.value = savedDesc;
+      } catch (_) {}
+    }
+
+    function handleYtThumbChange(e) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 1280;
+          c.height = 720;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#0d0f12';
+          ctx.fillRect(0, 0, 1280, 720);
+          const r = Math.min(1280 / img.width, 720 / img.height);
+          const w = img.width * r, h = img.height * r;
+          ctx.drawImage(img, (1280 - w) / 2, (720 - h) / 2, w, h);
+          c.toBlob((blob) => {
+            if (!blob) return;
+            ytSelectedThumbBlob = blob;
+            if (ytSelectedThumbPreviewUrl) URL.revokeObjectURL(ytSelectedThumbPreviewUrl);
+            ytSelectedThumbPreviewUrl = URL.createObjectURL(blob);
+            const prev = document.getElementById('ytThumbPreview');
+            const clr = document.getElementById('ytThumbClearBtn');
+            if (prev) { prev.src = ytSelectedThumbPreviewUrl; prev.classList.remove('hidden'); }
+            if (clr) clr.classList.remove('hidden');
+          }, 'image/jpeg', 0.88);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearYtThumb() {
+      ytSelectedThumbBlob = null;
+      if (ytSelectedThumbPreviewUrl) {
+        URL.revokeObjectURL(ytSelectedThumbPreviewUrl);
+        ytSelectedThumbPreviewUrl = '';
+      }
+      const inp = document.getElementById('ytThumbInput');
+      const prev = document.getElementById('ytThumbPreview');
+      const clr = document.getElementById('ytThumbClearBtn');
+      if (inp) inp.value = '';
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      if (clr) clr.classList.add('hidden');
+    }
 
     function getYtConfig() {
       const clientId = (localStorage.getItem(YT_CLIENT_ID_STORAGE) || YT_DEFAULT_CLIENT_ID || '').trim();
@@ -7894,6 +8158,7 @@
     }
 
     function updateYtModalUI() {
+      loadYtMetaDraft();
       const { clientId, relayUrl } = getYtConfig();
       const cInput = document.getElementById('ytClientIdInput');
       const rInput = document.getElementById('ytRelayUrlInput');
@@ -8072,8 +8337,20 @@
       if (!ytAudioDest) {
         ytAudioDest = audioCtx.createMediaStreamDestination();
       }
+      if (!ytAudioComp) {
+        ytAudioComp = audioCtx.createDynamicsCompressor();
+        ytAudioComp.threshold.value = -14;
+        ytAudioComp.knee.value = 18;
+        ytAudioComp.ratio.value = 4;
+        ytAudioComp.attack.value = 0.005;
+        ytAudioComp.release.value = 0.15;
+        ytAudioComp.connect(ytAudioDest);
+      }
       if (!ytSfxConnected) {
-        masterSfxBus.connect(ytAudioDest);
+        ytSfxGain = audioCtx.createGain();
+        ytSfxGain.gain.value = 1.35;
+        masterSfxBus.connect(ytSfxGain);
+        ytSfxGain.connect(ytAudioComp);
         ytSfxConnected = true;
       }
       if (!ytKeepAliveOsc) {
@@ -8082,7 +8359,7 @@
         ytKeepAliveGain.gain.value = 0.00005;
         ytKeepAliveOsc.frequency.value = 440;
         ytKeepAliveOsc.connect(ytKeepAliveGain);
-        ytKeepAliveGain.connect(ytAudioDest);
+        ytKeepAliveGain.connect(ytAudioComp);
         ytKeepAliveOsc.start();
       }
       syncYtAudioSources();
@@ -8090,6 +8367,7 @@
 
     function syncYtAudioSources() {
       if (!ytIsStreaming || !ytAudioDest) return;
+      const targetNode = ytAudioComp || ytAudioDest;
       if (ytMyAudioSrc) {
         try { ytMyAudioSrc.disconnect(); } catch (_) {}
         ytMyAudioSrc = null;
@@ -8098,7 +8376,7 @@
         try {
           const myAudioOnly = new MediaStream(myStream.getAudioTracks());
           ytMyAudioSrc = audioCtx.createMediaStreamSource(myAudioOnly);
-          ytMyAudioSrc.connect(ytAudioDest);
+          ytMyAudioSrc.connect(targetNode);
         } catch (_) {}
       }
 
@@ -8108,12 +8386,15 @@
       }
       const oppVid = document.getElementById('oppCamVideo');
       const oppStream = oppVid && oppVid.srcObject ? oppVid.srcObject : null;
-      if (oppStream && oppStream.getAudioTracks().length > 0) {
-        try {
-          const oppAudioOnly = new MediaStream(oppStream.getAudioTracks());
-          ytOppAudioSrc = audioCtx.createMediaStreamSource(oppAudioOnly);
-          ytOppAudioSrc.connect(ytAudioDest);
-        } catch (_) {}
+      if (oppStream) {
+        bindYtOppStreamMirror(oppStream);
+        if (oppStream.getAudioTracks().length > 0) {
+          try {
+            const oppAudioOnly = new MediaStream(oppStream.getAudioTracks());
+            ytOppAudioSrc = audioCtx.createMediaStreamSource(oppAudioOnly);
+            ytOppAudioSrc.connect(targetNode);
+          } catch (_) {}
+        }
       }
       updateYtModalUI();
     }
@@ -8150,24 +8431,51 @@
       ctx.closePath();
     }
 
-    function drawVideoCover(ctx, videoEl, x, y, w, h, borderCol, labelText) {
+    function drawVideoSourceCover(ctx, src, srcW, srcH, x, y, w, h) {
+      const vr = srcW / srcH;
+      const br = w / h;
+      let dw = w, dh = h, dx = x, dy = y;
+      if (vr > br) {
+        dw = h * vr;
+        dx = x - (dw - w) / 2;
+      } else {
+        dh = w / vr;
+        dy = y - (dh - h) / 2;
+      }
+      ctx.drawImage(src, dx, dy, dw, dh);
+    }
+
+    function drawVideoCover(ctx, videoEl, x, y, w, h, borderCol, labelText, isOpp = false) {
       ctx.save();
       drawRoundRect(ctx, x, y, w, h, 16);
       ctx.fillStyle = '#181b21';
       ctx.fill();
       ctx.clip();
-      if (videoEl && videoEl.srcObject && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
-        const vr = videoEl.videoWidth / videoEl.videoHeight;
-        const br = w / h;
-        let dw = w, dh = h, dx = x, dy = y;
-        if (vr > br) {
-          dw = h * vr;
-          dx = x - (dw - w) / 2;
-        } else {
-          dh = w / vr;
-          dy = y - (dh - h) / 2;
+
+      let drawn = false;
+      if (isOpp && ytOppLatestFrame) {
+        const fw = ytOppLatestFrame.displayWidth || ytOppLatestFrame.codedWidth || ytOppLatestFrame.width || 0;
+        const fh = ytOppLatestFrame.displayHeight || ytOppLatestFrame.codedHeight || ytOppLatestFrame.height || 0;
+        if (fw > 0 && fh > 0) {
+          try {
+            drawVideoSourceCover(ctx, ytOppLatestFrame, fw, fh, x, y, w, h);
+            drawn = true;
+          } catch (_) {}
         }
-        ctx.drawImage(videoEl, dx, dy, dw, dh);
+      }
+      if (!drawn && isOpp) {
+        const shadowVid = document.getElementById('ytOppShadowVid');
+        if (shadowVid && shadowVid.srcObject && shadowVid.readyState >= 2 && shadowVid.videoWidth > 0) {
+          try {
+            drawVideoSourceCover(ctx, shadowVid, shadowVid.videoWidth, shadowVid.videoHeight, x, y, w, h);
+            drawn = true;
+          } catch (_) {}
+        }
+      }
+      if (!drawn && videoEl && videoEl.srcObject && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        try {
+          drawVideoSourceCover(ctx, videoEl, videoEl.videoWidth, videoEl.videoHeight, x, y, w, h);
+        } catch (_) {}
       }
       ctx.restore();
 
@@ -8177,14 +8485,14 @@
       ctx.strokeStyle = borderCol;
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(13, 15, 18, 0.78)';
-      drawRoundRect(ctx, x + 10, y + h - 32, Math.min(w - 20, 175), 24, 8);
+      ctx.fillStyle = 'rgba(13, 15, 18, 0.82)';
+      drawRoundRect(ctx, x + 10, y + h - 32, Math.min(w - 20, 185), 24, 8);
       ctx.fill();
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 13px Cairo, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(labelText, x + 18, y + h - 20);
+      ctx.fillText(labelText, x + 18, y + h - 20, Math.min(w - 36, 170));
       ctx.restore();
     }
 
@@ -8213,7 +8521,6 @@
       ctx.strokeStyle = isActiveTurn ? '#d4a843' : '#2c323d';
       ctx.stroke();
 
-      // Avatar circle
       const avX = x + 36, avY = y + h / 2, avR = 22;
       ctx.save();
       ctx.beginPath();
@@ -8241,7 +8548,6 @@
       }
       ctx.restore();
 
-      // Name & ELO
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 18px Cairo, sans-serif';
       ctx.textAlign = 'left';
@@ -8255,7 +8561,6 @@
       ctx.font = 'bold 13px sans-serif';
       ctx.fillText('ELO ' + (info.elo || '1200'), x + 70, y + h * 0.68);
 
-      // Clock box
       const clkW = 104, clkH = h - 22;
       const clkX = x + w - clkW - 12, clkY = y + 11;
       drawRoundRect(ctx, clkX, clkY, clkW, clkH, 10);
@@ -8269,7 +8574,72 @@
       ctx.restore();
     }
 
+    function drawInGameChatOverlay(ctx, x, y, w, h) {
+      ctx.save();
+      drawRoundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = 'rgba(18, 21, 27, 0.92)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(212, 168, 67, 0.35)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#e7c56a';
+      ctx.font = 'bold 13px Cairo, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(t('ytInGameChatTitle'), x + 12, y + 16);
+
+      const recent = ytInGameChatFeed.slice(-2);
+      if (!recent.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px Cairo, sans-serif';
+        ctx.fillText('...', x + 12, y + h * 0.62);
+        ctx.restore();
+        return;
+      }
+
+      recent.forEach((m, idx) => {
+        const lineY = y + 36 + idx * 24;
+        ctx.fillStyle = m.isMe ? '#fbbf24' : '#34d399';
+        ctx.font = 'bold 13px Cairo, sans-serif';
+        const prefix = (m.sender || 'Player').slice(0, 14) + ': ';
+        ctx.fillText(prefix, x + 12, lineY, 130);
+        const prefixW = Math.min(130, ctx.measureText(prefix).width + 4);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = '13px Cairo, sans-serif';
+        ctx.fillText(m.text || '', x + 12 + prefixW, lineY, w - prefixW - 24);
+      });
+      ctx.restore();
+    }
+
+    function sqToCanvasCenter(sq, bx, by, sqSize, files, ranks) {
+      if (!sq || sq.length < 2) return null;
+      const fIdx = files.indexOf(sq[0]);
+      const rIdx = ranks.indexOf(sq[1]);
+      if (fIdx < 0 || rIdx < 0) return null;
+      return {
+        cx: bx + (fIdx + 0.5) * sqSize,
+        cy: by + (rIdx + 0.5) * sqSize,
+        x: bx + fIdx * sqSize,
+        y: by + rIdx * sqSize
+      };
+    }
+
     function drawBoardOnCanvas(ctx, frameX, frameY, frameSize) {
+      const now = performance.now();
+      let shakeX = 0, shakeY = 0;
+      if (ytExplosionVfx) {
+        const elapsed = now - ytExplosionVfx.start;
+        if (elapsed < 420) {
+          const amp = (1 - elapsed / 420) * 7;
+          shakeX = Math.sin(elapsed * 0.09) * amp;
+          shakeY = Math.cos(elapsed * 0.11) * amp;
+        }
+      }
+
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+
       const pad = 12;
       drawRoundRect(ctx, frameX, frameY, frameSize, frameSize, 18);
       const grad = ctx.createLinearGradient(frameX, frameY, frameX + frameSize, frameY + frameSize);
@@ -8293,6 +8663,9 @@
       drawRoundRect(ctx, bx, by, bSize, bSize, 10);
       ctx.clip();
 
+      const inCheckNow = chess.in_check();
+      const checkPulse = inCheckNow ? (0.55 + 0.35 * Math.sin(now * 0.012)) : 0;
+
       ranks.forEach((rank, rIdx) => {
         files.forEach((file, fIdx) => {
           const sq = file + rank;
@@ -8315,9 +8688,20 @@
           }
 
           const piece = chess.get(sq);
-          if (piece && piece.type === 'k' && piece.color === chess.turn() && chess.in_check()) {
-            ctx.fillStyle = 'rgba(239, 68, 68, 0.65)';
+          if (piece && piece.type === 'k' && piece.color === chess.turn() && inCheckNow) {
+            const kGrad = ctx.createRadialGradient(
+              x + sqSize / 2, y + sqSize / 2, sqSize * 0.08,
+              x + sqSize / 2, y + sqSize / 2, sqSize * 0.65
+            );
+            kGrad.addColorStop(0, 'rgba(254, 202, 202, ' + (checkPulse * 0.85) + ')');
+            kGrad.addColorStop(0.55, 'rgba(239, 68, 68, ' + checkPulse + ')');
+            kGrad.addColorStop(1, 'rgba(185, 28, 28, 0.92)');
+            ctx.fillStyle = kGrad;
             ctx.fillRect(x, y, sqSize, sqSize);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + checkPulse + ')';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 2, y + 2, sqSize - 4, sqSize - 4);
           }
 
           if (showCoordinates) {
@@ -8338,13 +8722,114 @@
           if (piece) {
             const pImg = getCachedPieceImg(piece, styleMode);
             if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+              let popScale = 1;
+              if (ytMoveVfx && ytMoveVfx.to === sq) {
+                const mp = (now - ytMoveVfx.start) / ytMoveVfx.duration;
+                if (mp < 1) popScale = 1 + Math.sin(mp * Math.PI) * 0.16;
+              }
               const margin = sqSize * 0.06;
-              ctx.drawImage(pImg, x + margin, y + margin, sqSize - margin * 2, sqSize - margin * 2);
+              const drawS = (sqSize - margin * 2) * popScale;
+              const ox = x + (sqSize - drawS) / 2;
+              const oy = y + (sqSize - drawS) / 2;
+              ctx.drawImage(pImg, ox, oy, drawS, drawS);
             }
           }
         });
       });
 
+      // Move trail & arrival pulse VFX
+      if (ytMoveVfx) {
+        const mp = (now - ytMoveVfx.start) / ytMoveVfx.duration;
+        if (mp >= 1) {
+          ytMoveVfx = null;
+        } else {
+          const pFrom = sqToCanvasCenter(ytMoveVfx.from, bx, by, sqSize, files, ranks);
+          const pTo = sqToCanvasCenter(ytMoveVfx.to, bx, by, sqSize, files, ranks);
+          if (pFrom && pTo) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, ' + (0.85 * (1 - mp)) + ')';
+            ctx.lineWidth = 4.5 * (1 - mp * 0.4);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pFrom.cx, pFrom.cy);
+            ctx.lineTo(pTo.cx, pTo.cy);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(pTo.cx, pTo.cy, sqSize * (0.28 + mp * 0.42), 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(251, 191, 36, ' + (0.9 * (1 - mp)) + ')';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Capture Explosion VFX (Flash + Shockwave + Flying Glowing Shards)
+      if (ytExplosionVfx) {
+        const ep = (now - ytExplosionVfx.start) / ytExplosionVfx.duration;
+        if (ep >= 1) {
+          ytExplosionVfx = null;
+        } else {
+          const center = sqToCanvasCenter(ytExplosionVfx.sq, bx, by, sqSize, files, ranks);
+          if (center) {
+            ctx.save();
+            if (ep < 0.48) {
+              const fa = 1 - ep / 0.48;
+              const fGrad = ctx.createRadialGradient(center.cx, center.cy, 2, center.cx, center.cy, sqSize * (0.55 + ep * 0.9));
+              fGrad.addColorStop(0, 'rgba(255, 255, 255, ' + fa + ')');
+              fGrad.addColorStop(0.45, 'rgba(254, 240, 138, ' + (fa * 0.9) + ')');
+              fGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+              ctx.fillStyle = fGrad;
+              ctx.beginPath();
+              ctx.arc(center.cx, center.cy, sqSize * 1.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            const ringR = sqSize * (0.22 + ep * 1.15);
+            ctx.beginPath();
+            ctx.arc(center.cx, center.cy, ringR, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(249, 115, 22, ' + (0.95 * (1 - ep)) + ')';
+            ctx.lineWidth = Math.max(1.5, 7 * (1 - ep));
+            ctx.stroke();
+
+            const shardCols = ['#fef08a', '#f97316', '#ef4444', '#fbbf24'];
+            for (let i = 0; i < 10; i++) {
+              const ang = (i * Math.PI * 2) / 10;
+              const dist = sqSize * (0.18 + ep * (0.75 + (i % 2) * 0.35));
+              const sx = center.cx + Math.cos(ang) * dist;
+              const sy = center.cy + Math.sin(ang) * dist;
+              ctx.globalAlpha = Math.max(0, 1 - ep);
+              ctx.fillStyle = shardCols[i % shardCols.length];
+              ctx.beginPath();
+              ctx.arc(sx, sy, Math.max(2, 5.5 * (1 - ep * 0.6)), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      // Check Alert Banner on top edge of board
+      if (inCheckNow && !chess.game_over()) {
+        ctx.save();
+        const bW = 210, bH = 34;
+        const bX = bx + (bSize - bW) / 2, bY = by + 10;
+        drawRoundRect(ctx, bX, bY, bW, bH, 17);
+        ctx.fillStyle = 'rgba(220, 38, 38, ' + (0.75 + checkPulse * 0.25) + ')';
+        ctx.fill();
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡ ' + (chess.in_checkmate() ? t('checkmate') : t('checkTurn', { turn: '' }).replace(/\s+/g, ' ').trim()), bx + bSize / 2, bY + bH / 2);
+        ctx.restore();
+      }
+
+      ctx.restore();
       ctx.restore();
     }
 
@@ -8354,7 +8839,6 @@
       const H = ytCanvas.height;
       const ctx = ytCtx;
 
-      // Background
       const bg = ctx.createRadialGradient(W * 0.5, H * 0.25, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
       bg.addColorStop(0, '#1e222a');
       bg.addColorStop(1, '#0d0f12');
@@ -8384,86 +8868,90 @@
       const oppVid = document.getElementById('oppCamVideo');
       const showMyCam = myBox && !myBox.classList.contains('hidden') && myVid && myVid.srcObject;
       const showOppCam = oppBox && !oppBox.classList.contains('hidden') && oppVid && oppVid.srcObject;
+      const hasChat = ytInGameChatFeed.length > 0;
 
       if (ytOrientationMode === 'portrait') {
-        // 720 x 1280 Portrait Broadcast Layout (Mobile / Android App)
         ctx.fillStyle = '#15181e';
-        ctx.fillRect(0, 0, W, 76);
+        ctx.fillRect(0, 0, W, 72);
         ctx.fillStyle = '#e7c56a';
-        ctx.font = 'bold 24px Cairo, sans-serif';
+        ctx.font = 'bold 23px Cairo, sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('👑 MASTER CHESS', 24, 38);
+        ctx.fillText('👑 MASTER CHESS', 24, 36);
 
-        drawRoundRect(ctx, W - 120, 21, 96, 34, 17);
+        drawRoundRect(ctx, W - 120, 19, 96, 34, 17);
         ctx.fillStyle = '#e11d48';
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 15px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('● LIVE', W - 72, 38);
+        ctx.fillText('● LIVE', W - 72, 36);
 
-        drawPlayerPlate(ctx, 26, 94, W - 52, 92, topInfo, isOppTurn);
-        drawBoardOnCanvas(ctx, 26, 206, 668);
-        drawPlayerPlate(ctx, 26, 894, W - 52, 92, botInfo, isBotTurn);
+        drawPlayerPlate(ctx, 26, 86, W - 52, 86, topInfo, isOppTurn);
+        drawBoardOnCanvas(ctx, 26, 186, 668);
+        drawPlayerPlate(ctx, 26, 868, W - 52, 86, botInfo, isBotTurn);
 
-        // Camera Stage at Bottom (y: 1006..1254)
+        const camTop = 968;
+        const camH = hasChat ? 194 : 284;
         if (showMyCam && showOppCam) {
-          drawVideoCover(ctx, oppVid, 26, 1006, 324, 246, '#10b981', topInfo.name);
-          drawVideoCover(ctx, myVid, 370, 1006, 324, 246, '#d4a843', botInfo.name);
+          drawVideoCover(ctx, oppVid, 26, camTop, 324, camH, '#10b981', topInfo.name, true);
+          drawVideoCover(ctx, myVid, 370, camTop, 324, camH, '#d4a843', botInfo.name, false);
         } else if (showMyCam) {
-          drawVideoCover(ctx, myVid, 160, 1006, 400, 246, '#d4a843', botInfo.name);
+          drawVideoCover(ctx, myVid, 140, camTop, 440, camH, '#d4a843', botInfo.name, false);
         } else if (showOppCam) {
-          drawVideoCover(ctx, oppVid, 160, 1006, 400, 246, '#10b981', topInfo.name);
+          drawVideoCover(ctx, oppVid, 140, camTop, 440, camH, '#10b981', topInfo.name, true);
         } else {
-          drawRoundRect(ctx, 26, 1020, W - 52, 216, 16);
+          drawRoundRect(ctx, 26, camTop, W - 52, camH, 16);
           ctx.fillStyle = '#161920';
           ctx.fill();
           ctx.strokeStyle = '#2a303b';
           ctx.lineWidth = 2;
           ctx.stroke();
           ctx.fillStyle = '#e7c56a';
-          ctx.font = 'bold 22px Cairo, sans-serif';
+          ctx.font = 'bold 21px Cairo, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('♟️ ' + (document.getElementById('statusText')?.textContent || 'Master Chess Arena'), W / 2, 1110);
+          ctx.fillText('♟️ ' + (document.getElementById('statusText')?.textContent || 'Master Chess Arena'), W / 2, camTop + camH * 0.42);
           ctx.fillStyle = '#94a3b8';
           ctx.font = 'bold 16px sans-serif';
-          ctx.fillText('Moves: ' + chess.history().length, W / 2, 1152);
+          ctx.fillText('Moves: ' + chess.history().length, W / 2, camTop + camH * 0.68);
+        }
+
+        if (hasChat) {
+          drawInGameChatOverlay(ctx, 26, 1172, W - 52, 92);
         }
       } else {
-        // 1280 x 720 Landscape Broadcast Layout (Desktop Web)
         drawBoardOnCanvas(ctx, 36, 42, 636);
 
         const px = 702, pw = 542;
-        drawRoundRect(ctx, px, 42, pw, 62, 14);
+        drawRoundRect(ctx, px, 42, pw, 60, 14);
         ctx.fillStyle = '#15181e';
         ctx.fill();
         ctx.fillStyle = '#e7c56a';
         ctx.font = 'bold 22px Cairo, sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText('👑 MASTER CHESS', px + 18, 73);
+        ctx.fillText('👑 MASTER CHESS', px + 18, 72);
 
-        drawRoundRect(ctx, px + pw - 110, 56, 94, 34, 17);
+        drawRoundRect(ctx, px + pw - 110, 55, 94, 34, 17);
         ctx.fillStyle = '#e11d48';
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 15px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('● LIVE', px + pw - 63, 73);
+        ctx.fillText('● LIVE', px + pw - 63, 72);
 
-        drawPlayerPlate(ctx, px, 120, pw, 88, topInfo, isOppTurn);
+        drawPlayerPlate(ctx, px, 116, pw, 84, topInfo, isOppTurn);
 
-        // Middle Camera Stage (y: 224..468)
+        const camY = 214, camH = hasChat ? 236 : 254;
         if (showMyCam && showOppCam) {
-          drawVideoCover(ctx, oppVid, px, 224, 263, 244, '#10b981', topInfo.name);
-          drawVideoCover(ctx, myVid, px + 279, 224, 263, 244, '#d4a843', botInfo.name);
+          drawVideoCover(ctx, oppVid, px, camY, 263, camH, '#10b981', topInfo.name, true);
+          drawVideoCover(ctx, myVid, px + 279, camY, 263, camH, '#d4a843', botInfo.name, false);
         } else if (showMyCam) {
-          drawVideoCover(ctx, myVid, px + 80, 224, 382, 244, '#d4a843', botInfo.name);
+          drawVideoCover(ctx, myVid, px + 80, camY, 382, camH, '#d4a843', botInfo.name, false);
         } else if (showOppCam) {
-          drawVideoCover(ctx, oppVid, px + 80, 224, 382, 244, '#10b981', topInfo.name);
+          drawVideoCover(ctx, oppVid, px + 80, camY, 382, camH, '#10b981', topInfo.name, true);
         } else {
-          drawRoundRect(ctx, px, 224, pw, 244, 16);
+          drawRoundRect(ctx, px, camY, pw, camH, 16);
           ctx.fillStyle = '#15181f';
           ctx.fill();
           ctx.strokeStyle = '#2a303b';
@@ -8472,32 +8960,55 @@
           ctx.fillStyle = '#e7c56a';
           ctx.font = 'bold 22px Cairo, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('♟️ Master Chess Arena', px + pw / 2, 326);
+          ctx.fillText('♟️ Master Chess Arena', px + pw / 2, camY + camH * 0.42);
           ctx.fillStyle = '#cbd5e1';
           ctx.font = 'bold 16px Cairo, sans-serif';
-          ctx.fillText(document.getElementById('statusText')?.textContent || '', px + pw / 2, 368);
+          ctx.fillText(document.getElementById('statusText')?.textContent || '', px + pw / 2, camY + camH * 0.62);
         }
 
-        drawPlayerPlate(ctx, px, 484, pw, 88, botInfo, isBotTurn);
+        const botPlateY = hasChat ? 464 : 482;
+        drawPlayerPlate(ctx, px, botPlateY, pw, 84, botInfo, isBotTurn);
 
-        // Footer move info bar
-        drawRoundRect(ctx, px, 588, pw, 90, 14);
-        ctx.fillStyle = '#15181e';
-        ctx.fill();
-        ctx.strokeStyle = '#262b34';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 16px Cairo, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText((document.getElementById('statusText')?.textContent || '') + '  ·  Moves: ' + chess.history().length, px + pw / 2, 633);
+        if (hasChat) {
+          drawInGameChatOverlay(ctx, px, 562, pw, 116);
+        } else {
+          drawRoundRect(ctx, px, 584, pw, 94, 14);
+          ctx.fillStyle = '#15181e';
+          ctx.fill();
+          ctx.strokeStyle = '#262b34';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 16px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText((document.getElementById('statusText')?.textContent || '') + '  ·  Moves: ' + chess.history().length, px + pw / 2, 631);
+        }
       }
     }
 
     // -------------------------------------------------------------------------
-    // YouTube Data API v3 Broadcast Creation, Live Chat Polling & Reply
+    // YouTube Data API v3 Broadcast Creation, Thumbnail Upload & Live Chat
     // -------------------------------------------------------------------------
-    async function createYouTubeBroadcastAndStream(title, privacyStatus) {
+    async function uploadYouTubeThumbnail(broadcastId, blob) {
+      if (!broadcastId || !blob) return;
+      const res = await fetch(
+        'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + encodeURIComponent(broadcastId) + '&uploadType=media',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + ytAccessToken,
+            'Content-Type': 'image/jpeg'
+          },
+          body: blob
+        }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.warn('Thumbnail upload notice:', err?.error?.message || res.status);
+      }
+    }
+
+    async function createYouTubeBroadcastAndStream(title, description, privacyStatus) {
       const bRes = await fetch('https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status,contentDetails', {
         method: 'POST',
         headers: {
@@ -8507,6 +9018,7 @@
         body: JSON.stringify({
           snippet: {
             title,
+            description: description || '',
             scheduledStartTime: new Date().toISOString()
           },
           status: {
@@ -8523,6 +9035,10 @@
       const bJson = await bRes.json();
       if (!bRes.ok) {
         throw new Error(bJson?.error?.message || 'Failed to create YouTube broadcast');
+      }
+
+      if (ytSelectedThumbBlob) {
+        await uploadYouTubeThumbnail(bJson.id, ytSelectedThumbBlob);
       }
 
       const sRes = await fetch('https://www.googleapis.com/youtube/v3/liveStreams?part=snippet,cdn,status', {
@@ -8640,7 +9156,7 @@
       startBtn.textContent = t('ytStartingBtn');
 
       try {
-        if (audioCtx.state === 'suspended') {
+        if (audioCtx.state !== 'running') {
           await audioCtx.resume();
         }
         if (!ytAccessToken || Date.now() > ytTokenExpiry - 60000) {
@@ -8648,9 +9164,11 @@
           if (!ytAccessToken) throw new Error('YouTube authorization required');
         }
 
+        saveYtMetaDraft();
         const title = (document.getElementById('ytStreamTitleInput').value || 'Master Chess Live').trim();
+        const description = (document.getElementById('ytStreamDescInput').value || '').trim();
         const privacy = document.getElementById('ytPrivacySelect').value || 'public';
-        const bc = await createYouTubeBroadcastAndStream(title, privacy);
+        const bc = await createYouTubeBroadcastAndStream(title, description, privacy);
 
         ytRelayWs = await openRelaySocket(relayUrl, bc.streamKey, bc.ingestAddress);
 
@@ -8702,7 +9220,6 @@
         };
         ytMediaRecorder.start(500);
 
-        // Update UI to Active Live Chat state
         document.getElementById('ytWatchLink').href = ytWatchUrl;
         document.getElementById('ytActiveOrientBadge').textContent = ytOrientationMode === 'portrait' ? '9:16 📱' : '16:9 🖥️';
         document.getElementById('ytChatMessages').innerHTML = '<p class="py-10 text-center text-[11px] text-slate-500">' + escapeHtml(t('ytChatEmpty')) + '</p>';
@@ -8961,11 +9478,11 @@
         } catch (_) {}
       }
       ytBroadcastId = '';
+      ytStreamId = '';
       ytLiveChatId = '';
       updateYtModalUI();
       showStatus(t('ytStreamEnded'));
     }
-
 
     (async function bootAuthSession() {
       if (!sb) {
