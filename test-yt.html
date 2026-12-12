@@ -6877,7 +6877,7 @@
           });
         }
         if (myStream && peer) {
-          const call = peer.call(conn.peer, myStream);
+          const call = peer.call(conn.peer, myStream, { sdpTransform: preferVp8Sdp });
           attachOpponentStream(call);
         }
       });
@@ -6886,6 +6886,29 @@
       conn.on('close', () => {
         if (!realtimeChannel) showStatus(t('oppDisconnected'));
       });
+    }
+
+    function preferVp8Sdp(sdp) {
+      try {
+        if (!sdp || typeof sdp !== 'string') return sdp;
+        const lines = sdp.split(/\r?\n/);
+        const vp8Pts = [];
+        for (const l of lines) {
+          const m = l.match(/^a=rtpmap:(\d+)\s+VP8\//i);
+          if (m) vp8Pts.push(m[1]);
+        }
+        if (!vp8Pts.length) return sdp;
+        return lines.map(l => {
+          if (!l.startsWith('m=video ')) return l;
+          const parts = l.split(' ');
+          const header = parts.slice(0, 3);
+          const pts = parts.slice(3);
+          const reordered = [...vp8Pts.filter(p => pts.includes(p)), ...pts.filter(p => !vp8Pts.includes(p))];
+          return [...header, ...reordered].join(' ');
+        }).join('\r\n');
+      } catch (_) {
+        return sdp;
+      }
     }
 
     function attachOpponentStream(call) {
@@ -6957,7 +6980,7 @@
         peer = new Peer(peerId, PEER_CONFIG);
         peer.on('open', () => showStatus(t('roomReady', { code })));
         peer.on('connection', (conn) => setupDataConnection(conn));
-        peer.on('call', (call) => { call.answer(myStream || undefined); attachOpponentStream(call); });
+        peer.on('call', (call) => { call.answer(myStream || undefined, { sdpTransform: preferVp8Sdp }); attachOpponentStream(call); });
         peer.on('error', () => {});
       } catch {}
       showStatus(t('roomReady', { code }));
@@ -7001,7 +7024,7 @@
           const conn = peer.connect(`elite-chess-room-${code}`, { reliable: true });
           setupDataConnection(conn);
         });
-        peer.on('call', (call) => { call.answer(myStream || undefined); attachOpponentStream(call); });
+        peer.on('call', (call) => { call.answer(myStream || undefined, { sdpTransform: preferVp8Sdp }); attachOpponentStream(call); });
         peer.on('error', () => {
           if (onlineRoom?.status === 'waiting' && !realtimeChannel) {
             setOnlineJoinStatus(t('roomNotFoundError'), true);
@@ -7242,7 +7265,7 @@
         box.classList.remove('hidden');
         btn.classList.add('border-[#d4a843]', 'text-[#e7c56a]');
         if (peer && dataConn && dataConn.open) {
-          const call = peer.call(dataConn.peer, myStream);
+          const call = peer.call(dataConn.peer, myStream, { sdpTransform: preferVp8Sdp });
           attachOpponentStream(call);
         }
       } catch {
@@ -8033,18 +8056,26 @@
       try {
         if (!ytOppProbeCanvas) {
           ytOppProbeCanvas = document.createElement('canvas');
-          ytOppProbeCanvas.width = 8;
-          ytOppProbeCanvas.height = 8;
+          ytOppProbeCanvas.width = 12;
+          ytOppProbeCanvas.height = 12;
           ytOppProbeCtx = ytOppProbeCanvas.getContext('2d', { willReadFrequently: true });
         }
-        ytOppProbeCtx.clearRect(0, 0, 8, 8);
-        ytOppProbeCtx.drawImage(src, 0, 0, 8, 8);
-        const data = ytOppProbeCtx.getImageData(0, 0, 8, 8).data;
-        let sum = 0;
+        ytOppProbeCtx.clearRect(0, 0, 12, 12);
+        ytOppProbeCtx.drawImage(src, 0, 0, 12, 12);
+        const data = ytOppProbeCtx.getImageData(0, 0, 12, 12).data;
+        let nonZero = 0, minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0;
         for (let i = 0; i < data.length; i += 4) {
-          if (data[i + 3] > 5) sum += data[i] + data[i + 1] + data[i + 2];
+          if (data[i + 3] > 10) {
+            nonZero++;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            if (r < minR) minR = r; if (r > maxR) maxR = r;
+            if (g < minG) minG = g; if (g > maxG) maxG = g;
+            if (b < minB) minB = b; if (b > maxB) maxB = b;
+          }
         }
-        return sum > 16;
+        if (nonZero < 12) return false;
+        const spread = (maxR - minR) + (maxG - minG) + (maxB - minB);
+        return spread >= 8;
       } catch (_) {
         return false;
       }
@@ -8121,52 +8152,76 @@
 
     async function decodeVideoFrameToCpuCanvas(frame) {
       if (!frame || !frame.codedWidth || !frame.codedHeight || typeof frame.copyTo !== 'function') return null;
-      const w = frame.codedWidth;
-      const h = frame.codedHeight;
+      const w = frame.displayWidth || frame.codedWidth;
+      const h = frame.displayHeight || frame.codedHeight;
+      const cw = frame.codedWidth;
+      const ch = frame.codedHeight;
       const fmt = frame.format;
       try {
-        const size = frame.allocationSize();
-        const raw = new Uint8Array(size);
-        await frame.copyTo(raw);
-
         if (!ytOppCpuCanvas) {
           ytOppCpuCanvas = document.createElement('canvas');
           ytOppCpuCtx = ytOppCpuCanvas.getContext('2d');
         }
-        if (ytOppCpuCanvas.width !== w || ytOppCpuCanvas.height !== h) {
-          ytOppCpuCanvas.width = w;
-          ytOppCpuCanvas.height = h;
+        if (ytOppCpuCanvas.width !== cw || ytOppCpuCanvas.height !== ch) {
+          ytOppCpuCanvas.width = cw;
+          ytOppCpuCanvas.height = ch;
         }
-        const imgData = ytOppCpuCtx.createImageData(w, h);
+
+        // Fast path: native RGBA conversion if browser supports VideoFrameCopyToOptions.format
+        try {
+          const rgba = new Uint8ClampedArray(cw * ch * 4);
+          await frame.copyTo(rgba, { format: 'RGBA' });
+          const imgD = new ImageData(rgba, cw, ch);
+          ytOppCpuCtx.putImageData(imgD, 0, 0);
+          if (isDrawableNonBlank(ytOppCpuCanvas)) return ytOppCpuCanvas;
+        } catch (_) {}
+
+        const size = frame.allocationSize();
+        const raw = new Uint8Array(size);
+        const layout = await frame.copyTo(raw);
+        const imgData = ytOppCpuCtx.createImageData(cw, ch);
         const out = imgData.data;
 
         if (fmt === 'RGBA' || fmt === 'RGBX') {
-          const len = Math.min(out.length, raw.length);
-          out.set(raw.subarray(0, len));
-          if (fmt === 'RGBX') {
-            for (let i = 3; i < out.length; i += 4) out[i] = 255;
+          const off0 = layout?.[0]?.offset || 0;
+          const str0 = layout?.[0]?.stride || cw * 4;
+          for (let y = 0; y < ch; y++) {
+            const sRow = off0 + y * str0;
+            const dRow = y * cw * 4;
+            for (let x = 0; x < cw; x++) {
+              const s = sRow + x * 4, d = dRow + x * 4;
+              out[d] = raw[s]; out[d + 1] = raw[s + 1]; out[d + 2] = raw[s + 2];
+              out[d + 3] = fmt === 'RGBX' ? 255 : raw[s + 3];
+            }
           }
         } else if (fmt === 'BGRA' || fmt === 'BGRX') {
-          for (let i = 0; i < out.length; i += 4) {
-            out[i] = raw[i + 2];
-            out[i + 1] = raw[i + 1];
-            out[i + 2] = raw[i];
-            out[i + 3] = fmt === 'BGRX' ? 255 : raw[i + 3];
+          const off0 = layout?.[0]?.offset || 0;
+          const str0 = layout?.[0]?.stride || cw * 4;
+          for (let y = 0; y < ch; y++) {
+            const sRow = off0 + y * str0;
+            const dRow = y * cw * 4;
+            for (let x = 0; x < cw; x++) {
+              const s = sRow + x * 4, d = dRow + x * 4;
+              out[d] = raw[s + 2]; out[d + 1] = raw[s + 1]; out[d + 2] = raw[s];
+              out[d + 3] = fmt === 'BGRX' ? 255 : raw[s + 3];
+            }
           }
         } else if (fmt === 'NV12' || fmt === 'NV21') {
-          const ySize = w * h;
-          const uvOffset = ySize;
+          const yOff = layout?.[0]?.offset ?? 0;
+          const yStr = layout?.[0]?.stride ?? cw;
+          const uvOff = layout?.[1]?.offset ?? (yOff + yStr * ch);
+          const uvStr = layout?.[1]?.stride ?? cw;
           const isNv21 = fmt === 'NV21';
-          for (let y = 0; y < h; y++) {
-            const yRow = y * w;
-            const uvRow = uvOffset + (y >> 1) * w;
-            for (let x = 0; x < w; x++) {
+          for (let y = 0; y < ch; y++) {
+            const yRow = yOff + y * yStr;
+            const uvRow = uvOff + (y >> 1) * uvStr;
+            for (let x = 0; x < cw; x++) {
               const Y = raw[yRow + x] - 16;
               const uvIdx = uvRow + (x & ~1);
               const U = (isNv21 ? raw[uvIdx + 1] : raw[uvIdx]) - 128;
               const V = (isNv21 ? raw[uvIdx] : raw[uvIdx + 1]) - 128;
               const c = 1.164 * (Y < 0 ? 0 : Y);
-              const idx = (yRow + x) * 4;
+              const idx = (y * cw + x) * 4;
               out[idx] = Math.max(0, Math.min(255, c + 1.596 * V));
               out[idx + 1] = Math.max(0, Math.min(255, c - 0.392 * U - 0.813 * V));
               out[idx + 2] = Math.max(0, Math.min(255, c + 2.017 * U));
@@ -8174,20 +8229,23 @@
             }
           }
         } else if (fmt === 'I420' || fmt === 'I420A') {
-          const ySize = w * h;
-          const cw = w >> 1;
-          const ch = h >> 1;
-          const uOff = ySize;
-          const vOff = ySize + cw * ch;
-          for (let y = 0; y < h; y++) {
-            const yRow = y * w;
-            const uvRow = (y >> 1) * cw;
-            for (let x = 0; x < w; x++) {
+          const halfW = cw >> 1, halfH = ch >> 1;
+          const yOff = layout?.[0]?.offset ?? 0;
+          const yStr = layout?.[0]?.stride ?? cw;
+          const uOff = layout?.[1]?.offset ?? (yOff + yStr * ch);
+          const uStr = layout?.[1]?.stride ?? halfW;
+          const vOff = layout?.[2]?.offset ?? (uOff + uStr * halfH);
+          const vStr = layout?.[2]?.stride ?? halfW;
+          for (let y = 0; y < ch; y++) {
+            const yRow = yOff + y * yStr;
+            const uRow = uOff + (y >> 1) * uStr;
+            const vRow = vOff + (y >> 1) * vStr;
+            for (let x = 0; x < cw; x++) {
               const Y = raw[yRow + x] - 16;
-              const U = raw[uOff + uvRow + (x >> 1)] - 128;
-              const V = raw[vOff + uvRow + (x >> 1)] - 128;
+              const U = raw[uRow + (x >> 1)] - 128;
+              const V = raw[vRow + (x >> 1)] - 128;
               const c = 1.164 * (Y < 0 ? 0 : Y);
-              const idx = (yRow + x) * 4;
+              const idx = (y * cw + x) * 4;
               out[idx] = Math.max(0, Math.min(255, c + 1.596 * V));
               out[idx + 1] = Math.max(0, Math.min(255, c - 0.392 * U - 0.813 * V));
               out[idx + 2] = Math.max(0, Math.min(255, c + 2.017 * U));
@@ -8324,22 +8382,22 @@
                   } catch (_) {}
                 }
                 if (!captured && !signal.aborted) {
-                  const glCanvas = blitViaWebGL(frame, frame.displayWidth || frame.codedWidth, frame.displayHeight || frame.codedHeight);
-                  if (glCanvas && typeof createImageBitmap === 'function') {
-                    try {
-                      const glBmp = await createImageBitmap(glCanvas);
-                      if (!signal.aborted) { storeOppBitmap(glBmp); captured = true; }
-                      else glBmp.close();
-                    } catch (_) {}
-                  }
-                }
-                if (!captured && !signal.aborted) {
                   const cpuCanvas = await decodeVideoFrameToCpuCanvas(frame);
                   if (cpuCanvas && typeof createImageBitmap === 'function') {
                     try {
                       const cpuBmp = await createImageBitmap(cpuCanvas);
-                      if (!signal.aborted) storeOppBitmap(cpuBmp);
+                      if (!signal.aborted && isDrawableNonBlank(cpuBmp)) { storeOppBitmap(cpuBmp); captured = true; }
                       else cpuBmp.close();
+                    } catch (_) {}
+                  }
+                }
+                if (!captured && !signal.aborted) {
+                  const glCanvas = blitViaWebGL(frame, frame.displayWidth || frame.codedWidth, frame.displayHeight || frame.codedHeight);
+                  if (glCanvas && typeof createImageBitmap === 'function') {
+                    try {
+                      const glBmp = await createImageBitmap(glCanvas);
+                      if (!signal.aborted && isDrawableNonBlank(glBmp)) { storeOppBitmap(glBmp); captured = true; }
+                      else glBmp.close();
                     } catch (_) {}
                   }
                 }
