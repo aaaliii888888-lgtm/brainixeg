@@ -6709,6 +6709,7 @@
       setOnlineJoinStatus('');
       document.getElementById('oppCamBox').classList.add('hidden');
       if (typeof clearYtOppStreamMirror === 'function') clearYtOppStreamMirror();
+      if (typeof stopSendingCamMirrorFrames === 'function') stopSendingCamMirrorFrames();
       if (typeof syncYtAudioSources === 'function') syncYtAudioSources();
     }
 
@@ -6834,6 +6835,8 @@
       } else if (msg.type === 'resign') {
         if (!onlineRoom || onlineRoom.status !== 'playing' || gameOver) return;
         endGame(onlineRoom.myColor, t('opponentResigned', { name: onlineRoom.opponentName }));
+      } else if (msg.type === 'yt_cam_mirror_req' || msg.type === 'yt_cam_frame') {
+        if (typeof handleIncomingYtCamMirrorMsg === 'function') handleIncomingYtCamMirrorMsg(msg);
       } else if (msg.type === 'cam_closed') {
         document.getElementById('oppCamBox').classList.add('hidden');
         showStatus(t('oppCamClosed', { name: onlineRoom.opponentName }));
@@ -7254,6 +7257,7 @@
         if (typeof syncYtAudioSources === 'function') syncYtAudioSources();
         btn.classList.remove('border-[#d4a843]', 'text-[#e7c56a]');
         if (mediaCall) { try { mediaCall.close(); } catch {} mediaCall = null; }
+        stopSendingCamMirrorFrames();
         if (mode === 'online') sendOnlinePayload({ type: 'cam_closed' });
         return;
       }
@@ -8007,6 +8011,64 @@
     let ytOppGlTex = null;
     let ytOppCpuCanvas = null;
     let ytOppCpuCtx = null;
+    let ytOppRelayImg = null;
+    let ytOppRelayImgTs = 0;
+    let ytOppRelayReqSent = false;
+    let ytCamMirrorSendTimer = null;
+    let ytCamMirrorCanvas = null;
+    let ytCamMirrorCtx = null;
+
+    function startSendingCamMirrorFrames() {
+      if (ytCamMirrorSendTimer) return;
+      ytCamMirrorSendTimer = setInterval(() => {
+        if (!dataConn || !dataConn.open || !myStream) {
+          stopSendingCamMirrorFrames();
+          return;
+        }
+        const myVid = document.getElementById('myCamVideo');
+        if (!myVid || !myVid.srcObject || myVid.readyState < 2 || myVid.videoWidth <= 0) return;
+        try {
+          if (!ytCamMirrorCanvas) {
+            ytCamMirrorCanvas = document.createElement('canvas');
+            ytCamMirrorCanvas.width = 180;
+            ytCamMirrorCanvas.height = 135;
+            ytCamMirrorCtx = ytCamMirrorCanvas.getContext('2d');
+          }
+          const vw = myVid.videoWidth, vh = myVid.videoHeight;
+          const cw = ytCamMirrorCanvas.width, ch = ytCamMirrorCanvas.height;
+          const vr = vw / vh, cr = cw / ch;
+          let dw = cw, dh = ch, dx = 0, dy = 0;
+          if (vr > cr) { dw = ch * vr; dx = -(dw - cw) / 2; }
+          else { dh = cw / vr; dy = -(dh - ch) / 2; }
+          ytCamMirrorCtx.clearRect(0, 0, cw, ch);
+          ytCamMirrorCtx.drawImage(myVid, dx, dy, dw, dh);
+          const dataUrl = ytCamMirrorCanvas.toDataURL('image/jpeg', 0.55);
+          dataConn.send({ type: 'yt_cam_frame', d: dataUrl });
+        } catch (_) {}
+      }, 90);
+    }
+
+    function stopSendingCamMirrorFrames() {
+      if (ytCamMirrorSendTimer) {
+        clearInterval(ytCamMirrorSendTimer);
+        ytCamMirrorSendTimer = null;
+      }
+    }
+
+    function handleIncomingYtCamMirrorMsg(msg) {
+      if (!msg) return;
+      if (msg.type === 'yt_cam_mirror_req') {
+        if (msg.active) startSendingCamMirrorFrames();
+        else stopSendingCamMirrorFrames();
+      } else if (msg.type === 'yt_cam_frame' && typeof msg.d === 'string' && msg.d.startsWith('data:image/')) {
+        const img = new Image();
+        img.onload = () => {
+          ytOppRelayImg = img;
+          ytOppRelayImgTs = Date.now();
+        };
+        img.src = msg.d;
+      }
+    }
 
     // Canvas Broadcast VFX & Match Overlays
     let ytMoveVfx = null;      // { from, to, start, duration }
@@ -8289,6 +8351,9 @@
         try { if (typeof ytOppLatestBitmap.close === 'function') ytOppLatestBitmap.close(); } catch (_) {}
         ytOppLatestBitmap = null;
       }
+      ytOppRelayImg = null;
+      ytOppRelayImgTs = 0;
+      ytOppRelayReqSent = false;
       const shadowVid = document.getElementById('ytOppShadowVid');
       if (shadowVid) shadowVid.srcObject = null;
     }
@@ -8299,6 +8364,8 @@
       if (!vTracks.length) return;
       const vTrack = vTracks[0];
 
+      if (ytOppTrackId === vTrack.id && ytOppPumpAbort) return;
+
       const shadowVid = document.getElementById('ytOppShadowVid');
       if (shadowVid) {
         try {
@@ -8307,8 +8374,6 @@
           shadowVid.play().catch(() => {});
         } catch (_) {}
       }
-
-      if (ytOppTrackId === vTrack.id && ytOppPumpAbort) return;
       if (ytOppPumpAbort) {
         try { ytOppPumpAbort.abort(); } catch (_) {}
       }
@@ -8830,6 +8895,10 @@
       ctx.clip();
 
       let drawn = false;
+      if (isOpp && !ytOppRelayReqSent && ytIsStreaming && dataConn && dataConn.open) {
+        ytOppRelayReqSent = true;
+        try { dataConn.send({ type: 'yt_cam_mirror_req', active: true }); } catch (_) {}
+      }
       if (isOpp && ytOppLatestBitmap && ytOppLatestBitmap.width > 0 && ytOppLatestBitmap.height > 0) {
         try {
           drawVideoSourceCover(ctx, ytOppLatestBitmap, ytOppLatestBitmap.width, ytOppLatestBitmap.height, x, y, w, h);
@@ -8864,6 +8933,12 @@
       if (!drawn && !isOpp && videoEl && videoEl.srcObject && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
         try {
           drawVideoSourceCover(ctx, videoEl, videoEl.videoWidth, videoEl.videoHeight, x, y, w, h);
+          drawn = true;
+        } catch (_) {}
+      }
+      if (!drawn && isOpp && ytOppRelayImg && ytOppRelayImg.complete && ytOppRelayImg.naturalWidth > 0 && (Date.now() - ytOppRelayImgTs < 6000)) {
+        try {
+          drawVideoSourceCover(ctx, ytOppRelayImg, ytOppRelayImg.naturalWidth, ytOppRelayImg.naturalHeight, x, y, w, h);
           drawn = true;
         } catch (_) {}
       }
@@ -10057,6 +10132,10 @@
         try { ytOppAudioSrc.disconnect(); } catch (_) {}
         ytOppAudioSrc = null;
       }
+      if (ytOppRelayReqSent && dataConn && dataConn.open) {
+        try { dataConn.send({ type: 'yt_cam_mirror_req', active: false }); } catch (_) {}
+      }
+      ytOppRelayReqSent = false;
       setYtHeaderBtnActive(false);
     }
 
