@@ -173,7 +173,6 @@ async function handleZeroQuotaYtChat(parsedUrl) {
       return { ok: false, error: 'لا يوجد بث مباشر نشط على هذه القناة حالياً' };
     }
 
-    // Fetch lightweight dedicated live_chat popout page (always has INNERTUBE_API_KEY + continuation)
     const chatPage = await fetchHttps('https://www.youtube.com/live_chat?v=' + encodeURIComponent(videoId) + '&is_popout=1');
     if (chatPage.status !== 200) {
       return { ok: false, error: 'YouTube live_chat HTTP ' + chatPage.status, videoId };
@@ -241,8 +240,8 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({
       ok: true,
       service: 'master-chess-yt-relay',
-      version: '1.3.0',
-      features: ['rtmp-relay-ultrafast', 'yt-chat-popout-zero-quota'],
+      version: '1.4.0',
+      features: ['rtmp-low-latency-hd', 'native-pts-audio-sync', 'yt-chat-popout-zero-quota'],
       uptime: process.uptime()
     }));
     return;
@@ -287,15 +286,15 @@ wss.on('connection', (ws, req) => {
   let streamKey = '';
   let ingestBase = DEFAULT_YT_RTMP_BASE;
   let targetFps = 15;
-  let targetVbK = 1400;
+  let targetVbK = 1800;
   try {
     const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     streamKey = (parsed.searchParams.get('key') || '').trim();
     ingestBase = sanitizeIngestBase(parsed.searchParams.get('ingest'));
     const fpsParam = parseInt(parsed.searchParams.get('fps') || '15', 10);
-    if (fpsParam >= 8 && fpsParam <= 30) targetFps = fpsParam;
-    const vbParam = parseInt(parsed.searchParams.get('vb') || '1400', 10);
-    if (vbParam >= 500 && vbParam <= 3500) targetVbK = vbParam;
+    if (fpsParam >= 10 && fpsParam <= 30) targetFps = fpsParam;
+    const vbParam = parseInt(parsed.searchParams.get('vb') || '1800', 10);
+    if (vbParam >= 800 && vbParam <= 3500) targetVbK = vbParam;
   } catch (_) {
     safeJsonSend(ws, { type: 'error', message: 'Invalid request URL' });
     ws.close(1008, 'Invalid URL');
@@ -310,26 +309,30 @@ wss.on('connection', (ws, req) => {
 
   const rtmpUrl = `${ingestBase}/${streamKey}`;
   const maxRateK = Math.round(targetVbK * 1.25);
-  const bufSizeK = targetVbK * 2;
+  const bufSizeK = Math.round(targetVbK * 1.6);
   console.log('[relay] New session ->', ingestBase, 'fps:', targetFps, 'vb:', targetVbK + 'k');
 
   const ffmpegArgs = [
     '-loglevel', 'warning',
-    '-fflags', '+genpts+discardcorrupt',
-    '-use_wallclock_as_timestamps', '1',
-    '-thread_queue_size', '512',
+    '-fflags', '+genpts+nobuffer+discardcorrupt',
+    '-flags', 'low_delay',
+    '-probesize', '32768',
+    '-analyzeduration', '1000000',
+    '-thread_queue_size', '256',
     '-f', 'webm',
     '-i', 'pipe:0',
     '-c:v', 'libx264',
-    '-preset', 'ultrafast',
+    '-preset', 'superfast',
     '-tune', 'zerolatency',
     '-pix_fmt', 'yuv420p',
+    '-vsync', 'cfr',
     '-r', String(targetFps),
     '-g', String(targetFps * 2),
     '-keyint_min', String(targetFps),
     '-b:v', targetVbK + 'k',
     '-maxrate', maxRateK + 'k',
     '-bufsize', bufSizeK + 'k',
+    '-af', 'aresample=async=1:min_hard_comp=0.100:first_pts=0',
     '-c:a', 'aac',
     '-b:a', '128k',
     '-ar', '44100',
@@ -419,5 +422,5 @@ setInterval(() => {
 }, 25000);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Master Chess YouTube Relay v1.3.0 listening on 0.0.0.0:${PORT}`);
+  console.log(`Master Chess YouTube Relay v1.4.0 listening on 0.0.0.0:${PORT}`);
 });
