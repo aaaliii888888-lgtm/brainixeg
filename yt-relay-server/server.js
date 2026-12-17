@@ -47,20 +47,28 @@ function fetchHttps(targetUrl, method = 'GET', body = null, extraHeaders = {}, d
   });
 }
 
-function resolveYouTubeWatchUrl(rawTarget) {
+function extractVideoIdAny(rawTarget) {
   const s = String(rawTarget || '').trim();
   if (!s) return '';
   const vidPatterns = [
     /[?&]v=([a-zA-Z0-9_-]{11})/,
     /youtu\.be\/([a-zA-Z0-9_-]{11})/,
     /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/live_chat\?[^#]*v=([a-zA-Z0-9_-]{11})/,
     /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+    /\/video\/([a-zA-Z0-9_-]{11})/,
     /^([a-zA-Z0-9_-]{11})$/
   ];
   for (const re of vidPatterns) {
     const m = s.match(re);
-    if (m && m[1]) return 'https://www.youtube.com/watch?v=' + m[1];
+    if (m && m[1]) return m[1];
   }
+  return '';
+}
+
+function resolveChannelLiveUrl(rawTarget) {
+  const s = String(rawTarget || '').trim();
+  if (!s) return '';
   const ucMatch = s.match(/(UC[a-zA-Z0-9_-]{20,})/);
   if (ucMatch && ucMatch[1]) {
     return 'https://www.youtube.com/channel/' + ucMatch[1] + '/live';
@@ -69,7 +77,7 @@ function resolveYouTubeWatchUrl(rawTarget) {
   if (handleMatch && handleMatch[1]) {
     return 'https://www.youtube.com/' + handleMatch[1] + '/live';
   }
-  if (/^https?:\/\/(www\.)?youtube\.com\//i.test(s)) {
+  if (/^https?:\/\/(www\.|m\.)?youtube\.com\//i.test(s)) {
     return s;
   }
   return '';
@@ -131,29 +139,56 @@ async function handleZeroQuotaYtChat(parsedUrl) {
   let continuation = (parsedUrl.searchParams.get('continuation') || '').trim();
   let apiKey = (parsedUrl.searchParams.get('apiKey') || '').trim();
   let clientVer = (parsedUrl.searchParams.get('clientVer') || '').trim() || '2.20260101.00.00';
-  let videoId = (parsedUrl.searchParams.get('videoId') || '').trim();
+  let videoId = (parsedUrl.searchParams.get('videoId') || '').trim() || extractVideoIdAny(target);
 
   if (!continuation || !apiKey) {
-    const watchUrl = resolveYouTubeWatchUrl(target);
-    if (!watchUrl) {
-      return { ok: false, error: 'Missing valid YouTube video/channel target' };
+    if (!videoId) {
+      const chLiveUrl = resolveChannelLiveUrl(target);
+      if (!chLiveUrl) {
+        return { ok: false, error: 'رابط القناة أو البث غير صالح' };
+      }
+      const chPage = await fetchHttps(chLiveUrl);
+      if (chPage.status !== 200) {
+        return { ok: false, error: 'YouTube returned HTTP ' + chPage.status };
+      }
+      const canonMatch = chPage.body.match(/<link rel="canonical" href="([^"]+)"/);
+      const canonVid = canonMatch ? extractVideoIdAny(canonMatch[1]) : '';
+      const isLiveNow = /"isLive"\s*:\s*true/i.test(chPage.body);
+      if (canonVid && isLiveNow) {
+        videoId = canonVid;
+      } else if (canonVid && /live_chat/i.test(chPage.body)) {
+        videoId = canonVid;
+      } else {
+        const liveVidMatch = chPage.body.match(/"videoId":"([a-zA-Z0-9_-]{11})"[\s\S]{0,600}?"isLive":true/)
+          || chPage.body.match(/"isLive":true[\s\S]{0,600}?"videoId":"([a-zA-Z0-9_-]{11})"/);
+        if (liveVidMatch && liveVidMatch[1]) {
+          videoId = liveVidMatch[1];
+        } else if (canonVid) {
+          videoId = canonVid;
+        }
+      }
     }
-    const page = await fetchHttps(watchUrl);
-    if (page.status !== 200) {
-      return { ok: false, error: 'YouTube returned HTTP ' + page.status };
-    }
-    const foundKey = (page.body.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1] || '';
-    const foundVer = (page.body.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || clientVer;
-    const foundVid = (page.body.match(/"videoId":"([a-zA-Z0-9_-]{11})"/) || [])[1] || '';
-    const contMatch = page.body.match(/"liveChatRenderer"[\s\S]{0,2000}?"continuation":"([^"]{20,})"/);
 
-    if (!foundKey || !contMatch || !contMatch[1]) {
-      return { ok: false, error: 'No active live chat found on this stream yet', videoId: foundVid };
+    if (!videoId) {
+      return { ok: false, error: 'لا يوجد بث مباشر نشط على هذه القناة حالياً' };
+    }
+
+    // Fetch lightweight dedicated live_chat popout page (always has INNERTUBE_API_KEY + continuation)
+    const chatPage = await fetchHttps('https://www.youtube.com/live_chat?v=' + encodeURIComponent(videoId) + '&is_popout=1');
+    if (chatPage.status !== 200) {
+      return { ok: false, error: 'YouTube live_chat HTTP ' + chatPage.status, videoId };
+    }
+    const foundKey = (chatPage.body.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1] || '';
+    const foundVer = (chatPage.body.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || clientVer;
+    const contMatches = [...chatPage.body.matchAll(/"continuation":"([^"]{20,})"/g)].map((m) => m[1]);
+    const foundCont = contMatches[0] || '';
+
+    if (!foundKey || !foundCont) {
+      return { ok: false, error: 'الدردشة غير متاحة أو معطلة على هذا البث حالياً', videoId };
     }
     apiKey = foundKey;
     clientVer = foundVer;
-    continuation = contMatch[1];
-    if (foundVid) videoId = foundVid;
+    continuation = foundCont;
   }
 
   const chatRes = await fetchHttps(
@@ -166,7 +201,7 @@ async function handleZeroQuotaYtChat(parsedUrl) {
     { 'Content-Type': 'application/json' }
   );
   if (chatRes.status !== 200) {
-    return { ok: false, error: 'live_chat HTTP ' + chatRes.status };
+    return { ok: false, error: 'live_chat HTTP ' + chatRes.status, videoId };
   }
   const chatJson = JSON.parse(chatRes.body);
   const parsed = extractChatMessagesFromContinuation(chatJson);
@@ -206,8 +241,8 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({
       ok: true,
       service: 'master-chess-yt-relay',
-      version: '1.2.0',
-      features: ['rtmp-relay', 'yt-chat-zero-quota'],
+      version: '1.3.0',
+      features: ['rtmp-relay-ultrafast', 'yt-chat-popout-zero-quota'],
       uptime: process.uptime()
     }));
     return;
@@ -251,10 +286,16 @@ function sanitizeIngestBase(raw) {
 wss.on('connection', (ws, req) => {
   let streamKey = '';
   let ingestBase = DEFAULT_YT_RTMP_BASE;
+  let targetFps = 15;
+  let targetVbK = 1400;
   try {
     const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     streamKey = (parsed.searchParams.get('key') || '').trim();
     ingestBase = sanitizeIngestBase(parsed.searchParams.get('ingest'));
+    const fpsParam = parseInt(parsed.searchParams.get('fps') || '15', 10);
+    if (fpsParam >= 8 && fpsParam <= 30) targetFps = fpsParam;
+    const vbParam = parseInt(parsed.searchParams.get('vb') || '1400', 10);
+    if (vbParam >= 500 && vbParam <= 3500) targetVbK = vbParam;
   } catch (_) {
     safeJsonSend(ws, { type: 'error', message: 'Invalid request URL' });
     ws.close(1008, 'Invalid URL');
@@ -268,7 +309,9 @@ wss.on('connection', (ws, req) => {
   }
 
   const rtmpUrl = `${ingestBase}/${streamKey}`;
-  console.log('[relay] New session ->', ingestBase);
+  const maxRateK = Math.round(targetVbK * 1.25);
+  const bufSizeK = targetVbK * 2;
+  console.log('[relay] New session ->', ingestBase, 'fps:', targetFps, 'vb:', targetVbK + 'k');
 
   const ffmpegArgs = [
     '-loglevel', 'warning',
@@ -278,15 +321,15 @@ wss.on('connection', (ws, req) => {
     '-f', 'webm',
     '-i', 'pipe:0',
     '-c:v', 'libx264',
-    '-preset', 'veryfast',
+    '-preset', 'ultrafast',
     '-tune', 'zerolatency',
     '-pix_fmt', 'yuv420p',
-    '-r', '25',
-    '-g', '50',
-    '-keyint_min', '25',
-    '-b:v', '2200k',
-    '-maxrate', '2500k',
-    '-bufsize', '4400k',
+    '-r', String(targetFps),
+    '-g', String(targetFps * 2),
+    '-keyint_min', String(targetFps),
+    '-b:v', targetVbK + 'k',
+    '-maxrate', maxRateK + 'k',
+    '-bufsize', bufSizeK + 'k',
     '-c:a', 'aac',
     '-b:a', '128k',
     '-ar', '44100',
@@ -376,5 +419,5 @@ setInterval(() => {
 }, 25000);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Master Chess YouTube Relay v1.2.0 listening on 0.0.0.0:${PORT}`);
+  console.log(`Master Chess YouTube Relay v1.3.0 listening on 0.0.0.0:${PORT}`);
 });
