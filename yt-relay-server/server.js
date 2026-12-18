@@ -127,7 +127,7 @@ function extractChatMessagesFromContinuation(json) {
     const data = c.invalidationContinuationData || c.timedContinuationData || c.reloadContinuationData;
     if (data && data.continuation) {
       nextContinuation = data.continuation;
-      if (data.timeoutMs) timeoutMs = Math.max(2500, Math.min(15000, Number(data.timeoutMs)));
+      if (data.timeoutMs) timeoutMs = Math.max(2500, Math.min(12000, Number(data.timeoutMs)));
       break;
     }
   }
@@ -179,15 +179,48 @@ async function handleZeroQuotaYtChat(parsedUrl) {
     }
     const foundKey = (chatPage.body.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1] || '';
     const foundVer = (chatPage.body.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || clientVer;
-    const contMatches = [...chatPage.body.matchAll(/"continuation":"([^"]{20,})"/g)].map((m) => m[1]);
-    const foundCont = contMatches[0] || '';
+    const contMatches = [...new Set([...chatPage.body.matchAll(/"continuation":"([^"]{20,})"/g)].map((m) => m[1]))];
 
-    if (!foundKey || !foundCont) {
+    if (!foundKey || !contMatches.length) {
       return { ok: false, error: 'الدردشة غير متاحة أو معطلة على هذا البث حالياً', videoId };
     }
+
+    // In YouTube live_chat popout: index 0 is Top Chat / reload stub, index 1+ is All Live Chat messages!
+    const candidates = contMatches.length > 1 ? [contMatches[1], contMatches[contMatches.length - 1], contMatches[0]] : [contMatches[0]];
     apiKey = foundKey;
     clientVer = foundVer;
-    continuation = foundCont;
+
+    for (const cand of candidates) {
+      try {
+        const probeRes = await fetchHttps(
+          'https://www.youtube.com/youtubei/v1/live_chat/get_live_chat?key=' + encodeURIComponent(apiKey),
+          'POST',
+          JSON.stringify({
+            context: { client: { clientName: 'WEB', clientVersion: clientVer } },
+            continuation: cand
+          }),
+          { 'Content-Type': 'application/json' }
+        );
+        if (probeRes.status === 200) {
+          const probeJson = JSON.parse(probeRes.body);
+          const parsed = extractChatMessagesFromContinuation(probeJson);
+          if (parsed.messages.length > 0 || cand === candidates[candidates.length - 1]) {
+            return {
+              ok: true,
+              videoId,
+              apiKey,
+              clientVer,
+              nextContinuation: parsed.nextContinuation || cand,
+              timeoutMs: parsed.timeoutMs,
+              messages: parsed.messages
+            };
+          }
+          continuation = parsed.nextContinuation || cand;
+        }
+      } catch (_) {}
+    }
+
+    if (!continuation) continuation = candidates[0];
   }
 
   const chatRes = await fetchHttps(
@@ -209,7 +242,7 @@ async function handleZeroQuotaYtChat(parsedUrl) {
     videoId,
     apiKey,
     clientVer,
-    nextContinuation: parsed.nextContinuation,
+    nextContinuation: parsed.nextContinuation || continuation,
     timeoutMs: parsed.timeoutMs,
     messages: parsed.messages
   };
@@ -240,8 +273,8 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({
       ok: true,
       service: 'master-chess-yt-relay',
-      version: '1.4.0',
-      features: ['rtmp-low-latency-hd', 'native-pts-audio-sync', 'yt-chat-popout-zero-quota'],
+      version: '1.5.0',
+      features: ['rtmp-stable-ultrafast', 'native-pts-audio-sync', 'yt-chat-all-messages-zero-quota'],
       uptime: process.uptime()
     }));
     return;
@@ -286,15 +319,15 @@ wss.on('connection', (ws, req) => {
   let streamKey = '';
   let ingestBase = DEFAULT_YT_RTMP_BASE;
   let targetFps = 15;
-  let targetVbK = 1800;
+  let targetVbK = 1250;
   try {
     const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     streamKey = (parsed.searchParams.get('key') || '').trim();
     ingestBase = sanitizeIngestBase(parsed.searchParams.get('ingest'));
     const fpsParam = parseInt(parsed.searchParams.get('fps') || '15', 10);
     if (fpsParam >= 10 && fpsParam <= 30) targetFps = fpsParam;
-    const vbParam = parseInt(parsed.searchParams.get('vb') || '1800', 10);
-    if (vbParam >= 800 && vbParam <= 3500) targetVbK = vbParam;
+    const vbParam = parseInt(parsed.searchParams.get('vb') || '1250', 10);
+    if (vbParam >= 700 && vbParam <= 3500) targetVbK = vbParam;
   } catch (_) {
     safeJsonSend(ws, { type: 'error', message: 'Invalid request URL' });
     ws.close(1008, 'Invalid URL');
@@ -308,21 +341,19 @@ wss.on('connection', (ws, req) => {
   }
 
   const rtmpUrl = `${ingestBase}/${streamKey}`;
-  const maxRateK = Math.round(targetVbK * 1.25);
-  const bufSizeK = Math.round(targetVbK * 1.6);
+  const maxRateK = Math.round(targetVbK * 1.2);
+  const bufSizeK = Math.round(targetVbK * 1.8);
   console.log('[relay] New session ->', ingestBase, 'fps:', targetFps, 'vb:', targetVbK + 'k');
 
   const ffmpegArgs = [
     '-loglevel', 'warning',
-    '-fflags', '+genpts+nobuffer+discardcorrupt',
-    '-flags', 'low_delay',
-    '-probesize', '32768',
-    '-analyzeduration', '1000000',
-    '-thread_queue_size', '256',
+    '-fflags', '+genpts+discardcorrupt',
+    '-thread_queue_size', '512',
     '-f', 'webm',
     '-i', 'pipe:0',
+    '-threads', '2',
     '-c:v', 'libx264',
-    '-preset', 'superfast',
+    '-preset', 'ultrafast',
     '-tune', 'zerolatency',
     '-pix_fmt', 'yuv420p',
     '-vsync', 'cfr',
@@ -342,6 +373,7 @@ wss.on('connection', (ws, req) => {
   ];
 
   const ffmpeg = spawn('ffmpeg', ffmpegArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
+  const startedAt = Date.now();
   let closed = false;
   let totalBytes = 0;
 
@@ -378,7 +410,11 @@ wss.on('connection', (ws, req) => {
     const text = chunk.toString('utf8').trim();
     if (!text) return;
     console.warn('[ffmpeg]', text);
-    if (/error|failed|invalid|refused|broken pipe|timed out|protocol|certificate/i.test(text)) {
+    // Ignore benign WebM/VP8 keyframe-wait warnings during initial startup (< 5s)
+    if (Date.now() - startedAt < 5000 && /Discarding interframe without a prior keyframe|Error submitting packet to decoder/i.test(text)) {
+      return;
+    }
+    if (/rtmp|connection refused|broken pipe|timed out|protocol|certificate|server returned|i\/o error/i.test(text)) {
       safeJsonSend(ws, { type: 'error', message: text.slice(0, 240) });
     }
   });
@@ -399,6 +435,8 @@ wss.on('connection', (ws, req) => {
         const msg = JSON.parse(data.toString('utf8'));
         if (msg && msg.type === 'stop') {
           cleanup();
+        } else if (msg && msg.type === 'ping') {
+          safeJsonSend(ws, { type: 'pong' });
         }
       } catch (_) {}
       return;
@@ -422,5 +460,5 @@ setInterval(() => {
 }, 25000);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Master Chess YouTube Relay v1.4.0 listening on 0.0.0.0:${PORT}`);
+  console.log(`Master Chess YouTube Relay v1.5.0 listening on 0.0.0.0:${PORT}`);
 });
